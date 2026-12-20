@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="STICKS J.A.R.V.I.S.">
+  <defs>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="0.22" stop-color="#bffaff" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#00e5ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#00e5ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="amb" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#00e5ff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#00e5ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#020408"/>
+  <circle cx="256" cy="256" r="240" fill="url(#amb)"/>
+  <circle cx="256" cy="256" r="170" fill="none" stroke="#00e5ff" stroke-opacity="0.28" stroke-width="3"/>
+  <ellipse cx="256" cy="256" rx="176" ry="66" fill="none" stroke="#00e5ff" stroke-opacity="0.72" stroke-width="4" transform="rotate(-24 256 256)"/>
+  <ellipse cx="256" cy="256" rx="150" ry="54" fill="none" stroke="#7ff4ff" stroke-opacity="0.88" stroke-width="4" transform="rotate(34 256 256)"/>
+  <ellipse cx="256" cy="256" rx="120" ry="44" fill="none" stroke="#00e5ff" stroke-opacity="0.55" stroke-width="3" transform="rotate(86 256 256)"/>
+  <circle cx="256" cy="256" r="108" fill="url(#core)" opacity="0.55"/>
+  <circle cx="256" cy="256" r="58" fill="url(#core)"/>
+  <circle cx="256" cy="256" r="20" fill="#ffffff"/>
+</svg>
