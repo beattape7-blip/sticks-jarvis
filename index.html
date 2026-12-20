@@ -2175,10 +2175,20 @@
         const topbarEl = document.querySelector('.topbar');
         const topbarR = topbarEl && topbarEl.getBoundingClientRect ? topbarEl.getBoundingClientRect() : null;
         const top = Math.max(6, (topbarR && topbarR.bottom ? topbarR.bottom : stageR.top) + 6);
-        // 자막은 stage 하단에서 32px 위에 떠서 최대 3~4줄까지 커질 수 있습니다 — 그 만큼 아래를 비워둡니다.
+        // 자막은 stage 하단에서 32px 위에 떠서 타이핑되며 줄 수가 늘어납니다 — 전체 문장 길이로 최대 높이를 미리 잡아 카드와 겹치지 않게 합니다.
         const capVisible = !!(cap && cap.classList.contains('show'));
         const capH = (capVisible && cap && cap.offsetHeight) ? cap.offsetHeight : 0;
-        const reserve = 32 + Math.max(capH, 46) + 10;
+        let capEst = 0;
+        try {
+          const fullCap = String(typeFull || (capLive && capLive.textContent) || (capText && capText.textContent) || '');
+          if (capVisible && fullCap) {
+            const maxW = Math.min((vw || 390) * 0.92, 560) - 34;
+            const perLine = Math.max(14, Math.floor(maxW / 13.5));
+            const capLines = Math.max(1, Math.min(7, Math.ceil(fullCap.length / perLine)));
+            capEst = 22 + capLines * 23.5;
+          }
+        } catch (_) {}
+        const reserve = 32 + Math.max(capH, capEst, 46) + 10;
         const maxBottom = stageR.bottom - reserve;
         let maxH = Math.floor(maxBottom - top);
         if (maxH < 150) {
