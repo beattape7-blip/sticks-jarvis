@@ -3465,7 +3465,11 @@
     function openSpotifyForSong(song) {
       const url = songSpotifyUrl(song);
       let opened = false;
-      try { const w = window.open(url, '_blank', 'noopener'); opened = !!w; } catch (_) {}
+      try {
+        const w = window.open(url, '_blank');
+        opened = !!w;
+        if (w) { try { w.opener = null; } catch (_) {} }
+      } catch (_) {}
       const prev = contextSongList();
       const ctxSongs = (prev && prev.songs.length > 1) ? prev.songs.slice() : [song];
       showSpotifyLinkCard(song, url, opened, ctxSongs);
@@ -3501,14 +3505,16 @@
       if (pick && pick.song) {
         const r = openSpotifyForSong(pick.song);
         const label = (pick.song.title || '') + (pick.song.artist ? ' — ' + pick.song.artist : '');
-        return { reply: (r.opened ? '스포티파이로 ' : '스포티파이 링크 카드를 띄웠습니다. 카드의 Spotify 버튼을 누르면 ') + '"' + label + '"(으)로 열립니다.' };
+        return { reply: r.opened
+          ? ('스포티파이로 "' + label + '" 열었습니다.')
+          : ('스포티파이 링크 카드를 띄웠습니다. 카드의 Spotify 버튼을 누르면 "' + label + '"로 열립니다.') };
       }
       if (pick && pick.error === 'range') {
         return { reply: '화면에 ' + ctxInfo.songs.length + '곡까지 보여 있어요. 그 안의 번호로 말해 주세요. 예: 2번 곡 스포티파이로' };
       }
       // 화면에 곡이 없으면 Spotify 홈 링크 카드
       let opened = false;
-      try { const w = window.open('https://open.spotify.com/', '_blank', 'noopener'); opened = !!w; } catch (_) {}
+      try { const w = window.open('https://open.spotify.com/', '_blank'); opened = !!w; if (w) { try { w.opener = null; } catch (_) {} } } catch (_) {}
       showSpotifyLinkCard({}, 'https://open.spotify.com/', opened);
       return { reply: '어떤 곡을 스포티파이로 열지 몰라 스포티파이 링크 카드를 띄웠어요. 곡 추천·검색 카드를 보거나 "슈퍼스티션 스포티파이로"처럼 곡명을 말해 주세요.' };
     }
