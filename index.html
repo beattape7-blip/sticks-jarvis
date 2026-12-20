@@ -2163,7 +2163,7 @@
         const sec = mkEl('div', 'brief-sec');
         const h = mkEl('div', 'brief-sec-head');
         h.appendChild(mkEl('span', 'brief-sec-title', g.title));
-        h.appendChild(mkEl('span', 'brief-sec-count', (g.count !== undefined ? g.count + '명' : '')));
+        h.appendChild(mkEl('span', 'brief-sec-count', (g.count !== undefined ? g.count + (g.unit || '명') : '')));
         sec.appendChild(h);
         if (!g.items || !g.items.length) sec.appendChild(mkEl('div', 'brief-empty', g.empty || '해당 학생이 없습니다'));
         else g.items.forEach((it) => sec.appendChild(it));
@@ -5373,8 +5373,8 @@
         grid.appendChild(briefRow('전체 등록 건수', (ct.registrations !== undefined ? ct.registrations : regs.length) + '건'));
         nodes.push(grid);
         nodes.push(briefSections([
-          { title: '신규 등록', count: ns.length, items: ns.slice(0, 12).map(regItemNode), empty: '이 달 신규 등록이 없습니다' },
-          { title: '재등록', count: rs.length, items: rs.slice(0, 12).map(regItemNode), empty: '이 달 재등록이 없습니다' }
+          { title: '신규 등록', count: ns.length, unit: '건', items: ns.slice(0, 12).map(regItemNode), empty: '이 달 신규 등록이 없습니다' },
+          { title: '재등록', count: rs.length, unit: '건', items: rs.slice(0, 12).map(regItemNode), empty: '이 달 재등록이 없습니다' }
         ]));
         openBrief('REGISTRATIONS', monthLabel(month) + ' · 신규 ' + ns.length + '명', nodes, {
           kind: 'registrations', title: monthLabel(month) + ' 신규·재등록', month: month,
@@ -5448,8 +5448,8 @@
           });
         });
         nodes.push(briefSections([
-          { title: '승인 입금 · PAYMENT_TXN', count: payments.length, items: payItems, empty: (dateFilter ? dateFilter + ' ' : '이번 달 ') + '승인 입금이 없습니다' },
-          { title: '은행 입금 알림 · BANK_DEPOSIT_LOG', count: logs.length, items: logItems, empty: '입금 알림 로그가 없습니다' }
+          { title: '승인 입금 · PAYMENT_TXN', count: payments.length, unit: '건', items: payItems, empty: (dateFilter ? dateFilter + ' ' : '이번 달 ') + '승인 입금이 없습니다' },
+          { title: '은행 입금 알림 · BANK_DEPOSIT_LOG', count: logs.length, unit: '건', items: logItems, empty: '입금 알림 로그가 없습니다' }
         ]));
         openBrief('DEPOSITS', (dateFilter || '최근') + (name ? ' · ' + name : '') + ' · ' + wonText(paySum), nodes, {
           kind: 'deposits', title: '입금 내역', date: dateFilter,
@@ -5541,7 +5541,7 @@
       };
       return {
         render: showPaymentConfirmCard,
-        speech: name + ' 님 ' + method + ' 완납 기록 확인 카드입니다. ' + [target.subject, target.cycle].filter(Boolean).join(' ') + ' 수강권 미납 ' + wonText(amount) + '원을 ' + method + '(으)로 기록합니다. 카드의 기록 버튼을 누르거나 "기록해"라고 말해 주세요.',
+        speech: name + ' 님 ' + method + ' 완납 기록 확인 카드입니다. ' + [target.subject, target.cycle].filter(Boolean).join(' ') + ' 수강권 미납 ' + wonText(amount) + '을 ' + method + '(으)로 기록합니다. 카드의 기록 버튼을 누르거나 "기록해"라고 말해 주세요.',
         data: {
           prepared: true, executed: false, student: name, studentId: student.studentId, enrollmentId: target.enrollmentId,
           course: [target.subject, target.cycle, target.level].filter(Boolean).join(' '), startDate: target.startDate,
@@ -5860,7 +5860,7 @@
         title.appendChild(mkEl('span', 'brief-badge', items.length + '건'));
         nodes.push(title);
         if (kind === 'practice') nodes.push(mkEl('div', 'brief-note', '연습실 예약은 수강생과 분리된 연습실 이용 일정입니다.'));
-        nodes.push(briefSections([{ title: label, count: items.length, items: items.slice(0, 15).map(serviceItemNode), empty: dateStr ? dateStr + '에 잡힌 ' + label + '이 없습니다' : '다가오는 ' + label + '이 없습니다' }]));
+        nodes.push(briefSections([{ title: label, count: items.length, unit: '건', items: items.slice(0, 15).map(serviceItemNode), empty: dateStr ? dateStr + '에 잡힌 ' + label + '이 없습니다' : '다가오는 ' + label + '이 없습니다' }]));
         openBrief(eyebrow, label + ' · ' + items.length + '건', nodes, {
           kind: kind === 'practice' ? 'practice_booking' : 'oneday_booking', title: label, date: dateStr || '',
           items: items.slice(0, 20).map((it) => ({ name: it.name, status: it.kind || it.serviceType, date: it.date, amount: it.suggestedAmount }))
@@ -5893,8 +5893,8 @@
           extra: '청구 ' + wonText(it.billedAmount || 0) + ' · 납부 ' + wonText(it.paidAmount || 0)
         }));
         nodes.push(briefSections([
-          { title: '다가오는 원데이 예약', count: upcoming.length, items: upNodes, empty: '다가오는 원데이 예약이 없습니다' },
-          { title: monthLabel(month) + ' 원데이 기록', count: monthItems.length, items: mNodes, empty: '이번 달 원데이 기록이 없습니다' }
+          { title: '다가오는 원데이 예약', count: upcoming.length, unit: '건', items: upNodes, empty: '다가오는 원데이 예약이 없습니다' },
+          { title: monthLabel(month) + ' 원데이 기록', count: monthItems.length, unit: '건', items: mNodes, empty: '이번 달 원데이 기록이 없습니다' }
         ]));
         openBrief('ONEDAY GUESTS', '원데이 · 예약 ' + upcoming.length + '건 · 이번 달 ' + monthItems.length + '건', nodes, {
           kind: 'oneday', title: '원데이 손님',
@@ -5977,7 +5977,7 @@
             extra: it.kind === '보강결석' ? '보강 불참' : '결석'
           }));
         }));
-        nodes.push(briefSections([{ title: '결석 · 보강결석', count: total, items: rows.slice(0, 30), empty: '최근 결석 기록이 없습니다' }]));
+        nodes.push(briefSections([{ title: '결석 · 보강결석', count: total, unit: '건', items: rows.slice(0, 30), empty: '최근 결석 기록이 없습니다' }]));
         openBrief('ABSENCE LOG', (pd ? ymd(pd.date) : '최근 7일') + ' · ' + total + '건', nodes, {
           kind: 'absence', title: '결석 기록', date: pd ? ymd(pd.date) : '',
           items: days.flatMap((d) => d.items.map((it) => ({ name: it.name, status: it.kind, date: d.date, subject: it.subject })))
@@ -6012,7 +6012,7 @@
           title: it.name || '학생', badge: '보강',
           sub: [d.date, [it.subject, it.cycle, it.level].filter(Boolean).join(' ')].filter(Boolean)
         })));
-        nodes.push(briefSections([{ title: '보강 잡힌 학생', count: total, items: rows.slice(0, 30), empty: '앞으로 7일 안에 잡힌 보강이 없습니다' }]));
+        nodes.push(briefSections([{ title: '보강 잡힌 학생', count: total, unit: '건', items: rows.slice(0, 30), empty: '앞으로 7일 안에 잡힌 보강이 없습니다' }]));
         openBrief('MAKEUP SCHEDULE', (pd ? ymd(pd.date) : '오늘~7일') + ' · ' + total + '건', nodes, {
           kind: 'makeup', title: '보강 일정', date: pd ? ymd(pd.date) : '',
           items: days.flatMap((d) => d.items.map((it) => ({ name: it.name, status: '보강', date: d.date, subject: it.subject })))
