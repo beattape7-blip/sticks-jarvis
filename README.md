@@ -7,6 +7,17 @@ STICKS Drum Studio 대표 이현도 님의 음성·ERP·AI 비서 PWA.
 
 ## 기능
 
+- **4단계 ERP 전체 대화형 조회(정규식 즉답 + 카드)**: 자주 쓰는 명령은 0.1초 즉답으로 카드를 띄웁니다.
+  - **매출·정산** `"이번 달 매출 알려줘"`·`"12월 정산 보여줘"`·`"지난달 매출"`·`"미수금 얼마야?"` → `monthly_business_context_safe_v1` 기준으로 **발생매출(정규수업·연습실·원데이·기타)·실제수납·남은 미납·선입금 사용분·선입금 잔액·전체 미수**를 구분한 `SETTLEMENT` 카드(이 달 미납·전체 미수 명단 포함).
+  - **등록·수강권·선입금** `"선입금 남은 사람 누구야?"` → `PREPAY LEDGER` 잔액 보유 목록. `"김형석 수강권 보여줘"` → `student_enrollments`·`prepay_list` 기준 `ENROLLMENT · TICKET` 카드(회차·잔여·청구·납부·미납·선입금 원장·과거 원장). `"이번 달 신규 등록 누구야?"` → `REGISTRATIONS`(신규·재등록 구분).
+  - **입금 확인** `"오늘 입금 누가 했어?"`·`"최근 입금 내역 보여줘"`·`"노미영 입금했어?"` → `DEPOSITS` 카드(승인 입금 PAYMENT_TXN + 은행 입금 알림 BANK_DEPOSIT_LOG_EXT, 확인 대기 강조).
+  - **현금·카드 완납 기록** `"김도영 현금 완납 기록해 줘"`·`"노미영 카드 결제 처리해 줘"` → 대상·수강권·금액·결제수단·입금일을 보여주는 **`PAYMENT CONFIRM` 확인 카드**를 먼저 띄우고, 버튼을 누르거나 `"기록해"`·`"완납"`(또는 음성으로 `"현금으로"`·`"금액 30만원으로"` 변경)라고 확인했을 때만 `manual_payment`(과거 원장은 `manual_legacy_payment`)를 호출합니다. `"취소"`를 말하면 기록하지 않습니다.
+  - **연습실·원데이(수강생과 분리)** `"연습실 고객 누구 있어?"` → `PRACTICE ROOM CUSTOMERS`(`practice_room_customers_safe_v142`). `"오늘 연습실 예약 있어?"` → `service_upcoming_safe_v143` 기준 `PRACTICE ROOM BOOKING`. `"원데이 손님 보여줘"` → `ONEDAY GUESTS`(다가오는 예약 + 이번 달 원데이 기록).
+  - **결석·보강·홀드** `"결석한 학생 누구야?"` → `ABSENCE LOG`(최근 7일 `day_lessons` 결석·보강결석). `"보강 잡힌 사람 누구야?"` → `MAKEUP SCHEDULE`(오늘~7일 보강). `"홀드 중인 사람 보여줘"` → `HOLD LIST`(홀드·보류 + 복귀 예정일 D-day).
+- **문자(`sms:`) 원터치 열기**: `"김현승한테 문자 보낼 창 열어줘"`·`"유지성 미납 문자 초안 만들어줘"` → `SMS DRAFT` 카드에 `[STICKS Drum Studio]` 톤 초안(미납·회차 완료 안내는 ERP 카드의 `smsUnpaid`·`smsCompleted` 문구)을 편집 가능한 입력칸으로 띄우고, **`sms:010...?body=...` 링크 버튼**으로 폰 기본 문자 앱에 그대로 채워 엽니다. 초안을 고치면 링크도 즉시 갱신됩니다.
+- **하이브리드 Gemini 도구 호출**: 정규식에 걸리지 않는 복합·자유 질문(`"이번 달에 돈 덜 낸 연습실 고객 있어?"`, `"재등록 임박한 애들 중에 선입금 있는 사람?"`)은 `gemini-2.5-flash`가 내장 ERP 도구 `query_settlement`·`query_students`·`query_deposits`·`query_practice_oneday`·`query_absence_hold`·`prepare_payment_confirm`·`prepare_sms` 중 필요한 것을 선택해 실행하고(functionCall → functionResponse 루프), 결과 카드와 함께 자연스럽게 요약합니다. `prepare_payment_confirm`·`prepare_sms`는 **확인 카드만** 띄우고 실행하지 않습니다.
+- **카드 입력칸 전용 음성 받아쓰기(🎙 버튼 · Ctrl+M)**: `SONG SEARCH` 검색창, `AFTER` 일지 입력칸(내용·다음곡 등), `sms:` 초안 입력칸 옆의 작은 **🎙 버튼**을 눌렀을 때만 그 입력칸에 음성 받아쓰기가 동작합니다(기존 텍스트 뒤에 공백을 맞춰 이어 적기 + 검색창은 실시간 필터). Gemini 키가 있으면 입력칸 성격에 맞게 **한/영 자동 보정**(곡 제목 `"스멜스 라이크 틴 스피릿"` → `Smells Like Teen Spirit`, `"비틀즈 컴 투게더"` → `Come Together`; 일지 메모 `"스티비 원더 슈퍼스티션 카피"` → `Stevie Wonder - Superstition 카피`), 키가 없으면 원문 그대로 이어 적습니다. PC에서는 입력칸에 커서를 둔 채 **Ctrl+M**으로 토글합니다. 하단 메인 `말하기` 버튼·Space·입력칸 밖 Space는 언제나 일반 자비스 명령 전용으로, 받아쓰기와 완전히 분리되어 있습니다(입력칸 안 Space는 띄어쓰기).
+
 - **Spotify 바로 열기 + YouTube 검색 링크**: 곡 카드(`SONG RECOMMENDATION`·`SONG INFO`·`SONG SEARCH`·`PLAYLIST`)의 각 곡에 `▶ 듣기` · `YT` 버튼이 있고, 추천/검색/카테고리 목록에는 `🥁 메트로놈` · `📝 다음곡` 버튼도 있습니다. `▶ 듣기`는 곡 DB의 `spotifyUrl`(있으면 그 트랙) 또는 `open.spotify.com/search/아티스트 곡명`으로 Spotify 앱/웹을 바로 엽니다(앱 내 별도 오디오 재생·재생 바 없음). 곡을 열면 `SPOTIFY` 링크 카드에 `Spotify에서 열기`·`YouTube에서 찾기` 버튼이 함께 뜹니다.
 - **화면 맥락 연계(`screenContext` / `lastCardContext`)**: 지금 `#briefCard`에 떠 있는 카드의 종류·제목·곡 목록(`songs`)·학생·항목을 구조화해 기억하고, 카드가 닫힌 뒤에도 15분 안의 후속 발화에서 참조합니다(새 카드가 열리면 갱신).
   - 곡 목록을 보거나 방금 본 상태에서 `"들어 볼 수 있어?"`, `"들려줘"`, `"틀어줘"`, `"재생해 줘"`, `"2번 곡 들려줘"` → 1번 곡(또는 번호·곡명을 말하면 그 곡)을 **Spotify로 바로 열기**. 목록에 없는 곡명(`"Yellow 들려줘"`)은 곡 DB에서 찾아 엽니다. `"스포티파이로 틀어줘"`, `"스포티파이 열어줘"`, `"2번 곡 스포티파이로"`도 같은 방식입니다.
