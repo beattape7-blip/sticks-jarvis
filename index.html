@@ -1964,11 +1964,6 @@
       try {
         if (briefCard.hidden) return;
         const vw = window.innerWidth || 0;
-        if (vw >= 900) {
-          briefCard.style.removeProperty('--brief-top');
-          briefCard.style.removeProperty('--brief-max-h');
-          return;
-        }
         const stageR = stage && stage.getBoundingClientRect ? stage.getBoundingClientRect() : null;
         if (!stageR || stageR.height < 110) return;
         const topbarEl = document.querySelector('.topbar');
@@ -1983,6 +1978,7 @@
         if (maxH < 150) {
           maxH = Math.max(120, Math.floor(stageR.bottom - top - 8));
         }
+        if (vw >= 900) maxH = Math.min(maxH, 500);
         briefCard.style.setProperty('--brief-top', Math.round(top) + 'px');
         briefCard.style.setProperty('--brief-max-h', Math.max(100, maxH) + 'px');
       } catch (_) {}
