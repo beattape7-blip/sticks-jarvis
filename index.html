@@ -446,6 +446,206 @@
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+    button, .core-hit { -webkit-touch-callout: none; }
+
+    /* ── hologram briefing card ── */
+    .brief-card {
+      position: fixed;
+      left: 50%;
+      top: calc(56px + var(--safe-top));
+      transform: translateX(-50%);
+      width: min(94vw, 440px);
+      max-height: min(58vh, 500px);
+      display: flex;
+      flex-direction: column;
+      z-index: 9;
+      border-radius: 16px;
+      border: 1px solid rgba(var(--acc-rgb), .52);
+      background: linear-gradient(160deg, rgba(var(--acc-rgb), .13), rgba(3, 10, 14, .93) 36%, rgba(2, 6, 10, .95));
+      box-shadow: 0 0 34px rgba(var(--acc-rgb), .22), inset 0 0 28px rgba(var(--acc-rgb), .05);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+      animation: briefIn .3s cubic-bezier(.2, .8, .3, 1);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .brief-card[hidden] { display: none; }
+    .brief-card::before {
+      content: '';
+      position: absolute; left: 0; right: 0; top: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(var(--acc-rgb), .95), transparent);
+      animation: briefGlow 2.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .brief-head {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 8px 8px 14px;
+      border-bottom: 1px solid var(--line-soft);
+      flex: 0 0 auto;
+    }
+    .brief-eyebrow {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px; font-weight: 600; letter-spacing: .18em;
+      color: var(--acc); white-space: nowrap;
+    }
+    .brief-meta {
+      flex: 1 1 auto; min-width: 0;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px; letter-spacing: .08em; color: var(--ink-3);
+      text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brief-close {
+      flex: 0 0 auto;
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--line-soft);
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 13px; line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .brief-close:active { background: rgba(var(--acc-rgb), .14); }
+    .brief-body {
+      padding: 12px 14px 14px;
+      overflow-y: auto;
+      display: grid;
+      gap: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .brief-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brief-name { font-size: 18px; font-weight: 700; letter-spacing: .01em; color: var(--ink); }
+    .brief-badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(var(--acc-rgb), .1);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px; font-weight: 600; letter-spacing: .06em;
+      color: var(--acc);
+      white-space: nowrap;
+    }
+    .brief-badge.warn { border-color: rgba(255, 138, 138, .5); background: rgba(255, 138, 138, .12); color: #ffb3b3; }
+    .brief-sub { font-size: 12.5px; line-height: 1.4; color: var(--ink-2); }
+    .brief-grid { display: grid; gap: 0; border-top: 1px solid var(--line-soft); }
+    .brief-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 13px; line-height: 1.45;
+    }
+    .brief-row .k {
+      flex: 0 0 auto;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px; letter-spacing: .12em; color: var(--ink-3);
+    }
+    .brief-row .v { min-width: 0; text-align: right; color: var(--ink); overflow-wrap: anywhere; }
+    .brief-row .v.accent { color: var(--acc); font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600; }
+    .brief-note {
+      font-size: 12px; line-height: 1.5; color: var(--ink-3);
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .brief-sections { display: grid; gap: 12px; }
+    .brief-sec-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      padding-bottom: 4px; margin-bottom: 2px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .brief-sec-title {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px; font-weight: 600; letter-spacing: .14em; color: var(--acc);
+    }
+    .brief-sec-count {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px; color: var(--ink-3);
+    }
+    .brief-item {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line-soft);
+      display: grid; gap: 3px;
+    }
+    .brief-item:last-child { border-bottom: 0; }
+    .brief-item-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brief-item-top b { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .brief-item-sub {
+      display: flex; flex-wrap: wrap; gap: 4px 10px;
+      font-size: 12px; line-height: 1.4; color: var(--ink-2);
+    }
+    .brief-pay { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: .04em; color: var(--ink-3); }
+    .brief-pay.warn { color: #ffb3b3; }
+    .brief-pay.accent { color: var(--acc); }
+    .brief-empty { padding: 8px 0; font-size: 12.5px; color: var(--ink-3); }
+    .brief-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .brief-btn {
+      min-height: 46px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(var(--acc-rgb), .07);
+      color: var(--ink);
+      font-size: 13.5px; font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .brief-btn.primary { background: rgba(var(--acc-rgb), .2); border-color: rgba(var(--acc-rgb), .6); }
+    .brief-btn:active { transform: scale(.98); }
+    .brief-btn:disabled { opacity: .5; }
+    .brief-btn[hidden] { display: none; }
+    .brief-status { min-height: 16px; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
+    .brief-status.ok { color: var(--acc); }
+    .brief-status.err { color: #ff8a8a; }
+
+    /* ── metronome control bar ── */
+    .metro-bar {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(64px, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr);
+      gap: 6px;
+      align-items: stretch;
+    }
+    .metro-bar[hidden] { display: none; }
+    .mbtn {
+      min-height: 46px;
+      border-radius: 10px;
+      border: 1px solid var(--line-soft);
+      background: rgba(var(--acc-rgb), .05);
+      color: var(--ink-2);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 13px; font-weight: 600; line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mbtn:active { transform: scale(.96); background: rgba(var(--acc-rgb), .16); }
+    .mbtn.tap { color: var(--acc); border-color: var(--line); }
+    .mbtn.tap.flash { background: rgba(var(--acc-rgb), .28); }
+    .mbtn.stop { color: #ffb3b3; border-color: rgba(255, 138, 138, .4); font-family: inherit; font-size: 12.5px; }
+    .mbpm {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      min-height: 46px;
+      border-radius: 10px;
+      border: 1px solid rgba(var(--acc-rgb), .45);
+      background: rgba(var(--acc-rgb), .12);
+      color: var(--ink);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 17px; font-weight: 600; letter-spacing: .04em;
+      font-variant-numeric: tabular-nums;
+    }
+    .mbpm small { font-size: 9.5px; font-weight: 500; letter-spacing: .12em; color: var(--acc); }
+
+    @media (max-width: 380px) {
+      .metro-bar { gap: 4px; }
+      .mbtn { font-size: 12px; }
+      .mbpm { font-size: 15px; }
+    }
+
+    @keyframes briefIn { from { opacity: 0; transform: translate(-50%, -8px) scale(.98); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+    @keyframes briefGlow { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
     /* ── settings modal ── */
     .modal {
       position: fixed;
@@ -628,6 +828,7 @@
       .live-dot, .state-dot.listening, .state-dot.thinking, .state-dot.speaking { animation: none; }
       .holo { transition: none; }
       .core-hit.tap::after { animation: none; }
+      .brief-card, .brief-card::before { animation: none; }
     }
 
     @keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
@@ -660,7 +861,7 @@
       <main class="stage" id="stage">
         <canvas id="cv" aria-hidden="true"></canvas>
 
-        <button id="coreHit" class="core-hit" type="button" aria-label="자비스 코어 — 탭하거나 스페이스바를 누르면 음성 인식을 시작합니다"></button>
+        <button id="coreHit" class="core-hit" type="button" aria-label="자비스 코어 — 누르고 있는 동안 말하고 손을 떼면 전송합니다 (스페이스바)" title="누르고 말하기 (Space)"></button>
 
         <div class="caption" id="caption" aria-hidden="true"><span id="captionText"></span></div>
         <p class="sr-only" id="captionLive" aria-live="polite"></p>
@@ -702,8 +903,18 @@
     <footer class="controls">
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+      <div class="metro-bar" id="metroBar" hidden role="group" aria-label="메트로놈 조절">
+        <button class="mbtn" id="metroMinus5" type="button" aria-label="5 느리게">-5</button>
+        <button class="mbtn" id="metroMinus1" type="button" aria-label="1 느리게">-1</button>
+        <output class="mbpm" id="metroBpm" aria-live="polite"><span id="metroBpmNum">120</span><small>BPM</small></output>
+        <button class="mbtn" id="metroPlus1" type="button" aria-label="1 빠르게">+1</button>
+        <button class="mbtn" id="metroPlus5" type="button" aria-label="5 빠르게">+5</button>
+        <button class="mbtn tap" id="metroTap" type="button" aria-label="탭 템포">TAP</button>
+        <button class="mbtn stop" id="metroStop" type="button">정지</button>
+      </div>
+
       <form class="askbar" id="askbar" hidden autocomplete="off">
-        <input id="askInput" type="text" inputmode="text" enterkeyhint="send" placeholder="예: 오늘 수업 누구야? / 미납 확인 / 김도영 진도" aria-label="텍스트 명령 입력" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <input id="askInput" type="text" inputmode="text" enterkeyhint="send" placeholder="예: 오늘 수업 누구야? / 재등록 대상 / 김정연 수업내용" aria-label="텍스트 명령 입력" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button class="ask-send" type="submit">전송</button>
       </form>
 
@@ -734,7 +945,7 @@
       </div>
 
       <div class="toolbar" role="group" aria-label="음성·입력·설정">
-        <button class="tool talk wide" id="btnTalk" type="button" aria-pressed="false" title="말하기 (Space)">
+        <button class="tool talk wide" id="btnTalk" type="button" aria-pressed="false" title="말하기 (Space) — 누르고 있는 동안 말하고 떼면 전송" aria-label="말하기 — 누르고 있는 동안 말합니다">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
           <span id="lblTalk">말하기</span>
         </button>
@@ -750,6 +961,16 @@
     </footer>
 
   </div>
+
+  <!-- 홀로그램 브리핑 카드 -->
+  <section class="brief-card" id="briefCard" hidden role="dialog" aria-label="홀로그램 브리핑">
+    <div class="brief-head">
+      <span class="brief-eyebrow" id="briefEyebrow">BRIEFING</span>
+      <span class="brief-meta" id="briefMeta"></span>
+      <button class="brief-close" id="briefClose" type="button" aria-label="브리핑 카드 닫기">✕</button>
+    </div>
+    <div class="brief-body" id="briefBody"></div>
+  </section>
 
   <!-- ERP 연결 설정 모달 -->
   <div class="modal" id="settingsModal" hidden>
@@ -809,6 +1030,11 @@
     const stateDot = $('#stateDot');
     const coreHit = $('#coreHit');
     const toastEl = $('#toast');
+    const briefCard = $('#briefCard');
+    const briefEyebrow = $('#briefEyebrow');
+    const briefMeta = $('#briefMeta');
+    const briefBody = $('#briefBody');
+    const metroBar = $('#metroBar');
 
     const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -822,12 +1048,14 @@
     let flipOn = false;
     let hudOn = true;
     let voiceOn = true;
+    let bpm = 120;
     const voiceSupported = ('speechSynthesis' in window) && (typeof window.SpeechSynthesisUtterance === 'function');
     (() => {
       const t = store.get('jarvis.theme'); if (t === 'gold' || t === 'cyan') theme = t;
       const f = store.get('jarvis.flip'); if (f === '1' || f === '0') flipOn = f === '1';
       const h = store.get('jarvis.hud'); if (h === '1' || h === '0') hudOn = h === '1';
       const v = store.get('jarvis.voice'); if (v === '1' || v === '0') voiceOn = v === '1';
+      const b = parseInt(store.get('jarvis.bpm') || '', 10); if (b >= 40 && b <= 240) bpm = b;
       if (!voiceSupported) voiceOn = false;
     })();
 
@@ -1057,76 +1285,133 @@
       activeOsc.forEach((o) => { try { o.stop(); } catch (e) {} });
       activeOsc.clear();
     }
-    function abortMetro() {
-      metro = null;
-      stopMetroAudio();
+
+    // ───────────────────────── metronome (무한 반복 · 실시간 BPM · 4/4)
+    let metro = null; // { timer, nextPerf, beat, events }
+    let beatFlash = 0;
+    const METRO_LOOKAHEAD = 0.12;
+    const METRO_MAX_BEATS = 200000;
+
+    function metroNow() {
+      return performance.now() / 1000;
+    }
+    function showMetroBar() {
+      if (metroBar) metroBar.hidden = false;
+      const num = $('#metroBpmNum'); if (num) num.textContent = String(bpm);
+    }
+    function hideMetroBar() {
+      if (metroBar) metroBar.hidden = true;
+    }
+    function setMetroBpm(v) {
+      bpm = clamp(Math.round(Number(v) || 120), 40, 240);
+      const num = $('#metroBpmNum'); if (num) num.textContent = String(bpm);
+      if (state === ST.METRONOME) {
+        if (stateLabel) stateLabel.textContent = 'METRONOME · ' + bpm + ' BPM';
+        if (capText) capText.textContent = bpm + ' BPM · 4/4';
+      }
+      return bpm;
     }
 
-    // ───────────────────────── metronome (variable BPM · 8 beats 4/4)
-    let bpm = 120;
-    const BEATS = 8;
-    const METRO_LEAD_MS = 90;
-    const beatMs = () => 60000 / bpm;
-    let metro = null;
-    let beatFlash = 0;
+    function metroSchedule() {
+      if (!metro) return;
+      const a = ac;
+      const now = metroNow();
+      const horizon = now + METRO_LOOKAHEAD;
+      let guard = 0;
+      while (metro.nextPerf <= horizon && guard++ < 8) {
+        const accent = (metro.beat % 4 === 0);
+        const lead = Math.max(0.004, metro.nextPerf - now);
+        if (a && a.state === 'running') scheduleClick(a, a.currentTime + lead, accent);
+        metro.events.push({ t: metro.nextPerf, accent: accent, beat: metro.beat });
+        if (metro.events.length > 32) metro.events.shift();
+        metro.nextPerf += 60 / bpm;
+        metro.beat = (metro.beat + 1) % METRO_MAX_BEATS;
+      }
+    }
+
+    function metroVisualTick() {
+      if (!metro) return;
+      const now = metroNow();
+      while (metro.events.length && metro.events[0].t <= now + 0.012) {
+        const ev = metro.events.shift();
+        addPulse(ev.accent ? 1 : 0.6);
+        beatFlash = ev.accent ? 1 : 0.55;
+        if (state === ST.METRONOME) {
+          if (capText) capText.textContent = bpm + ' BPM · 4/4 · BEAT ' + ((ev.beat % 4) + 1);
+          if (stateLabel) stateLabel.textContent = 'METRONOME · ' + bpm + ' BPM';
+        }
+      }
+    }
 
     function startMetronome(nextBpm) {
-      if (nextBpm !== undefined && nextBpm !== null) {
-        bpm = clamp(Math.round(Number(nextBpm) || 120), 40, 240);
+      if (nextBpm !== undefined && nextBpm !== null && nextBpm !== '' && !isNaN(Number(nextBpm))) {
+        setMetroBpm(nextBpm);
       }
       clearTimers();
       stopSpeech();
       stopRecognitionQuietly();
-      abortMetro();
+      if (metro) { clearInterval(metro.timer); metro = null; }
+      stopMetroAudio();
       setState(ST.METRONOME);
 
-      const now = performance.now();
-      metro = { start: now + METRO_LEAD_MS, beat: -1 };
+      getAudioCtx();
+      metro = { timer: 0, nextPerf: 0, beat: 0, events: [] };
+      metro.nextPerf = metroNow() + 0.09;
+      metro.timer = setInterval(metroSchedule, 25);
+      metroSchedule();
 
+      showMetroBar();
       typeFull = '';
-      if (capLive) capLive.textContent = '메트로놈 ' + bpm + ' 비피엠, 포 바이 포, 8박 카운트를 시작합니다.';
+      if (capLive) capLive.textContent = '메트로놈 ' + bpm + ' 비피엠, 정지할 때까지 계속 울립니다.';
       if (capText) capText.textContent = bpm + ' BPM · 4/4';
       cap.classList.add('show');
-
-      const a = getAudioCtx();
-      if (a) {
-        try {
-          const t0 = a.currentTime + METRO_LEAD_MS / 1000 + 0.02;
-          for (let i = 0; i < BEATS; i++) {
-            scheduleClick(a, t0 + i * (beatMs() / 1000), i % 4 === 0);
-          }
-        } catch (e) {}
-      }
     }
 
-    function metroTick(now) {
-      if (!metro) return;
-      const el = now - metro.start;
-      if (el < 0) return;
-      const ms = beatMs();
-      const b = Math.floor(el / ms);
-      if (b !== metro.beat) {
-        metro.beat = b;
-        if (b < BEATS) {
-          const accent = (b % 4 === 0);
-          addPulse(accent ? 1 : 0.6);
-          beatFlash = accent ? 1 : 0.55;
-          if (capText) capText.textContent = bpm + ' BPM · 4/4 · BEAT ' + (b + 1) + ' / ' + BEATS;
-        }
-      }
-      if (el >= BEATS * ms + 420) endMetronome();
-    }
-
-    function endMetronome() {
-      if (!metro) return;
-      metro = null;
-      if (state === ST.METRONOME) setState(ST.STANDBY);
+    function stopMetronome(silent) {
+      const was = !!metro || state === ST.METRONOME;
+      if (metro) { clearInterval(metro.timer); metro = null; }
       stopMetroAudio();
+      hideMetroBar();
+      if (state === ST.METRONOME) setState(ST.STANDBY);
       setTimeout(() => {
         if (ac && ac.state === 'running' && !metro) {
           try { const p = ac.suspend(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch (e) {}
         }
       }, 260);
+      if (was && !silent) toast('메트로놈 정지');
+      return was;
+    }
+
+    // 다른 상태로 넘어갈 때 조용히 정리(오디오·타이머만)
+    function abortMetro() {
+      if (metro) { clearInterval(metro.timer); metro = null; }
+      stopMetroAudio();
+      hideMetroBar();
+    }
+
+    // ── TAP 템포
+    let tapTimes = [];
+    let tapFlashTimer = 0;
+    function tapTempo() {
+      const now = performance.now();
+      if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2500) tapTimes = [];
+      tapTimes.push(now);
+      if (tapTimes.length > 6) tapTimes.shift();
+      const btn = $('#metroTap');
+      if (btn) {
+        btn.classList.add('flash');
+        clearTimeout(tapFlashTimer);
+        tapFlashTimer = setTimeout(() => btn.classList.remove('flash'), 110);
+      }
+      if (tapTimes.length < 2) return;
+      let sum = 0;
+      for (let i = 1; i < tapTimes.length; i++) sum += tapTimes[i] - tapTimes[i - 1];
+      const avg = sum / (tapTimes.length - 1);
+      if (!(avg > 0)) return;
+      const nb = clamp(Math.round(60000 / avg), 40, 240);
+      setMetroBpm(nb);
+      store.set('jarvis.bpm', String(nb));
+      if (!metro) startMetronome(nb);
     }
 
     // ───────────────────────── dates · text helpers
@@ -1237,8 +1522,20 @@
 
     // ───────────────────────── ERP data cache
     const cache = { enterprise: { data: null, at: 0 }, day: new Map() };
+    const prepayCache = { data: null, at: 0 };
+    const afterCache = new Map(); // studentId -> { at, hist, limit }
     const ENT_TTL = 45000;
     const DAY_TTL = 180000;
+    const PREPAY_TTL = 45000;
+    const AFTER_TTL = 60000;
+
+    function clearErpCaches() {
+      cache.enterprise = { data: null, at: 0 };
+      cache.day.clear();
+      prepayCache.data = null;
+      prepayCache.at = 0;
+      afterCache.clear();
+    }
 
     async function getEnterprise() {
       if (cache.enterprise.data && (Date.now() - cache.enterprise.at) < ENT_TTL) return cache.enterprise.data;
@@ -1254,6 +1551,34 @@
       cache.day.set(dateStr, { data: data, at: Date.now() });
       if (erpState !== 'CONNECTED') { erpState = 'CONNECTED'; updateBrand(); }
       return data;
+    }
+    // 선입금 잔액(PREPAY_LEDGER 집계 · prepay_summary API) — 실패하면 null을 돌려주고 응답은 계속 진행
+    async function getPrepaySummary() {
+      if (prepayCache.data && (Date.now() - prepayCache.at) < PREPAY_TTL) return prepayCache.data;
+      const data = await apiCall('prepay_summary', {}, null, 25000);
+      prepayCache.data = data;
+      prepayCache.at = Date.now();
+      return data;
+    }
+    function prepayBalanceMap(summary) {
+      const map = {};
+      const items = (summary && summary.items) || [];
+      items.forEach((it) => { if (it && it.studentId) map[String(it.studentId)] = Number(it.balance) || 0; });
+      return map;
+    }
+    // 최근 AFTER 일지(캐시) — student_after_history
+    async function fetchLessonHistory(studentId, limit, force) {
+      const id = String(studentId || '');
+      const want = limit || 2;
+      const hit = afterCache.get(id);
+      if (!force && hit && (Date.now() - hit.at) < AFTER_TTL && hit.limit >= want) return hit.hist;
+      const data = await apiCall('student_after_history', { studentId: id, limit: want }, null, 25000);
+      const hist = (data && data.lessonHistory) || [];
+      afterCache.set(id, { at: Date.now(), hist: hist, limit: want });
+      return hist;
+    }
+    async function fetchLatestLesson(studentId) {
+      try { const hist = await fetchLessonHistory(studentId, 1); return hist[0] || null; } catch (_) { return null; }
     }
 
     function dayItemsFrom(data) {
@@ -1369,6 +1694,292 @@
       return name + ' 님은 ' + (parts.join(', ') || '등록 정보 없음') + '입니다.';
     }
 
+    // ───────────────────────── 직전 학생 맥락 (lastStudent)
+    let lastStudent = null; // { studentId, name }
+    (() => {
+      try {
+        const raw = store.get('jarvis.lastStudent');
+        const o = raw ? JSON.parse(raw) : null;
+        if (o && o.studentId && o.name) lastStudent = { studentId: String(o.studentId), name: String(o.name) };
+      } catch (_) {}
+    })();
+    function setLastStudent(s) {
+      if (!s) return;
+      const name = s.displayName || s.name || '';
+      const studentId = s.studentId || (lastStudent ? lastStudent.studentId : '');
+      if (!studentId || !name) return;
+      lastStudent = { studentId: String(studentId), name: String(name) };
+      store.set('jarvis.lastStudent', JSON.stringify(lastStudent));
+    }
+    function findStudentById(ent, id) {
+      const list = (ent && ent.lists && ent.lists.students) || [];
+      for (let i = 0; i < list.length; i++) if (String(list[i].studentId) === String(id)) return list[i];
+      return null;
+    }
+    function lastStudentCard(ent) {
+      if (!lastStudent) return null;
+      return findStudentById(ent, lastStudent.studentId) || { studentId: lastStudent.studentId, displayName: lastStudent.name, name: lastStudent.name };
+    }
+
+    // ───────────────────────── 홀로그램 브리핑 카드 (#briefCard)
+    function mkEl(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined && text !== null) n.textContent = text;
+      return n;
+    }
+    function openBrief(eyebrow, meta, nodes) {
+      if (!briefCard || !briefBody) return;
+      if (briefEyebrow) briefEyebrow.textContent = eyebrow || 'BRIEFING';
+      if (briefMeta) briefMeta.textContent = meta || '';
+      briefBody.innerHTML = '';
+      (nodes || []).forEach((n) => { if (n) briefBody.appendChild(n); });
+      briefCard.hidden = false;
+    }
+    function closeBrief() {
+      if (!briefCard) return;
+      briefCard.hidden = true;
+    }
+    const briefOpen = () => !!(briefCard && !briefCard.hidden);
+
+    function briefRow(k, v, accent) {
+      const row = mkEl('div', 'brief-row');
+      row.appendChild(mkEl('span', 'k', k));
+      row.appendChild(mkEl('span', 'v' + (accent ? ' accent' : ''), v || '—'));
+      return row;
+    }
+    function isBadPay(x) { return x && (x.paymentStatus === '미납' || x.paymentStatus === '부분납'); }
+    function briefStudentNodes(s, L, extra) {
+      const name = (s && (s.displayName || s.name)) || '학생';
+      const nodes = [];
+      const title = mkEl('div', 'brief-title');
+      title.appendChild(mkEl('span', 'brief-name', name));
+      let badge = '';
+      if (isBadPay(s)) badge = s.paymentStatus;
+      else if (s && s.status === '완료') badge = '회차 완료';
+      else if (s && s.status && s.status !== '진행중') badge = s.status;
+      if (badge) title.appendChild(mkEl('span', 'brief-badge' + ((badge === '미납' || badge === '부분납') ? ' warn' : ''), badge));
+      nodes.push(title);
+      const meta = [s && s.subject, s && s.cycle, (s && s.skillLevel && s.skillLevel !== s.level) ? s.skillLevel : (s && s.level)].filter(Boolean).join(' · ');
+      if (meta) nodes.push(mkEl('div', 'brief-sub', meta));
+      const grid = mkEl('div', 'brief-grid');
+      if (s && s.total) grid.appendChild(briefRow('잔여 회차', (typeof s.left === 'number' ? s.left : 0) + ' / ' + s.total + ' 회', true));
+      if (s && s.todayValue) grid.appendChild(briefRow('오늘 수업', s.todayValue + (s.todayKind ? ' · ' + s.todayKind : '')));
+      grid.appendChild(briefRow('최근 일지', L && L.date ? L.date : '기록 없음'));
+      grid.appendChild(briefRow('현재 곡', L && L.currentSong ? clip(L.currentSong, 80) : '—'));
+      grid.appendChild(briefRow('다음 곡', L && L.nextSong ? clip(L.nextSong, 80) : '—'));
+      grid.appendChild(briefRow('숙제', L && L.homework ? clip(L.homework, 100) : '—'));
+      if (L && L.improve) grid.appendChild(briefRow('보완점', clip(L.improve, 100)));
+      if (extra && extra.prepay > 0) grid.appendChild(briefRow('선입금 잔액', wonText(extra.prepay), true));
+      nodes.push(grid);
+      if (L && L.nextSuggestion) nodes.push(mkEl('div', 'brief-note', '다음 수업 제안: ' + clip(L.nextSuggestion, 140)));
+      else if (L && L.teacherMemo) nodes.push(mkEl('div', 'brief-note', '메모: ' + clip(L.teacherMemo, 140)));
+      return nodes;
+    }
+    function showStudentBrief(s, L, extra) {
+      const name = (s && (s.displayName || s.name)) || '학생';
+      openBrief('STUDENT BRIEFING', name + ' · ' + dateShort(new Date()), briefStudentNodes(s, L, extra));
+    }
+    function briefListItem(s, badgeText, extraText) {
+      const item = mkEl('div', 'brief-item');
+      const top = mkEl('div', 'brief-item-top');
+      top.appendChild(mkEl('b', '', s.displayName || s.name || '학생'));
+      if (badgeText) top.appendChild(mkEl('span', 'brief-badge' + ((badgeText === '미납' || badgeText === '부분납') ? ' warn' : ''), badgeText));
+      item.appendChild(top);
+      const sub = mkEl('div', 'brief-item-sub');
+      const meta = [s.subject, s.level, s.cycle].filter(Boolean).join(' · ');
+      if (meta) sub.appendChild(mkEl('span', '', meta));
+      if (s.total) sub.appendChild(mkEl('span', 'brief-pay', (typeof s.used === 'number' ? s.used : Math.max(0, s.total - (s.left || 0))) + '/' + s.total + '회'));
+      if (isBadPay(s) && s.unpaidAmount) sub.appendChild(mkEl('span', 'brief-pay warn', '미납 ' + wonText(s.unpaidAmount)));
+      if (extraText) sub.appendChild(mkEl('span', 'brief-pay accent', extraText));
+      item.appendChild(sub);
+      return item;
+    }
+    function briefSections(groups) {
+      const wrap = mkEl('div', 'brief-sections');
+      (groups || []).forEach((g) => {
+        const sec = mkEl('div', 'brief-sec');
+        const h = mkEl('div', 'brief-sec-head');
+        h.appendChild(mkEl('span', 'brief-sec-title', g.title));
+        h.appendChild(mkEl('span', 'brief-sec-count', (g.count !== undefined ? g.count + '명' : '')));
+        sec.appendChild(h);
+        if (!g.items || !g.items.length) sec.appendChild(mkEl('div', 'brief-empty', g.empty || '해당 학생이 없습니다'));
+        else g.items.forEach((it) => sec.appendChild(it));
+        wrap.appendChild(sec);
+      });
+      return wrap;
+    }
+
+    // ───────────────────────── 재등록 대상 (enterprise lists.reregistration / nearEnd + PREPAY_LEDGER)
+    function isHiddenStudent(s) {
+      const ms = String((s && s.memberStatus) || '');
+      return ['휴면', '연락후보', '보관', '관리제외', '연습실고객'].indexOf(ms) >= 0;
+    }
+    function reregistrationData(ent) {
+      const lists = (ent && ent.lists) || {};
+      const metrics = (ent && ent.metrics) || {};
+      const students = lists.students || [];
+      const done = (lists.reregistration || lists.completedContact || students.filter((s) => String(s.status || '') === '완료'))
+        .filter((s) => String(s.status || '') === '완료' && !isHiddenStudent(s));
+      const near = (lists.nearEnd || students.filter((s) => String(s.status || '') === '진행중' && Number(s.left) <= 1))
+        .filter((s) => String(s.status || '') === '진행중' && Number(s.left) <= 1 && !isHiddenStudent(s));
+      return { done: done, near: near, metrics: metrics };
+    }
+    function prepayNote(pm, s) {
+      const b = pm && s ? (pm[String(s.studentId)] || 0) : 0;
+      return b > 0 ? '선입금 ' + wonText(b) : '';
+    }
+    async function replyReregistration() {
+      const ent = await getEnterprise();
+      let pm = {};
+      try { pm = prepayBalanceMap(await getPrepaySummary()); } catch (_) {}
+      const rd = reregistrationData(ent);
+      const done = rd.done, near = rd.near;
+      const doneItems = done.slice(0, 15).map((s) => briefListItem(s, isBadPay(s) ? s.paymentStatus : '회차 완료', prepayNote(pm, s)));
+      const nearItems = near.slice(0, 10).map((s) => briefListItem(s, '잔여 ' + s.left + '회', prepayNote(pm, s)));
+      openBrief('REREGISTRATION BRIEFING', '재등록 대상 ' + done.length + '명 · 임박 ' + near.length + '명', [briefSections([
+        { title: '회차 완료 · 재등록 대상', count: done.length, items: doneItems, empty: '회차를 모두 마친 학생이 없습니다' },
+        { title: '재등록 임박 · 잔여 1회 이하', count: near.length, items: nearItems, empty: '잔여 1회 이하 학생이 없습니다' }
+      ])]);
+      if (!done.length && !near.length) return '재등록 대상 학생은 없습니다.';
+      let out = '';
+      if (done.length) {
+        const names = done.slice(0, 6).map((s) => (s.displayName || s.name) + (pm[String(s.studentId)] > 0 ? ' 선입금 ' + wonText(pm[String(s.studentId)]) : '')).join(', ');
+        out += '재등록 대상은 회차를 모두 마친 완료 학생 ' + done.length + '명입니다. ' + names + (done.length > 6 ? ', 외 ' + (done.length - 6) + '명' : '') + '. ';
+      } else {
+        out += '회차를 모두 마친 재등록 대상은 없습니다. ';
+      }
+      if (near.length) {
+        out += '잔여 1회 이하 임박 학생은 ' + near.length + '명입니다. ' + near.slice(0, 5).map((s) => (s.displayName || s.name) + ' ' + s.left + '회 남음').join(', ') + '.';
+      }
+      return out.trim();
+    }
+
+    // ───────────────────────── AFTER 일지 초안 + ERP 저장 확인 (save_lesson_after)
+    let pendingAfter = null; // { at, draftAt, studentId, name, subject, lessonDate, fields, content }
+    const AFTER_LABELS = {
+      currentSong: '현재 곡', nextSong: '다음 곡', homework: '숙제', improve: '보완점',
+      strength: '강점', lessonScope: '수업 범위', nextSuggestion: '다음 수업 제안', difficulty: '난이도'
+    };
+    function parseAfterFields(content) {
+      const text = String(content || '').trim();
+      const fields = {};
+      // 라벨 위치를 찾고, 각 값은 다음 라벨이 나오기 전까지로 잘라냅니다.
+      const labels = [
+        [/현재\s*곡/g, 'currentSong'],
+        [/다음\s*곡/g, 'nextSong'],
+        [/숙제/g, 'homework'],
+        [/보완\s*(?:점|할\s*점)?/g, 'improve'],
+        [/(?:강점|잘한\s*점)/g, 'strength'],
+        [/(?:수업\s*범위|범위)/g, 'lessonScope'],
+        [/다음\s*수업\s*제안/g, 'nextSuggestion'],
+        [/난이도/g, 'difficulty']
+      ];
+      const hits = [];
+      labels.forEach((pair) => {
+        const re = pair[0];
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          hits.push({ start: m.index, end: m.index + m[0].length, key: pair[1] });
+        }
+      });
+      hits.sort((a, b) => a.start - b.start);
+      for (let i = 0; i < hits.length; i++) {
+        const h = hits[i];
+        if (fields[h.key]) continue;
+        const nextStart = (i + 1 < hits.length) ? hits[i + 1].start : text.length;
+        if (nextStart <= h.end) continue;
+        const val = text.slice(h.end, nextStart).replace(/^[\s:：,，\-\.]+/, '').replace(/[\s,，;；\.]+$/, '').trim();
+        if (val) fields[h.key] = val;
+      }
+      fields.teacherMemo = text;
+      return fields;
+    }
+    function showAfterConfirmCard() {
+      if (!pendingAfter) return;
+      const p = pendingAfter;
+      const nodes = [];
+      const title = mkEl('div', 'brief-title');
+      title.appendChild(mkEl('span', 'brief-name', p.name));
+      title.appendChild(mkEl('span', 'brief-badge warn', 'AFTER 저장 확인'));
+      nodes.push(title);
+      nodes.push(mkEl('div', 'brief-sub', p.lessonDate + (p.subject ? ' · ' + p.subject : '')));
+      const grid = mkEl('div', 'brief-grid');
+      ['currentSong', 'nextSong', 'homework', 'improve', 'strength', 'nextSuggestion'].forEach((k) => {
+        if (p.fields[k]) grid.appendChild(briefRow(AFTER_LABELS[k], clip(p.fields[k], 100)));
+      });
+      grid.appendChild(briefRow('내용', clip(p.fields.teacherMemo || p.content, 180)));
+      nodes.push(grid);
+      nodes.push(mkEl('div', 'brief-note', '버튼을 누르거나 "저장해"라고 말하면 스틱스 ERP의 AFTER 일지에 저장합니다. "취소"라고 말하면 저장하지 않아요.'));
+      const actions = mkEl('div', 'brief-actions');
+      const save = mkEl('button', 'brief-btn primary', 'ERP에 저장');
+      save.type = 'button'; save.id = 'briefSaveAfter';
+      save.addEventListener('click', async () => {
+        const r = await confirmAfterSave();
+        if (r && r.reply) speakResponse(r.reply);
+      });
+      const cancel = mkEl('button', 'brief-btn', '취소');
+      cancel.type = 'button'; cancel.id = 'briefCancelAfter';
+      cancel.addEventListener('click', () => {
+        const r = cancelAfterSave();
+        if (r && r.reply) speakResponse(r.reply);
+      });
+      actions.appendChild(save); actions.appendChild(cancel);
+      nodes.push(actions);
+      const status = mkEl('div', 'brief-status'); status.id = 'briefStatus';
+      nodes.push(status);
+      openBrief('AFTER JOURNAL', '저장 확인', nodes);
+    }
+    let afterSaving = false;
+    async function confirmAfterSave() {
+      if (!pendingAfter || afterSaving) return { ok: false, reply: '' };
+      if (Date.now() - pendingAfter.at > 10 * 60 * 1000) {
+        pendingAfter = null;
+        return { ok: false, reply: '저장 확인 시간이 지났어요. 일지를 다시 기록해 주세요.' };
+      }
+      const p = pendingAfter;
+      const payload = { studentId: p.studentId, lessonDate: p.lessonDate, subject: p.subject || '' };
+      ['currentSong', 'nextSong', 'lessonScope', 'strength', 'improve', 'homework', 'nextSuggestion', 'teacherMemo', 'difficulty', 'lessonMethod', 'effectiveMethod'].forEach((k) => {
+        if (p.fields[k]) payload[k] = p.fields[k];
+      });
+      const status = $('#briefStatus');
+      const btn = $('#briefSaveAfter');
+      afterSaving = true;
+      if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
+      if (status) { status.textContent = '스틱스 ERP에 저장하는 중…'; status.className = 'brief-status'; }
+      try {
+        if (!isConfigured()) throw apiErr('NO_KEY', '설정에서 관리자 키를 입력해 주세요.');
+        const res = await apiCall('save_lesson_after', payload, null, 30000);
+        const lessonId = (res && res.lesson && res.lesson.lessonId) || (res && res.lessonId) || '';
+        try {
+          const drafts = loadDrafts().map((d) => d.at === p.draftAt ? Object.assign({}, d, { saved: true, lessonId: lessonId }) : d);
+          store.set('jarvis.noteDrafts', JSON.stringify(drafts.slice(0, 30)));
+          renderDrafts();
+        } catch (_) {}
+        afterCache.delete(String(p.studentId));
+        pendingAfter = null;
+        if (status) { status.textContent = 'ERP AFTER 일지에 저장했습니다' + (lessonId ? ' · ' + lessonId : '') + '.'; status.className = 'brief-status ok'; }
+        if (btn) btn.hidden = true;
+        const cb = $('#briefCancelAfter'); if (cb) cb.textContent = '닫기';
+        toast('ERP에 저장했습니다');
+        return { ok: true, reply: p.name + ' 님 일지를 스틱스 ERP에 저장했습니다.' };
+      } catch (e) {
+        const msg = (e && e.message) ? e.message : '저장하지 못했습니다.';
+        if (status) { status.textContent = '저장 실패: ' + msg + ' — 로컬 초안은 그대로 남아 있습니다.'; status.className = 'brief-status err'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'ERP에 저장'; }
+        toast('ERP 저장 실패 · 로컬 초안 유지', 2600);
+        return { ok: false, reply: 'ERP 저장에 실패했습니다. 로컬 초안은 그대로 남아 있습니다. ' + msg };
+      } finally {
+        afterSaving = false;
+      }
+    }
+    function cancelAfterSave() {
+      pendingAfter = null;
+      closeBrief();
+      toast('저장을 취소했습니다');
+      return { ok: false, reply: 'ERP 저장을 취소했습니다. 로컬 초안은 그대로 남아 있습니다.' };
+    }
+
     // ───────────────────────── memo drafts (local only · ERP 자동 기록 안 함)
     function loadDrafts() {
       try {
@@ -1405,7 +2016,7 @@
         const p = document.createElement('p');
         p.className = 'sheet-note';
         p.style.margin = '0';
-        p.textContent = '음성으로 "OOO 메모 기록: 내용"이라고 말하면 여기에 초안이 쌓입니다. ERP에는 자동으로 쓰지 않습니다.';
+        p.textContent = '음성으로 "김정연 오늘 일지 기록해 줘: 내용"이라고 말하면 여기에 초안이 쌓이고 저장 확인 카드가 뜹니다. 카드의 [ERP에 저장]을 누르거나 "저장해"라고 말하면 ERP에도 기록됩니다.';
         box.appendChild(p);
         return;
       }
@@ -1414,7 +2025,7 @@
         const b = document.createElement('b'); b.textContent = d.name || '학생';
         const text = document.createTextNode(' · ' + (d.content || ''));
         const meta = document.createElement('span'); meta.className = 'draft-meta';
-        meta.textContent = new Date(d.at).toLocaleString('ko-KR');
+        meta.textContent = new Date(d.at).toLocaleString('ko-KR') + (d.saved ? ' · ERP 저장됨' + (d.lessonId ? ' · ' + d.lessonId : '') : '');
         const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '복사';
         btn.addEventListener('click', async () => {
           const ok = await copyText(draftLine(d));
@@ -1489,8 +2100,7 @@
         erpState = 'OFF';
         store.set(ERP.urlKey, url);
         store.del(ERP.keyKey);
-        cache.enterprise = { data: null, at: 0 };
-        cache.day.clear();
+        clearErpCaches();
         updateBrand();
         syncHudSchedule();
         setErpStatus(gkey ? '저장했습니다. 제미나이 대화형 AI가 켜졌습니다. 관리자 키를 넣으면 수업·미납·일지 데이터도 함께 참고합니다.' : '저장했습니다. 관리자 키와 Gemini API 키가 모두 비어 있어요.', gkey ? 'ok' : '');
@@ -1500,8 +2110,7 @@
       erpKey = key;
       store.set(ERP.urlKey, url);
       store.set(ERP.keyKey, key);
-      cache.enterprise = { data: null, at: 0 };
-      cache.day.clear();
+      clearErpCaches();
       updateBrand();
       const btn = $('#btnSaveErp'); btn.disabled = true;
       setErpStatus('저장했습니다. 연결을 확인하는 중…', '');
@@ -1520,13 +2129,19 @@
       } finally { btn.disabled = false; }
     }
 
-    // ───────────────────────── speech recognition (Web Speech API · ko-KR)
+    // ───────────────────────── speech recognition (Web Speech API · ko-KR) — Push-to-Talk
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
     const srSupported = !!SR;
     let rec = null;
     let recActive = false;
     let recFinal = '';
+    let recInterim = '';
     let recGotResult = false;
+    let ptt = null; // { source, pointerId, holding, tapMode, stopping, downAt }
+    let tapTimer = 0;
+    let spaceHeld = false;
+    const PTT_MIN_MS = 300;
+    const PTT_TAP_MAX_MS = 6000;
 
     function updateTalkBtn() {
       const b = $('#btnTalk'); if (!b) return;
@@ -1534,7 +2149,13 @@
       const lbl = $('#lblTalk'); if (lbl) lbl.textContent = recActive ? '듣는 중' : '말하기';
     }
 
+    function clearTapTimer() {
+      if (tapTimer) { clearTimeout(tapTimer); tapTimer = 0; }
+    }
+
     function stopRecognitionQuietly() {
+      clearTapTimer();
+      ptt = null;
       if (rec) {
         try { rec.onstart = null; rec.onresult = null; rec.onerror = null; rec.onend = null; } catch (_) {}
         try { rec.abort(); } catch (_) {}
@@ -1542,13 +2163,13 @@
       if (recActive) { recActive = false; updateTalkBtn(); }
     }
 
-    function startListening() {
+    // continuous = true · interimResults = true → 말을 잠깐 멈춰도 끊기지 않고 문장을 누적합니다.
+    function beginRecognition() {
       if (!SR) {
         toast('이 브라우저는 음성 인식을 지원하지 않습니다. 입력 버튼을 사용해 주세요.', 2600);
         openAskbar();
-        return;
+        return false;
       }
-      if (recActive) { stopListening(); return; }
       cmdSerial++; // 진행 중인 이전 명령(응답 대기 포함)을 무효화
       clearTimers();
       stopSpeech();
@@ -1558,37 +2179,47 @@
         rec = new SR();
         rec.lang = 'ko-KR';
         rec.interimResults = true;
-        rec.continuous = false;
+        rec.continuous = true;
         rec.maxAlternatives = 1;
       } catch (e) {
         toast('음성 인식을 시작하지 못했습니다.');
-        return;
+        return false;
       }
       recActive = true;
       recGotResult = false;
       recFinal = '';
+      recInterim = '';
       updateTalkBtn();
       setState(ST.LISTENING);
-      setCaptionNow('듣고 있어요…');
+      setCaptionNow('🎙 듣고 있어요… (누르고 있는 동안 말하고, 떼면 전송)');
       addPulse(0.6);
 
-      rec.onstart = () => { if (recActive) setCaptionNow('듣고 있어요…'); };
+      rec.onstart = () => { if (recActive) setCaptionNow('🎙 듣고 있어요… (누르고 있는 동안 말하고, 떼면 전송)'); };
       rec.onresult = (ev) => {
+        let finals = '';
         let interim = '';
-        let finalText = '';
         try {
-          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          for (let i = 0; i < ev.results.length; i++) {
             const r = ev.results[i];
             const t = (r && r[0] && r[0].transcript) ? r[0].transcript : '';
-            if (r && r.isFinal) finalText += t; else interim += t;
+            if (r && r.isFinal) finals += t + ' '; else interim += t;
           }
         } catch (_) {}
-        if (interim) setCaptionNow('🎙 ' + interim.trim());
-        if (finalText) { recFinal = finalText.trim(); recGotResult = true; }
+        recFinal = finals.replace(/\s+/g, ' ').trim();
+        recInterim = interim.trim();
+        const shown = (recFinal + ' ' + recInterim).trim();
+        if (shown) { recGotResult = true; setCaptionNow('🎙 ' + shown); }
+        // 짧게 톡 눌러 듣는 모드면: 말이 끝난 뒤 잠시 후 자동 종료·전송
+        if (ptt && ptt.tapMode) {
+          clearTapTimer();
+          tapTimer = setTimeout(() => { pttStopNow(); }, recFinal ? 900 : PTT_TAP_MAX_MS);
+        }
       };
       rec.onerror = (ev) => {
         const err = (ev && ev.error) || '';
         if (err === 'aborted') return;
+        clearTapTimer();
+        ptt = null;
         recActive = false;
         updateTalkBtn();
         if (err === 'not-allowed' || err === 'service-not-allowed') {
@@ -1610,9 +2241,12 @@
         const wasActive = recActive;
         recActive = false;
         updateTalkBtn();
-        if (recGotResult && recFinal) {
+        clearTapTimer();
+        if (ptt) { finishPtt(); return; }
+        if (recGotResult && (recFinal || recInterim)) {
+          const text = (recFinal + ' ' + recInterim).trim();
           recGotResult = false;
-          handleCommand(recFinal, 'voice');
+          handleCommand(text, 'voice');
           return;
         }
         if (wasActive && state === ST.LISTENING) {
@@ -1624,21 +2258,96 @@
         rec.start();
       } catch (e) {
         recActive = false;
+        ptt = null;
         updateTalkBtn();
         setState(ST.STANDBY);
         toast('음성 인식을 시작하지 못했습니다.');
+        return false;
+      }
+      return true;
+    }
+
+    function finishPtt() {
+      clearTapTimer();
+      const text = (recFinal + ' ' + recInterim).trim();
+      const hadText = !!text;
+      recActive = false;
+      updateTalkBtn();
+      ptt = null;
+      recGotResult = false;
+      if (rec) {
+        try { rec.onend = null; rec.onresult = null; rec.onerror = null; rec.abort(); } catch (_) {}
+      }
+      if (hadText) { handleCommand(text, 'voice'); return; }
+      if (state === ST.LISTENING) setState(ST.STANDBY);
+      toast('다시 말해 주세요.');
+    }
+
+    function pttStopNow() {
+      clearTapTimer();
+      if (!ptt) {
+        if (recActive) { recActive = false; updateTalkBtn(); try { rec.abort(); } catch (_) {} }
         return;
       }
-      later(() => {
-        if (recActive) {
-          try { rec.stop(); } catch (_) {}
-        }
-      }, 12000);
+      ptt.stopping = true;
+      if (!recActive) { finishPtt(); return; }
+      try { rec.stop(); } catch (_) { finishPtt(); return; }
+      // stop() 뒤 최종 결과가 오지 않는 환경 대비: 누적된 자막으로 전송
+      setTimeout(() => { if (ptt && ptt.stopping) finishPtt(); }, 1400);
+    }
+
+    function pttPress(source, pointerId) {
+      if (settingsOpen()) return false;
+      // 메트로놈 재생 중 코어 탭 → 중지
+      if (source === 'core' && (state === ST.METRONOME || metro)) {
+        stopMetronome();
+        return false;
+      }
+      // 이미 듣는 중(짧게 톡 눌러 듣는 모드 등)이면 다시 누를 때 중지·전송
+      if (recActive) {
+        pttStopNow();
+        return false;
+      }
+      ptt = {
+        source: source,
+        pointerId: (pointerId === undefined ? null : pointerId),
+        holding: true,
+        tapMode: false,
+        stopping: false,
+        downAt: performance.now()
+      };
+      const ok = beginRecognition();
+      if (!ok) { ptt = null; return false; }
+      return true;
+    }
+
+    function pttRelease(source, pointerId) {
+      if (!ptt || !ptt.holding) return;
+      if (ptt.source !== source) return;
+      if (source !== 'space' && pointerId !== undefined && ptt.pointerId !== null && pointerId !== ptt.pointerId) return;
+      ptt.holding = false;
+      const held = performance.now() - ptt.downAt;
+      if (held < PTT_MIN_MS) {
+        // 아주 짧게 톡 누른 경우: 손을 떼도 바로 끊지 않고 자동 종료 대기(기존과 같은 사용감)
+        if (!recActive) { finishPtt(); return; }
+        ptt.tapMode = true;
+        clearTapTimer();
+        tapTimer = setTimeout(() => { pttStopNow(); }, PTT_TAP_MAX_MS);
+        return;
+      }
+      pttStopNow();
+    }
+
+    // 키보드(Enter/Space)로 버튼을 누른 경우·프로그램적 탭용: 짧은 탭과 동일하게 자동 종료 대기
+    function tapListening(source) {
+      if (settingsOpen()) return;
+      if (recActive) { pttStopNow(); return; }
+      if (source === 'core' && (state === ST.METRONOME || metro)) { stopMetronome(); return; }
+      if (pttPress(source || 'tap', null)) pttRelease(source || 'tap', null);
     }
 
     function stopListening() {
-      if (!recActive) return;
-      try { rec.stop(); } catch (_) {}
+      pttStopNow();
     }
 
     function cancelEverything() {
@@ -1648,6 +2357,7 @@
       abortMetro();
       stopRecognitionQuietly();
       recGotResult = false;
+      ptt = null;
       setState(ST.STANDBY);
       hideCaption();
     }
@@ -1671,7 +2381,7 @@
 
     // ───────────────────────── command handling
     const GREETING = '안녕하세요, 현도 님. STICKS J.A.R.V.I.S.입니다. 모든 시스템 정상. 무엇을 도와드릴까요?';
-    const HELP = '이렇게 말해 보세요. 오늘 수업 누구야, 내일 수업, 다음 수업, 미납 확인, 김도영 진도 알려줘, 박라온 커리큘럼 알려줘, 메트로놈 백이십 비피엠, 테마 골드, 반사, 설정. 설정에서 Gemini API 키를 넣으면 자유로운 질문에도 답합니다.';
+    const HELP = '이렇게 말해 보세요. 오늘 수업 누구야, 내일 수업, 다음 수업, 미납 확인, 재등록 대상, 김정연 수업내용 보여줘, 다음 진도는, 저번 수업은, 김정연 오늘 일지 기록해 줘, 메트로놈 120, 조금 빠르게, 조금 느리게, 메트로놈 꺼, 테마 골드, 반사, 설정. 말하기 버튼이나 코어, 스페이스바는 누르고 있는 동안 말하고 떼면 전송합니다. 설정에서 Gemini API 키를 넣으면 자유로운 질문에도 답합니다.';
     const SETUP_HINT = 'ERP 설정에서 관리자 키를 입력해 주세요. 지금 설정 창을 열었습니다. 맥의 Space 키로도 말하기를 시작할 수 있어요.';
     const FALLBACK = '다시 한번 말씀해 주세요. 오늘 수업 누구야, 미납 확인, 김도영 진도 알려줘처럼 말해 보세요.';
 
@@ -1700,6 +2410,7 @@
       if (!last) return raw;
       const before = raw.slice(0, last.index);
       let after = raw.slice(last.index + last[0].length).replace(/^[\s,，:：.\-]+/, '');
+      after = after.replace(/^(줘|주세요|줘요|해줘|해\s*줘|좀)\s+/, '');
       after = after.replace(/\s*(라고|하고|이야|야)?\s*$/, '').trim();
       if (after) return after;
       let content = before;
@@ -1738,20 +2449,40 @@
 
     async function replyUnpaid() {
       const ent = await getEnterprise();
+      let pm = {};
+      try { pm = prepayBalanceMap(await getPrepaySummary()); } catch (_) {}
       const list = (ent && ent.lists && ent.lists.unpaid) || [];
       if (!list.length) return '미납 수강생은 없습니다.';
       const total = list.reduce((s, x) => s + (Number(x.unpaidAmount) || 0), 0);
-      const shown = list.slice(0, 5).map((x) => (x.displayName || x.name || '학생') + ' ' + wonText(x.unpaidAmount) + (x.paymentStatus === '부분납' ? ' 부분납' : '')).join(', ');
+      const shown = list.slice(0, 5).map((x) => (x.displayName || x.name || '학생') + ' ' + wonText(x.unpaidAmount) + (x.paymentStatus === '부분납' ? ' 부분납' : '') + (pm[String(x.studentId)] > 0 ? ' 선입금 ' + wonText(pm[String(x.studentId)]) : '')).join(', ');
       const more = list.length > 5 ? ', 외 ' + (list.length - 5) + '명' : '';
+      const items = list.slice(0, 15).map((x) => briefListItem(x, x.paymentStatus || '미납', prepayNote(pm, x) ? prepayNote(pm, x) : ''));
+      openBrief('UNPAID BRIEFING', '미납 ' + list.length + '명 · ' + wonText(total), [briefSections([
+        { title: '미납 · 부분납 수강생', count: list.length, items: items, empty: '미납 수강생이 없습니다' }
+      ])]);
       return '미납은 ' + list.length + '명, 합계 ' + wonText(total) + '입니다. ' + shown + more + '.';
+    }
+
+    async function replyStudentUnpaidById(s) {
+      setLastStudent(s);
+      const name = s.displayName || s.name || '학생';
+      const L = await fetchLatestLesson(s.studentId);
+      let prepay = 0;
+      try { prepay = prepayBalanceMap(await getPrepaySummary())[String(s.studentId)] || 0; } catch (_) {}
+      showStudentBrief(s, L, { prepay: prepay });
+      if (isBadPay(s)) return name + ' 님은 ' + s.paymentStatus + '입니다. 미납금은 ' + wonText(s.unpaidAmount) + '입니다.';
+      return name + ' 님은 미납이 없습니다. 결제 상태는 ' + (s.paymentStatus || '완납') + '입니다.';
     }
 
     async function replyProgress(text) {
       const ent = await getEnterprise();
       let s = matchStudent(text, ent);
       if (s) return replyProgressById(s.studentId, s);
+      // 이름 없이 물었으면 직전 학생(lastStudent)을 이어 씁니다.
       const guess = guessNameFromText(text);
-      if (!guess || /^(지난|저번|어제|오늘|최근|마지막|다음|수업|어땠|어땠어|뭐|내용|알려|알려줘)$/.test(guess)) {
+      if (!guess || guess.length < 2 || /^(지난|저번|어제|오늘|최근|마지막|다음|수업|어땠|어땠어|뭐|내용|알려|알려줘|진도|커리큘럼|지금|이번|그|그거|걔|얘|학생|은|는|이|가|도|요|어|해|줘|볼래|볼까|궁금|해줘|알려주세요)$/.test(guess)) {
+        const ls = lastStudentCard(ent);
+        if (ls) return replyProgressById(ls.studentId, ls);
         return '어느 학생인지 이름을 함께 말해 주세요. 예: 박라온 지난 수업 어땠어?';
       }
       // enterprise 목록에 없는 이름이면 이름으로 직접 조회해 봅니다.
@@ -1761,9 +2492,15 @@
     }
 
     async function replyProgressById(idOrName, card) {
-      let data = null;
+      let hist = [];
       try {
-        data = await apiCall('student_after_history', { studentId: idOrName, limit: 2 }, null, 25000);
+        const sid = (card && card.studentId) ? card.studentId : idOrName;
+        if (card && card.studentId) {
+          hist = await fetchLessonHistory(sid, 2);
+        } else {
+          const data = await apiCall('student_after_history', { studentId: sid, limit: 2 }, null, 25000);
+          hist = (data && data.lessonHistory) || [];
+        }
       } catch (e) {
         if (!card) {
           if (e && e.code === 'AUTH') throw e;
@@ -1771,12 +2508,18 @@
         }
       }
       const name = (card && (card.displayName || card.name)) || idOrName;
-      const hist = (data && data.lessonHistory) || [];
+      if (card) setLastStudent(card);
+      const L = hist[0] || null;
+      let prepay = 0;
+      if (card) {
+        try { prepay = prepayBalanceMap(await getPrepaySummary())[String(card.studentId)] || 0; } catch (_) {}
+      }
+      // 홀로그램 브리핑 카드: 학생명·과정·잔여회차·최근 일지 날짜·현재 곡·다음 곡·숙제
+      showStudentBrief(card || { displayName: name }, L, { prepay: prepay });
       if (!hist.length) {
         if (card) return name + ' 님은 최근 수업 일지가 아직 없습니다. ' + cardSummary(card);
         return name + ' 님의 수업 일지를 찾지 못했습니다.';
       }
-      const L = hist[0];
       const bits = [];
       if (L.date) bits.push('최근 일지는 ' + L.date + '입니다.');
       if (L.currentSong) bits.push('현재 곡은 ' + clip(L.currentSong) + '.');
@@ -1792,18 +2535,26 @@
 
     async function replyMemo(text) {
       const ent = await getEnterprise();
-      const s = matchStudent(text, ent);
-      if (!s) return '어떤 학생 메모인지 못 찾았어요. 학생 이름과 내용을 함께 말해 주세요. 예: 김도영 메모 기록, 다음 곡 슈퍼스티션.';
+      let s = matchStudent(text, ent);
+      if (!s) s = lastStudentCard(ent);
+      if (!s) return '어떤 학생 일지인지 못 찾았어요. 학생 이름과 내용을 함께 말해 주세요. 예: 김정연 오늘 일지 기록: 현재곡 퍼플레인.';
       const name = s.displayName || s.name || '학생';
+      setLastStudent(s);
       const content = extractMemo(text, s);
-      if (!content || content.length < 2) return name + ' 님에게 기록할 내용이 없어요. 메모 내용을 함께 말해 주세요.';
-      const draft = { at: Date.now(), name: name, studentId: s.studentId || '', content: clip(content, 400) };
+      if (!content || content.length < 2) return name + ' 님에게 기록할 내용이 없어요. 일지 내용을 함께 말해 주세요.';
+      const compact = String(text || '').replace(/\s+/g, '');
+      let lessonDate = ymd(new Date());
+      if (/내일/.test(compact)) lessonDate = ymd(addDays(new Date(), 1));
+      else if (/어제/.test(compact)) lessonDate = ymd(addDays(new Date(), -1));
+      const fields = parseAfterFields(content);
+      const draft = { at: Date.now(), name: name, studentId: s.studentId || '', content: clip(content, 400), lessonDate: lessonDate };
       const drafts = loadDrafts();
       drafts.unshift(draft);
       store.set('jarvis.noteDrafts', JSON.stringify(drafts.slice(0, 30)));
       renderDrafts();
-      const copied = await copyText(draftLine(draft));
-      return name + ' 님 메모 초안을 저장했어요. ' + (copied ? '클립보드에도 복사했습니다. ' : '설정의 최근 메모 초안에서 복사할 수 있어요. ') + '운영센터 ERP의 AFTER에 붙여넣어 주세요. ERP에는 자동으로 기록하지 않았습니다.';
+      pendingAfter = { at: Date.now(), draftAt: draft.at, studentId: s.studentId || '', name: name, subject: s.subject || '', lessonDate: lessonDate, fields: fields, content: clip(content, 400) };
+      showAfterConfirmCard();
+      return name + ' 님 ' + lessonDate + ' 일지 초안을 만들었어요. 저장 확인 카드에서 ERP에 저장을 누르거나 저장해라고 말해 주세요.';
     }
 
     async function replyStudentNextLessonByName(tok) {
@@ -1873,7 +2624,25 @@
         const unpaid = (ent.lists && ent.lists.unpaid) || [];
         const total = unpaid.reduce((s, x) => s + (Number(x.unpaidAmount) || 0), 0);
         lines.push('미납: ' + (unpaid.length ? (unpaid.length + '명 / 합계 ' + wonText(total) + ' / ' + unpaid.slice(0, 8).map((x) => (x.displayName || x.name) + ' ' + wonText(x.unpaidAmount) + (x.paymentStatus === '부분납' ? ' 부분납' : '')).join(', ')) : '없음'));
-        const s = matchStudent(text, ent);
+        // 재등록 후보(enterprise lists.reregistration / nearEnd) + PREPAY_LEDGER 선입금 잔액
+        try {
+          let pm = {};
+          try { pm = prepayBalanceMap(await getPrepaySummary()); } catch (_) {}
+          const rd = reregistrationData(ent);
+          lines.push('재등록 대상(회차 완료): ' + (rd.done.length ? (rd.done.length + '명 / ' + rd.done.slice(0, 14).map((x) => (x.displayName || x.name) + (pm[String(x.studentId)] > 0 ? ' 선입금 ' + wonText(pm[String(x.studentId)]) : '')).join(', ')) : '없음'));
+          lines.push('재등록 임박(잔여 1회 이하): ' + (rd.near.length ? (rd.near.length + '명 / ' + rd.near.slice(0, 12).map((x) => (x.displayName || x.name) + ' ' + x.left + '회').join(', ')) : '없음'));
+          lines.push('회차 완료(completed) 인원: ' + (rd.metrics.completed !== undefined ? rd.metrics.completed : rd.done.length) + '명 / 재등록대상 ' + (rd.metrics.reregistration !== undefined ? rd.metrics.reregistration : rd.done.length) + '명 / 임박 ' + (rd.metrics.nearEnd !== undefined ? rd.metrics.nearEnd : rd.near.length) + '명');
+          const pItems = ((prepayCache.data && prepayCache.data.items) || []).filter((x) => Number(x.balance) > 0).slice(0, 8).map((x) => (x.name || '학생') + ' ' + wonText(x.balance));
+          lines.push('선입금 잔액 보유: ' + (pItems.length ? pItems.join(', ') : '없음'));
+        } catch (_) {}
+        // 학생: 질문에 이름이 있으면 그 학생, 없으면 직전 학생(lastStudent)
+        let s = matchStudent(text, ent);
+        if (s) {
+          setLastStudent(s);
+        } else {
+          s = lastStudentCard(ent);
+          if (s && lastStudent) lines.push('직전 대화 학생(lastStudent): ' + lastStudent.name + ' — 질문에 이름이 없으면 이 학생으로 해석하라.');
+        }
         if (s) {
           const name = s.displayName || s.name;
           const cardBits = [
@@ -1885,10 +2654,9 @@
             '실력레벨 ' + (s.skillLevel || '-'),
             (s.goalMemo ? '목표메모 ' + clip(s.goalMemo, 80) : '')
           ].filter(Boolean);
-          lines.push('질문에 등장한 학생 카드: ' + name + ' / ' + cardBits.join(' / '));
+          lines.push('학생 카드: ' + name + ' / ' + cardBits.join(' / '));
           try {
-            const hist = await apiCall('student_after_history', { studentId: s.studentId, limit: 3 }, null, 25000);
-            const lessons = (hist && hist.lessonHistory) || [];
+            const lessons = await fetchLessonHistory(s.studentId, 3);
             if (!lessons.length) lines.push(name + ' 최근 수업 일지: 없음');
             lessons.forEach((L, i) => {
               const bits = [];
@@ -1897,7 +2665,7 @@
               if (L.currentSong) bits.push('현재곡 ' + clip(L.currentSong, 60));
               if (L.nextSong) bits.push('다음곡 ' + clip(L.nextSong, 60));
               if (L.lessonScope) bits.push('수업범위 ' + clip(L.lessonScope, 60));
-              if (L.strength) bits.push('강접 ' + clip(L.strength, 80));
+              if (L.strength) bits.push('강점 ' + clip(L.strength, 80));
               if (L.improve) bits.push('보완 ' + clip(L.improve, 80));
               if (L.homework) bits.push('숙제 ' + clip(L.homework, 80));
               if (L.nextSuggestion) bits.push('다음수업 제안 ' + clip(L.nextSuggestion, 80));
@@ -1965,16 +2733,54 @@
     async function dispatch(text) {
       const c = text.toLowerCase().replace(/\s+/g, '');
 
+      // ── AFTER 저장 확인 대기 중: "저장해" / "응 저장" / "취소"
+      if (pendingAfter) {
+        if (Date.now() - pendingAfter.at > 10 * 60 * 1000) {
+          pendingAfter = null;
+        } else {
+          const yes = /^(응|어|네|예|그래|좋아|당연|바로|erp에|erp|에)*저장(해|해줘|해주세요|해요|해라|하기|할게|할래|버려|해버려|해줄래)?$/.test(c);
+          const no = /^(취소|취소해|취소해줘|아니|아니야|하지마|저장하지마|닫아|닫기|그만)$/.test(c);
+          if (yes) {
+            const r = await confirmAfterSave();
+            return { reply: r.reply };
+          }
+          if (no) {
+            const r = cancelAfterSave();
+            return { reply: r.reply };
+          }
+        }
+      }
+
       // ── 정지
       if (/^(그만|그만해|멈춰|멈춰줘|정지|스톱|스탑|조용히|조용히해|쉿|취소)$/.test(c)) {
+        if (metro) stopMetronome();
         return { reply: '네, 멈췄습니다.' };
       }
 
-      // ── 메트로놈
-      if (/메트로놈|메트로|비피엠|bpm|박자기|박자맞춰/.test(c)) {
+      // ── 메트로놈: 중지 / 빠르게(+10) / 느리게(-10) / 시작·템포
+      //    일지·메모 기록 문장 안에 "메트로놈 80" 같은 내용이 들어 있으면 메트로놈 명령으로 보지 않습니다.
+      const docRecordIntent = /(메모|일지|기록|노트)/.test(c) && !/(알려|보여|어때|어땠|뭐야|뭐지|조회|확인해|확인|있어|있나|궁금)/.test(c);
+      const metroWord = !docRecordIntent && /메트로놈|메트로|비피엠|bpm|박자기|박자맞춰|템포/.test(c);
+      if (metroWord && /꺼|꺼줘|꺼라|종료|정지|스톱|멈춰|오프|off|그만|해제/.test(c)) {
+        stopMetronome();
+        return { reply: '메트로놈을 정지했습니다.' };
+      }
+      const fastCmd = /^(조금|좀|더)?빠르게(해|해줘|해주세요|요)?$|^(조금|좀|더)?빨리(해|해줘|해주세요|요)?$|^빨라(줘|요)?$|^템포(를)?(올려|올려줘|높여|업)(줘|주세요)?$|^속도(를)?(올려|올려줘|높여)(줘|주세요)?$|^조금빠르게$/.test(c);
+      const slowCmd = /^(조금|좀|더)?느리게(해|해줘|해주세요|요)?$|^(조금|좀|더)?느려(줘|줘요)?$|^천천히(해|해줘|해주세요)?$|^템포(를)?(내려|내려줘|낮춰|다운)(줘|주세요)?$|^속도(를)?(내려|내려줘|낮춰)(줘|주세요)?$|^조금느리게$/.test(c);
+      if (fastCmd || slowCmd) {
+        const nb = clamp(bpm + (fastCmd ? 10 : -10), 40, 240);
+        setMetroBpm(nb);
+        store.set('jarvis.bpm', String(nb));
+        toast('메트로놈 ' + nb + ' BPM');
+        if (!metro) startMetronome(nb);
+        else if (capText) capText.textContent = nb + ' BPM · 4/4';
+        return { reply: null };
+      }
+      if (metroWord) {
         const next = parseBpmFromText(text);
         startMetronome(next);
-        toast('메트로놈 ' + next + ' BPM');
+        store.set('jarvis.bpm', String(bpm));
+        toast('메트로놈 ' + bpm + ' BPM');
         return { reply: null };
       }
 
@@ -2029,29 +2835,58 @@
         return { reply: GREETING };
       }
 
-      // ── 대화형 AI: Gemini 키가 있으면 UI 제어 명령을 제외한 모든 질문을 Gemini로 보냅니다.
-      //    (ERP 데이터를 컨텍스트로 넘기고, 최근 4턴 대화를 기억합니다. 실패하면 아래 키워드 응답으로 폴백)
-      if (geminiKey) {
-        try {
-          const reply = await replyGemini(text);
-          if (reply) return { reply: reply };
-        } catch (e) {
-          // Gemini 호출 실패(할당량·네트워크·키 오류) → 키워드 기반 응답으로 이어갑니다.
-        }
+      // ── 시간 · 날짜
+      if (/몇시|지금시간|시간알려|날짜|무슨요일|몇일|오늘날짜|지금몇/.test(c)) {
+        const d = new Date();
+        return { reply: '지금은 ' + dateLongKo(d) + ', ' + clockKo(d) + '입니다.' };
       }
 
-      // ── ERP: 미납
+      // ── ERP: 재등록 대상 (회차 완료 + 잔여 1회 이하 + 선입금 잔액)
+      if (/재등록|회차완료|회차를다|다시등록|등록해야할사람|다음등록/.test(c)) {
+        if (!ensureErp()) return { reply: SETUP_HINT };
+        return erpGuard(async () => ({ reply: await replyReregistration() }));
+      }
+
+      // ── ERP: 메모/일지 기록 vs 진도 조회
+      const hasDocWord = /(메모|일지|기록|노트)/.test(c);
+      const queryVerb = /(알려|보여|어때|어땠|뭐야|뭐지|조회|확인해|확인|있어|있나|궁금)/.test(c);
+      if (hasDocWord && !queryVerb) {
+        if (!ensureErp()) return { reply: SETUP_HINT };
+        return erpGuard(async () => ({ reply: await replyMemo(text) }));
+      }
+
+      // ── ERP: 미납 (이름이 있거나 직전 학생이 있으면 그 학생, 아니면 전체)
       if (/미납|미수납|안낸|안냈|돈안낸|입금안|수납안|연체/.test(c)) {
         if (!ensureErp()) return { reply: SETUP_HINT };
-        return erpGuard(async () => ({ reply: await replyUnpaid() }));
+        return erpGuard(async () => {
+          const ent = await getEnterprise();
+          const s = matchStudent(text, ent);
+          const general = c === '미납확인' || /전체|누가|누구|누군데|목록|명단|몇명|모두|다들/.test(c);
+          const target = s || (!general ? lastStudentCard(ent) : null);
+          if (target) return { reply: await replyStudentUnpaidById(target) };
+          return { reply: await replyUnpaid() };
+        });
       }
 
-      // ── ERP: 다음 수업 (학생 지정 가능)
+      // ── ERP: 다음 수업 (학생 지정 가능 · 이름 없으면 직전 학생)
       if (/다음수업|다음레슨|다음일정|다음스케줄/.test(c)) {
         if (!ensureErp()) return { reply: SETUP_HINT };
-        const nm = nameBeforeNextLesson(text);
-        if (nm) return erpGuard(async () => ({ reply: await replyStudentNextLessonByName(nm) }));
-        return erpGuard(async () => ({ reply: await replyNextLessonOverview() }));
+        return erpGuard(async () => {
+          const nm = nameBeforeNextLesson(text);
+          if (nm) return { reply: await replyStudentNextLessonByName(nm) };
+          if (!/누구|목록|몇시|전체|오늘|내일|모레/.test(c)) {
+            const ent = await getEnterprise();
+            const ls = lastStudentCard(ent);
+            if (ls) return { reply: await replyStudentNextLessonByName(ls.name) };
+          }
+          return { reply: await replyNextLessonOverview() };
+        });
+      }
+
+      // ── ERP: 진도·커리큘럼·수업내용·지난 수업 (이름 없으면 직전 학생)
+      if ((hasDocWord && queryVerb) || /(진도|커리큘럼|수업곡|추천곡|수업내용|내용|최근수업|지난수업|저번수업|어제수업|마지막수업|어땠|뭐배웠|다음곡|현재곡|숙제|이번수업)/.test(c)) {
+        if (!ensureErp()) return { reply: SETUP_HINT };
+        return erpGuard(async () => ({ reply: await replyProgress(text) }));
       }
 
       // ── ERP: 내일 / 모레 / 오늘 수업
@@ -2082,22 +2917,12 @@
       if (/수업|레슨/.test(c) && /누구|목록|있어|있나|몇건|몇개|알려|보여|뭐있/.test(c)) {
         if (!ensureErp()) return { reply: SETUP_HINT };
         return erpGuard(async () => {
+          const ent = await getEnterprise();
+          if (matchStudent(text, ent)) return { reply: await replyProgress(text) };
           const d = new Date();
           const items = await refreshSchedule(d, 'today');
           return { reply: scheduleSpeech(items, d, '오늘 ' + dateLongKo(d)) };
         });
-      }
-
-      // ── ERP: 메모/일지 기록 vs 진도 조회
-      const hasDocWord = /(메모|일지|기록|노트)/.test(c);
-      const queryVerb = /(알려|보여|어때|어땠|뭐야|뭐지|조회|확인해|확인|있어|있나|궁금)/.test(c);
-      if (hasDocWord && !queryVerb) {
-        if (!ensureErp()) return { reply: SETUP_HINT };
-        return erpGuard(async () => ({ reply: await replyMemo(text) }));
-      }
-      if ((hasDocWord && queryVerb) || /(진도|커리큘럼|수업곡|추천곡|수업내용|내용|최근수업|지난수업|저번수업|어제수업|마지막수업|레슨|어땠|뭐배웠|다음곡|현재곡|숙제)/.test(c)) {
-        if (!ensureErp()) return { reply: SETUP_HINT };
-        return erpGuard(async () => ({ reply: await replyProgress(text) }));
       }
 
       // ── ERP: 학생 현황 (남은 회차 등)
@@ -2105,16 +2930,26 @@
         if (!ensureErp()) return { reply: SETUP_HINT };
         return erpGuard(async () => {
           const ent = await getEnterprise();
-          const s = matchStudent(text, ent);
+          const s = matchStudent(text, ent) || lastStudentCard(ent);
           if (!s) return { reply: '학생 이름을 못 찾았어요. 예: 김도영 남은 회차 알려줘.' };
+          setLastStudent(s);
+          const L = await fetchLatestLesson(s.studentId);
+          let prepay = 0;
+          try { prepay = prepayBalanceMap(await getPrepaySummary())[String(s.studentId)] || 0; } catch (_) {}
+          showStudentBrief(s, L, { prepay: prepay });
           return { reply: cardSummary(s) };
         });
       }
 
-      // ── 시간 · 날짜
-      if (/몇시|지금시간|시간알려|날짜|무슨요일|몇일|오늘날짜|지금몇/.test(c)) {
-        const d = new Date();
-        return { reply: '지금은 ' + dateLongKo(d) + ', ' + clockKo(d) + '입니다.' };
+      // ── 대화형 AI: Gemini 키가 있으면 자유 질문을 Gemini로 보냅니다.
+      //    (ERP 데이터 + 재등록 후보 + 최근 4턴 대화 + lastStudent 컨텍스트를 넘기고, 실패하면 키워드 응답으로 폴백)
+      if (geminiKey) {
+        try {
+          const reply = await replyGemini(text);
+          if (reply) return { reply: reply };
+        } catch (e) {
+          // Gemini 호출 실패(할당량·네트워크·키 오류) → 키워드 기반 응답으로 이어갑니다.
+        }
       }
 
       return { reply: FALLBACK };
@@ -2125,12 +2960,15 @@
       const text = String(raw || '').replace(/\s+/g, ' ').trim();
       if (!text) { setState(ST.STANDBY); return; }
       const serial = ++cmdSerial;
+      const c0 = text.toLowerCase().replace(/\s+/g, '');
+      const metroCmd = /메트로놈|메트로|비피엠|bpm|박자기|박자맞춰|템포|빠르게|빨리|빨라|느리게|느려|천천히/.test(c0);
       clearTimers();
       stopSpeech();
-      abortMetro();
+      if (!metroCmd) abortMetro();
       if (recActive) stopRecognitionQuietly();
       setCaptionNow((source === 'voice' ? '🎙 ' : '💬 ') + text);
-      setState(ST.THINKING);
+      // 메트로놈이 재생 중이고 메트로놈 조절 명령이면 METRONOME 상태를 그대로 유지합니다.
+      if (!(metroCmd && metro)) setState(ST.THINKING);
       await wait(220);
       if (serial !== cmdSerial) return;
       let out = null;
@@ -2542,7 +3380,7 @@
       smoothAmp += (tAmp - smoothAmp) * Math.min(1, dt * 7);
       beatFlash = Math.max(0, beatFlash - dt * 3.4);
 
-      if (state === ST.METRONOME && metro) metroTick(now);
+      if (metro) metroVisualTick();
 
       if (ctx) render(now, dt);
     }
@@ -2558,12 +3396,60 @@
     }
 
     // ───────────────────────── events
-    coreHit.addEventListener('click', () => {
-      coreHit.classList.remove('tap');
-      void coreHit.offsetWidth;
-      coreHit.classList.add('tap');
-      startListening();
+    // Push-to-Talk: 누르고 있으면 녹음, 떼면 전송. 짧게 톡 누르면 기존처럼 자동 종료 대기.
+    function bindPttButton(btn, source) {
+      if (!btn) return;
+      btn.addEventListener('pointerdown', (ev) => {
+        if (ev.button !== undefined && ev.button > 0) return;
+        ev.preventDefault();
+        try { btn.setPointerCapture(ev.pointerId); } catch (_) {}
+        if (source === 'core') {
+          btn.classList.remove('tap');
+          void btn.offsetWidth;
+          btn.classList.add('tap');
+        }
+        pttPress(source, ev.pointerId);
+      });
+      btn.addEventListener('pointerup', (ev) => {
+        if (recActive) ev.preventDefault();
+        pttRelease(source, ev.pointerId);
+      });
+      btn.addEventListener('pointercancel', (ev) => { pttRelease(source, ev.pointerId); });
+      btn.addEventListener('contextmenu', (ev) => ev.preventDefault());
+      // 키보드(Enter/Space)로 누른 경우만 detail === 0 → 짧은 탭처럼 동작
+      btn.addEventListener('click', (ev) => {
+        if (ev.detail !== 0) return;
+        if (source === 'core') {
+          coreHit.classList.remove('tap');
+          void coreHit.offsetWidth;
+          coreHit.classList.add('tap');
+        }
+        tapListening(source);
+      });
+    }
+    bindPttButton(coreHit, 'core');
+    bindPttButton($('#btnTalk'), 'talk');
+    // 길게 누르기 시 브라우저 컨텍스트 메뉴·글자 선택 방지
+    ['#stage', '#btnTalk', '#coreHit'].forEach((sel) => {
+      const n = $(sel);
+      if (n) n.addEventListener('contextmenu', (ev) => ev.preventDefault());
     });
+
+    // 메트로놈 컨트롤 바
+    function nudgeMetro(delta) {
+      const nb = setMetroBpm(bpm + delta);
+      store.set('jarvis.bpm', String(nb));
+      if (!metro) startMetronome(nb);
+    }
+    $('#metroMinus5').addEventListener('click', () => nudgeMetro(-5));
+    $('#metroMinus1').addEventListener('click', () => nudgeMetro(-1));
+    $('#metroPlus1').addEventListener('click', () => nudgeMetro(1));
+    $('#metroPlus5').addEventListener('click', () => nudgeMetro(5));
+    $('#metroTap').addEventListener('click', () => tapTempo());
+    $('#metroStop').addEventListener('click', () => stopMetronome());
+
+    // 브리핑 카드 닫기
+    $('#briefClose').addEventListener('click', () => { pendingAfter = null; closeBrief(); });
 
     const CHIP_TEXT = {
       today: '오늘 수업 누구야',
@@ -2578,7 +3464,6 @@
       });
     });
 
-    $('#btnTalk').addEventListener('click', () => startListening());
     $('#btnInput').addEventListener('click', () => toggleAskbar());
     $('#btnSettings').addEventListener('click', () => openSettings());
 
@@ -2636,23 +3521,43 @@
       const b = $('#btnInstall'); if (b) b.hidden = true;
     });
 
-    // keyboard shortcuts: Space = 말하기 시작/중지(텍스트 입력 중이 아닐 때), Esc = 중지/모달 닫기
+    // keyboard shortcuts: Space(꾹 누르고 말하기 · 떼면 전송), Esc = 중지/모달·카드 닫기
     window.addEventListener('keydown', (ev) => {
       const key = ev.key;
       if (key === 'Escape') {
         if (settingsOpen()) { ev.preventDefault(); closeSettings(); return; }
-        if (state !== ST.STANDBY || recActive) { ev.preventDefault(); cancelEverything(); toast('중지했습니다'); }
+        if (briefOpen() || pendingAfter || state !== ST.STANDBY || recActive || metro) {
+          ev.preventDefault();
+          pendingAfter = null;
+          closeBrief();
+          cancelEverything();
+          toast('중지했습니다');
+        }
         return;
       }
       if (key === ' ' || key === 'Spacebar' || ev.code === 'Space') {
-        if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
         const ae = document.activeElement;
         const tag = ae && ae.tagName ? String(ae.tagName).toLowerCase() : '';
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || (ae && ae.isContentEditable)) return;
         if (settingsOpen()) return;
         ev.preventDefault();
-        startListening();
+        if (ev.repeat || spaceHeld) return;
+        spaceHeld = true;
+        pttPress('space', null);
       }
+    });
+    window.addEventListener('keyup', (ev) => {
+      const key = ev.key;
+      if (key === ' ' || key === 'Spacebar' || ev.code === 'Space') {
+        if (!spaceHeld) return;
+        spaceHeld = false;
+        ev.preventDefault();
+        pttRelease('space', null);
+      }
+    });
+    window.addEventListener('blur', () => {
+      if (spaceHeld) { spaceHeld = false; pttRelease('space', null); }
     });
 
     // ───────────────────────── boot
