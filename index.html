@@ -336,7 +336,8 @@
       display: grid;
       gap: 8px;
     }
-    .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .chips .chip:last-child:nth-child(3n+2) { grid-column: span 2; }
     .toolbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
     .chip {
@@ -671,6 +672,81 @@
       .mbpm { font-size: 15px; }
     }
 
+    /* ── song action buttons inside brief card (▶ 듣기 · YT · Spotify · 메트로놈 · 다음곡) ── */
+    .song-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+    .song-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      min-height: 32px; padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(var(--acc-rgb), .07);
+      color: var(--ink);
+      font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .song-btn:active { transform: scale(.97); background: rgba(var(--acc-rgb), .17); }
+    .song-btn.play { border-color: rgba(var(--acc-rgb), .55); background: rgba(var(--acc-rgb), .14); }
+    .song-btn.yt { color: #ffd0d0; border-color: rgba(255, 120, 120, .4); }
+    .song-btn.sp { color: #79f2a4; border-color: rgba(30, 215, 96, .45); background: rgba(30, 215, 96, .08); }
+
+    /* ── SONG SEARCH card ── */
+    .song-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .song-search-row input {
+      width: 100%; min-height: 42px; padding: 9px 12px;
+      border-radius: 10px; border: 1px solid var(--line);
+      background: rgba(var(--acc-rgb), .06); color: var(--ink);
+      font: inherit; font-size: 14px; outline: none;
+      -webkit-appearance: none; appearance: none;
+    }
+    .song-search-row input::placeholder { color: var(--ink-3); }
+    .song-search-row input:focus { border-color: var(--acc); box-shadow: 0 0 0 2px rgba(var(--acc-rgb), .14); }
+    .song-search-row button {
+      min-height: 42px; padding: 0 14px; border-radius: 10px;
+      border: 1px solid rgba(var(--acc-rgb), .55); background: rgba(var(--acc-rgb), .16);
+      color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .song-search-meta { font-size: 12px; line-height: 1.45; color: var(--ink-3); word-break: keep-all; }
+    .song-search-meta b { color: var(--acc); font-weight: 600; }
+
+    /* ── mini preview player bar ── */
+    .preview-bar {
+      width: 100%; max-width: 760px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+      gap: 6px; align-items: stretch;
+    }
+    .preview-bar[hidden] { display: none; }
+    #previewAudio { display: none; }
+    .pbtn {
+      min-width: 46px; min-height: 46px;
+      border-radius: 10px; border: 1px solid var(--line);
+      background: rgba(var(--acc-rgb), .08); color: var(--ink);
+      font-size: 14px; font-weight: 700; line-height: 1; cursor: pointer;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .pbtn:active { transform: scale(.96); }
+    .pbtn.stop { color: #ffb3b3; border-color: rgba(255, 138, 138, .4); min-width: 42px; }
+    .pinfo {
+      min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+      padding: 5px 10px; border-radius: 10px;
+      border: 1px solid var(--line-soft); background: rgba(var(--acc-rgb), .05);
+    }
+    .pinfo b { font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pinfo span { font-size: 10.5px; line-height: 1.3; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .plink {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 42px; padding: 0 9px; min-height: 46px;
+      border-radius: 10px; border: 1px solid rgba(255, 120, 120, .4);
+      background: rgba(255, 120, 120, .08); color: #ffd0d0;
+      font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 700;
+      text-decoration: none; letter-spacing: .04em; white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .plink.spotify { color: #79f2a4; border-color: rgba(30, 215, 96, .45); background: rgba(30, 215, 96, .08); }
+
     @keyframes briefIn { from { opacity: 0; transform: translate(-50%, -8px) scale(.98); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
     @keyframes briefGlow { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 
@@ -798,7 +874,8 @@
     }
 
     @media (min-width: 640px) {
-      .chips { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .chips { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .chips .chip:last-child:nth-child(3n+2) { grid-column: auto; }
     }
 
     @media (min-width: 900px) {
@@ -821,14 +898,21 @@
       .tool { min-height: 46px; font-size: 12.5px; }
     }
 
+    @media (max-width: 390px) {
+      .chip { font-size: 12.5px; padding: 8px 6px; }
+    }
+
     @media (max-width: 350px) {
       .tool svg { display: none; }
       .tool { padding: 6px 3px; font-size: 11px; }
       .brand-status { display: none; }
+      .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chips .chip:last-child:nth-child(3n+2) { grid-column: span 2; }
     }
 
     @media (max-height: 640px) {
-      .chips { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .chips { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .chips .chip:last-child:nth-child(3n+2) { grid-column: auto; }
       .chip { min-height: 38px; padding: 4px 4px; font-size: 11.5px; }
       .tool { min-height: 38px; }
       .controls { gap: 6px; padding-top: 4px; }
@@ -931,6 +1015,15 @@
     <footer class="controls">
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+      <div class="preview-bar" id="previewBar" hidden role="group" aria-label="미리듣기 재생 바">
+        <button class="pbtn" id="previewPlay" type="button" aria-label="미리듣기 재생 또는 일시정지">▶</button>
+        <button class="pbtn stop" id="previewStop" type="button" aria-label="미리듣기 정지">■</button>
+        <div class="pinfo"><b id="previewTitle">—</b><span id="previewArtist"></span></div>
+        <a class="plink" id="previewYt" href="#" target="_blank" rel="noopener" aria-label="YouTube에서 열기">YT</a>
+        <a class="plink spotify" id="previewSp" href="#" target="_blank" rel="noopener" aria-label="Spotify에서 열기">Spotify</a>
+      </div>
+      <audio id="previewAudio" preload="none"></audio>
+
       <div class="metro-bar" id="metroBar" hidden role="group" aria-label="메트로놈 조절">
         <button class="mbtn" id="metroMinus5" type="button" aria-label="5 느리게">-5</button>
         <button class="mbtn" id="metroMinus1" type="button" aria-label="1 느리게">-1</button>
@@ -951,6 +1044,7 @@
         <button class="chip" type="button" data-cmd="tomorrow">내일 수업</button>
         <button class="chip" type="button" data-cmd="unpaid">미납 확인</button>
         <button class="chip" type="button" data-cmd="metro">메트로놈 120</button>
+        <button class="chip" type="button" id="btnSongSearch" data-cmd="songsearch">🔍 곡 검색</button>
       </div>
 
       <div class="toolbar" role="group" aria-label="홀로그램 설정">
@@ -1070,6 +1164,8 @@
     const briefMeta = $('#briefMeta');
     const briefBody = $('#briefBody');
     const metroBar = $('#metroBar');
+    const previewBar = $('#previewBar');
+    const previewAudio = $('#previewAudio');
 
     const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -1386,6 +1482,7 @@
       if (nextBpm !== undefined && nextBpm !== null && nextBpm !== '' && !isNaN(Number(nextBpm))) {
         setMetroBpm(nextBpm);
       }
+      if (isPreviewPlaying()) stopPreview(true);
       clearTimers();
       stopSpeech();
       stopRecognitionQuietly();
@@ -1935,6 +2032,32 @@
       return findStudentById(ent, lastStudent.studentId) || { studentId: lastStudent.studentId, displayName: lastStudent.name, name: lastStudent.name };
     }
 
+    // ───────────────────────── 화면 맥락 (screenContext: 현재 카드 · lastCardContext: 방금 본 카드)
+    // 카드 종류(kind)·제목·곡 목록(songs)·학생(student)·항목(items) 등을 구조화해 보관하고,
+    // 카드가 닫혀도 짧은 후속 발화에서 참조합니다. 새 카드가 열리면 통째로 갱신됩니다.
+    const SCREEN_CONTEXT_TTL = 15 * 60 * 1000;
+    let screenContext = null;     // 현재 열려 있는 카드
+    let lastCardContext = null;   // 직전까지 보던 카드 (닫힌 뒤에도 유지)
+    function setScreenContext(ctx) {
+      if (!ctx) return null;
+      const obj = Object.assign({ at: Date.now() }, ctx);
+      screenContext = obj;
+      lastCardContext = obj;
+      return obj;
+    }
+    function clearScreenContext() { screenContext = null; }
+    function freshLastCardContext() {
+      if (!lastCardContext) return null;
+      if (Date.now() - (lastCardContext.at || 0) > SCREEN_CONTEXT_TTL) return null;
+      return lastCardContext;
+    }
+    function currentCardContext() { return screenContext || freshLastCardContext(); }
+    function contextSongList() {
+      const ctx = currentCardContext();
+      if (!ctx || !Array.isArray(ctx.songs) || !ctx.songs.length) return null;
+      return { ctx: ctx, songs: ctx.songs, live: !!(screenContext && screenContext === ctx) };
+    }
+
     // ───────────────────────── 홀로그램 브리핑 카드 (#briefCard)
     function mkEl(tag, cls, text) {
       const n = document.createElement(tag);
@@ -1942,19 +2065,24 @@
       if (text !== undefined && text !== null) n.textContent = text;
       return n;
     }
-    function openBrief(eyebrow, meta, nodes) {
+    function openBrief(eyebrow, meta, nodes, context) {
       if (!briefCard || !briefBody) return;
       if (briefEyebrow) briefEyebrow.textContent = eyebrow || 'BRIEFING';
       if (briefMeta) briefMeta.textContent = meta || '';
       briefBody.innerHTML = '';
       (nodes || []).forEach((n) => { if (n) briefBody.appendChild(n); });
       briefCard.hidden = false;
+      const ctx = context ? Object.assign({}, context) : { kind: 'card', title: meta || eyebrow || '카드' };
+      ctx.eyebrow = eyebrow || 'BRIEFING';
+      ctx.meta = meta || '';
+      setScreenContext(ctx);
       fitBriefCard();
       try { window.requestAnimationFrame(fitBriefCard); } catch (_) {}
     }
     function closeBrief() {
       if (!briefCard) return;
       briefCard.hidden = true;
+      clearScreenContext();
     }
     const briefOpen = () => !!(briefCard && !briefCard.hidden);
 
@@ -2020,7 +2148,11 @@
     }
     function showStudentBrief(s, L, extra) {
       const name = (s && (s.displayName || s.name)) || '학생';
-      openBrief('STUDENT BRIEFING', name + ' · ' + dateShort(new Date()), briefStudentNodes(s, L, extra));
+      openBrief('STUDENT BRIEFING', name + ' · ' + dateShort(new Date()), briefStudentNodes(s, L, extra), {
+        kind: 'student', title: name,
+        student: { studentId: (s && s.studentId) || '', name: name },
+        fields: L ? { currentSong: L.currentSong || '', nextSong: L.nextSong || '', homework: L.homework || '', improve: L.improve || '', date: L.date || '' } : null
+      });
     }
     function briefListItem(s, badgeText, extraText) {
       const item = mkEl('div', 'brief-item');
@@ -2082,7 +2214,11 @@
       openBrief('REREGISTRATION BRIEFING', '재등록 대상 ' + done.length + '명 · 임박 ' + near.length + '명', [briefSections([
         { title: '회차 완료 · 재등록 대상', count: done.length, items: doneItems, empty: '회차를 모두 마친 학생이 없습니다' },
         { title: '재등록 임박 · 잔여 1회 이하', count: near.length, items: nearItems, empty: '잔여 1회 이하 학생이 없습니다' }
-      ])]);
+      ])], {
+        kind: 'reregistration', title: '재등록 대상',
+        items: done.map((s) => ({ name: s.displayName || s.name, status: '회차 완료', left: s.left }))
+          .concat(near.map((s) => ({ name: s.displayName || s.name, status: '잔여 ' + s.left + '회', left: s.left })))
+      });
       if (!done.length && !near.length) return '재등록 대상 학생은 없습니다.';
       let out = '';
       if (done.length) {
@@ -2224,7 +2360,13 @@
       nodes.push(actions);
       const status = mkEl('div', 'brief-status'); status.id = 'briefStatus';
       nodes.push(status);
-      openBrief(isAssign ? 'SONG ASSIGN' : 'AFTER JOURNAL', isAssign ? '다음 수업곡 저장 확인' : (isEdit ? '기존 일지 수정 확인' : '저장 확인'), nodes);
+      openBrief(isAssign ? 'SONG ASSIGN' : 'AFTER JOURNAL', isAssign ? '다음 수업곡 저장 확인' : (isEdit ? '기존 일지 수정 확인' : '저장 확인'), nodes, {
+        kind: isAssign ? 'song_assign' : (isEdit ? 'after_edit' : 'after_new'),
+        title: p.name + (isAssign ? ' 다음 수업곡' : ' AFTER 일지'),
+        student: { studentId: p.studentId, name: p.name },
+        fields: Object.assign({}, p.fields || {}),
+        songs: p.assignSong && p.assignSong.title ? [p.assignSong] : []
+      });
     }
 
     // 말로 하는 부분 수정 파싱: "다음 곡은 슈퍼스티션으로 바꾸고, 숙제는 16비트 필인 추가해 줘"
@@ -2470,7 +2612,7 @@
         item.appendChild(top);
         nodes.push(item);
       });
-      openBrief('JARVIS MEMORY', '장기 기억 ' + list.length + '개', nodes);
+      openBrief('JARVIS MEMORY', '장기 기억 ' + list.length + '개', nodes, { kind: 'memory_list', title: '장기 기억', items: list.map((m) => ({ text: m.text })) });
       if (!list.length) return '저장된 장기 기억이 없습니다. 기억해 둬라고 말해 주세요.';
       return '장기 기억은 ' + list.length + '개입니다. ' + list.slice(0, 5).map((m) => m.text).join(', ') + (list.length > 5 ? ', 외 ' + (list.length - 5) + '개' : '') + '.';
     }
@@ -2535,7 +2677,9 @@
       const p = apiCall('song_list', { query: '', playlist: 'all' }, null, 40000).then((data) => {
         const items = (data && data.items ? data.items : []).filter((x) => x && x.title).map((x) => ({
           songId: x.songId || '', title: x.title || '', artist: x.artist || '', bpm: x.bpm || '', level: x.level || '',
-          genre: x.genre || '', playlist: x.playlist || '', instrument: x.instrument || ''
+          genre: x.genre || '', playlist: x.playlist || '', instrument: x.instrument || '',
+          youtubeUrl: x.youtubeUrl || '', spotifyUrl: x.spotifyUrl || '', lastUrl: x.lastUrl || '',
+          tags: x.tags || '', timeSignature: x.timeSignature || '', releaseYear: x.releaseYear || ''
         }));
         const playlists = {};
         ((data && data.playlists) || []).forEach((x) => { if (x && x.key) playlists[x.key] = x.name || x.key; });
@@ -2676,8 +2820,9 @@
       if (song.genre) bits.push(song.genre);
       return bits.join(' · ');
     }
-    function briefSongItem(song, badge, extra) {
+    function briefSongItem(song, badge, extra, opts) {
       const item = mkEl('div', 'brief-item');
+      item.dataset.songTitle = song.title || '';
       const top = mkEl('div', 'brief-item-top');
       top.appendChild(mkEl('b', '', song.title || '제목 없음'));
       if (badge) top.appendChild(mkEl('span', 'brief-badge', badge));
@@ -2690,7 +2835,723 @@
       if (song.genre) sub.appendChild(mkEl('span', '', song.genre));
       if (extra) sub.appendChild(mkEl('span', 'brief-pay accent', extra));
       item.appendChild(sub);
+      item.appendChild(songActionButtons(song, opts));
       return item;
+    }
+
+    // ───────────────────────── 곡 링크(YouTube · Spotify) · 30초 미리듣기(iTunes Search API) · 미니 재생 바
+    function songYoutubeUrl(song) {
+      const u = String((song && song.youtubeUrl) || '').trim();
+      if (/^https?:\/\//i.test(u)) return u;
+      const q = [(song && song.artist) || '', (song && song.title) || ''].filter(Boolean).join(' ').trim();
+      return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+    }
+    function songSpotifyUrl(song) {
+      let u = String((song && song.spotifyUrl) || '').trim();
+      if (/^spotify:track:/i.test(u)) u = 'https://open.spotify.com/track/' + u.replace(/^spotify:track:/i, '');
+      if (/^https?:\/\/(open\.)?spotify\.com\//i.test(u)) return u;
+      const q = [(song && song.artist) || '', (song && song.title) || ''].filter(Boolean).join(' ').trim();
+      return 'https://open.spotify.com/search/' + encodeURIComponent(q);
+    }
+    const PREVIEW_CACHE_KEY = 'jarvis.previewCache.v1';
+    const PREVIEW_CACHE_TTL = 14 * 24 * 3600 * 1000;
+    const previewState = { token: 0, song: null, url: '', loading: false, noPreview: false, playing: false };
+    function loadPreviewCache() {
+      try { const o = JSON.parse(store.get(PREVIEW_CACHE_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (_) { return {}; }
+    }
+    function savePreviewCache(cache) {
+      try {
+        const keys = Object.keys(cache).sort((a, b) => (cache[b].at || 0) - (cache[a].at || 0)).slice(0, 120);
+        const slim = {}; keys.forEach((k) => { slim[k] = cache[k]; });
+        store.set(PREVIEW_CACHE_KEY, JSON.stringify(slim));
+      } catch (_) {}
+    }
+    function pickItunesResult(results, song) {
+      const list = (Array.isArray(results) ? results : []).filter((r) => r && r.previewUrl);
+      if (!list.length) return null;
+      let best = null, bestScore = -1;
+      list.forEach((r) => {
+        const st = songSimilarity(r.trackName || '', (song && song.title) || '');
+        const sa = songSimilarity(r.artistName || '', (song && song.artist) || '');
+        const sc = st * 2 + sa;
+        if (sc > bestScore) { bestScore = sc; best = r; }
+      });
+      return best;
+    }
+    async function itunesSearch(term) {
+      const url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(term) + '&media=music&entity=song&limit=5';
+      const data = await fetchJsonWithTimeout(url, 6500);
+      return (data && Array.isArray(data.results)) ? data.results : [];
+    }
+    async function findItunesPreview(song) {
+      const title = String((song && song.title) || '').trim();
+      if (!title) return null;
+      const cacheKey = normSongText([song.artist || '', title].join(' ')) || normSongText(title);
+      const cache = loadPreviewCache();
+      const hit = cache[cacheKey];
+      if (hit && (Date.now() - (hit.at || 0)) < PREVIEW_CACHE_TTL) return hit.r || null;
+      const queries = [];
+      const addQ = (q) => { const t = String(q || '').replace(/\s+/g, ' ').trim(); if (t && queries.indexOf(t.toLowerCase()) < 0) queries.push(t); };
+      if (song.artist && title) addQ(song.artist + ' ' + title);
+      addQ(title);
+      let result = null;
+      // 1차: 아티스트 + 곡명, 실패 시 곡명만으로 1회 보조 검색
+      for (let i = 0; i < queries.length && !result; i++) {
+        try { result = pickItunesResult(await itunesSearch(queries[i]), song); } catch (_) {}
+      }
+      // 2차 보조: 한국어 곡명은 위키백과로 영문 곡명·아티스트 변형을 뽑아 검색
+      if (!result && /[가-힣]/.test(title)) {
+        let terms = [];
+        try { terms = await wikiResolveSong(title); } catch (_) {}
+        for (let i = 0; i < Math.min(3, terms.length) && !result; i++) {
+          try {
+            const q = terms[i] + (song.artist && /[A-Za-z]/.test(song.artist) ? ' ' + song.artist : '');
+            result = pickItunesResult(await itunesSearch(q), song);
+          } catch (_) {}
+        }
+      }
+      const slim = result ? { previewUrl: result.previewUrl, trackViewUrl: result.trackViewUrl || '', trackName: result.trackName || '', artistName: result.artistName || '' } : null;
+      cache[cacheKey] = { at: Date.now(), r: slim };
+      savePreviewCache(cache);
+      return slim;
+    }
+    function previewBarEls() {
+      return { play: $('#previewPlay'), stop: $('#previewStop'), title: $('#previewTitle'), artist: $('#previewArtist'), yt: $('#previewYt'), sp: $('#previewSp') };
+    }
+    function showPreviewBar() {
+      if (!previewBar) return;
+      previewBar.hidden = false;
+      fitBriefCard();
+      try { window.requestAnimationFrame(fitBriefCard); } catch (_) {}
+    }
+    function hidePreviewBar() {
+      if (!previewBar) return;
+      previewBar.hidden = true;
+      fitBriefCard();
+    }
+    function setPreviewPlayIcon(icon) { const el = $('#previewPlay'); if (el) el.textContent = icon; }
+    function renderPreviewBar(song, note) {
+      const els = previewBarEls();
+      const s = song || {};
+      if (els.title) els.title.textContent = s.title || '곡';
+      if (els.artist) els.artist.textContent = (note !== undefined && note !== null) ? note : [s.artist, s.bpm ? s.bpm + ' BPM' : ''].filter(Boolean).join(' · ');
+      const pinfo = previewBar ? previewBar.querySelector('.pinfo') : null;
+      if (pinfo) pinfo.classList.toggle('note', note !== undefined && note !== null);
+      if (els.yt) els.yt.href = songYoutubeUrl(s);
+      if (els.sp) els.sp.href = songSpotifyUrl(s);
+    }
+    function tryPreviewPlay() {
+      if (!previewAudio) return;
+      try { const p = previewAudio.play(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch (_) {}
+    }
+    async function playSongPreview(song) {
+      if (!song || (!song.title && !song.artist)) return { ok: false, reply: '재생할 곡 정보가 없어요.' };
+      // 미리듣기 시작 시 메트로놈이 켜져 있으면 자동 정지해 소리가 겹치지 않게 합니다.
+      if (metro || state === ST.METRONOME) stopMetronome(true);
+      const token = ++previewState.token;
+      previewState.song = song;
+      previewState.loading = true; previewState.noPreview = false; previewState.playing = false; previewState.url = '';
+      showPreviewBar();
+      renderPreviewBar(song, '미리듣기 음원 찾는 중…');
+      setPreviewPlayIcon('…');
+      const r = await findItunesPreview(song);
+      if (token !== previewState.token) return { ok: false, stale: true };
+      previewState.loading = false;
+      if (r && r.previewUrl) {
+        previewState.url = r.previewUrl; previewState.noPreview = false; previewState.playing = true;
+        renderPreviewBar(song);
+        setPreviewPlayIcon('⏸');
+        try {
+          if (previewAudio) {
+            previewAudio.pause();
+            previewAudio.src = r.previewUrl;
+            if (typeof previewAudio.load === 'function') previewAudio.load();
+            previewAudio.currentTime = 0;
+          }
+        } catch (_) {}
+        tryPreviewPlay();
+        toast('미리듣기 · ' + (song.title || ''));
+        return { ok: true, noPreview: false, previewUrl: r.previewUrl, reply: '30초 미리듣기를 재생합니다.' };
+      }
+      previewState.noPreview = true; previewState.url = ''; previewState.playing = false;
+      try { if (previewAudio) { previewAudio.pause(); previewAudio.removeAttribute('src'); } } catch (_) {}
+      renderPreviewBar(song, '미리듣기 음원이 없어 유튜브 검색 링크를 띄워드렸어요');
+      setPreviewPlayIcon('▶');
+      return { ok: false, noPreview: true, reply: '미리듣기 음원이 없어 유튜브 검색 링크를 띄워드렸어요.' };
+    }
+    function togglePreviewPlay() {
+      if (!previewState.song || previewState.loading) return;
+      if (previewState.noPreview || !previewState.url) { playSongPreview(previewState.song); return; }
+      if (previewState.playing) {
+        try { if (previewAudio) previewAudio.pause(); } catch (_) {}
+        previewState.playing = false;
+        setPreviewPlayIcon('▶');
+      } else {
+        tryPreviewPlay();
+        previewState.playing = true;
+        setPreviewPlayIcon('⏸');
+      }
+    }
+    function stopPreview(silent) {
+      const was = !!(previewState.song || previewState.playing || previewState.url || previewState.loading || (previewBar && !previewBar.hidden));
+      previewState.token++;
+      previewState.loading = false; previewState.playing = false; previewState.noPreview = false; previewState.url = ''; previewState.song = null;
+      try { if (previewAudio) { previewAudio.pause(); previewAudio.removeAttribute('src'); } } catch (_) {}
+      hidePreviewBar();
+      if (was && !silent) toast('미리듣기 정지');
+      return was;
+    }
+    function isPreviewPlaying() { return !!(previewState.playing || previewState.loading || (previewBar && !previewBar.hidden)); }
+    if (previewAudio) {
+      previewAudio.addEventListener('ended', () => { previewState.playing = false; setPreviewPlayIcon('▶'); });
+      previewAudio.addEventListener('play', () => { previewState.playing = true; setPreviewPlayIcon('⏸'); });
+      previewAudio.addEventListener('pause', () => { if (!previewState.loading && previewState.url && previewAudio.paused) { previewState.playing = false; setPreviewPlayIcon('▶'); } });
+      previewAudio.addEventListener('error', () => {
+        if (previewState.url && !previewState.loading) {
+          previewState.playing = false; setPreviewPlayIcon('▶');
+          renderPreviewBar(previewState.song, '재생하지 못했어요. 유튜브나 Spotify로 열어 보세요.');
+        }
+      });
+    }
+
+    // ───────────────────────── 곡 행 버튼 (▶ 듣기 · 🥁 메트로놈 · 📝 다음곡 · YT · Spotify)
+    function songAnchor(text, href, cls) {
+      const a = mkEl('a', cls || 'song-btn', text);
+      a.href = href; a.target = '_blank'; a.rel = 'noopener';
+      return a;
+    }
+    function songActionButtons(song, opts) {
+      const o = opts || {};
+      const box = mkEl('div', 'song-actions');
+      const play = mkEl('button', 'song-btn play', '▶ 듣기');
+      play.type = 'button';
+      play.addEventListener('click', () => { playSongPreview(song); });
+      box.appendChild(play);
+      if (o.metro) {
+        const mb = mkEl('button', 'song-btn metro', '🥁 메트로놈');
+        mb.type = 'button';
+        mb.addEventListener('click', () => { if (!startMetronomeForSong(song)) toast('BPM 정보가 없어 메트로놈을 맞출 수 없어요'); });
+        box.appendChild(mb);
+      }
+      if (o.next) {
+        const nb = mkEl('button', 'song-btn next', '📝 다음곡');
+        nb.type = 'button';
+        nb.addEventListener('click', () => { onNextSongPicked(song); });
+        box.appendChild(nb);
+      }
+      box.appendChild(songAnchor('YT', songYoutubeUrl(song), 'song-btn yt'));
+      box.appendChild(songAnchor('Spotify', songSpotifyUrl(song), 'song-btn sp'));
+      return box;
+    }
+    function startMetronomeForSong(song) {
+      const b = Number(song && song.bpm);
+      if (!(b > 0)) return false;
+      stopPreview(true);
+      startMetronome(b);
+      store.set('jarvis.bpm', String(bpm));
+      toast((song.title || '곡') + ' · 메트로놈 ' + bpm + ' BPM');
+      return true;
+    }
+
+    // ───────────────────────── 화면 맥락 곡 선택 (번호 · 곡명/아티스트)
+    function parseSongIndexRef(text) {
+      const t = String(text || '').replace(/\s+/g, ' ');
+      const m = t.match(/(\d{1,2})\s*번/);
+      if (m) return parseInt(m[1], 10) - 1;
+      if (/첫\s*번째|첫\s*곡|첫번째|첫째/.test(t)) return 0;
+      if (/두\s*번째|두번째|둘째/.test(t)) return 1;
+      if (/세\s*번째|세번째|셋째/.test(t)) return 2;
+      if (/네\s*번째|네번째|넷째/.test(t)) return 3;
+      if (/다섯\s*번째|다섯번째/.test(t)) return 4;
+      return -1;
+    }
+    function pickSongFromContext(text, songs, opts) {
+      const list = songs || [];
+      if (!list.length) return { error: 'none' };
+      const idx = parseSongIndexRef(text);
+      if (idx >= 0) {
+        if (idx < list.length) return { song: list[idx], index: idx };
+        return { error: 'range', index: idx };
+      }
+      const tNorm = normSongText(text);
+      let best = null, bestSc = 0;
+      list.forEach((s, i) => {
+        const sc = Math.max(
+          scoreSong(s, text),
+          (s.title && tNorm && tNorm.indexOf(normSongText(s.title)) >= 0) ? 90 : 0,
+          (s.artist && tNorm && normSongText(s.artist).length >= 3 && tNorm.indexOf(normSongText(s.artist)) >= 0) ? 60 : 0
+        );
+        if (sc > bestSc) { bestSc = sc; best = { song: s, index: i }; }
+      });
+      if (best && bestSc >= 40) return best;
+      if (opts && opts.allowDefault) return { song: list[0], index: 0 };
+      return { error: 'none' };
+    }
+    function extractListenQuery(text) {
+      let t = String(text || '');
+      t = t.replace(/들어\s*볼\s*수\s*(?:있(?:어|나요|을까|는지)?|있음)?/g, ' ');
+      t = t.replace(/(?:이|그|저|방금|첫|두|세|네|다섯)\s*(?:번째|번)?\s*(?:곡|노래)/g, ' ');
+      t = t.replace(/(?:들려\s*줘|들려줘|들려|틀어\s*줘|틀어줘|틀어|재생해\s*줘|재생해줘|재생|들어\s*줘|들어줘|듣고\s*싶|듣고싶|미리\s*듣기|미리듣기|노래\s*켜\s*줘|음악\s*켜\s*줘|켜\s*줘|켜줘|볼래|해\s*줘|해줘|줘|좀|노래|음악|곡)/g, ' ');
+      t = t.replace(/[?!.,~]+/g, ' ').replace(/\s+/g, ' ').trim();
+      t = t.replace(/(?:을|를|은|는|이|가|요|으로|로)$/, '').trim();
+      return t;
+    }
+    function isPreviewStopIntent(text) {
+      const c = String(text || '').toLowerCase().replace(/\s+/g, '');
+      return /(?:노래|음악|미리듣기|미리|소리|재생|듣기)(?:를|은|이|좀)?(?:꺼|꺼줘|꺼라|정지|중지|스톱|멈춰|그만|오프|off|종료)/.test(c) || /^미리듣기(?:꺼|정지|종료|중지)$/.test(c);
+    }
+    function isPreviewPlayIntent(text) {
+      const c = String(text || '').toLowerCase().replace(/\s+/g, '');
+      if (/메트로놈|메트로|박자기/.test(c)) return false;
+      if (/스포티파이|스포티|spotify/.test(c)) return false;
+      if (isPreviewStopIntent(text)) return false;
+      return /들어볼수있|들려줘|들려|틀어줘|틀어|재생해줘|재생|들어줘|듣고싶|미리듣기|노래켜|음악켜|미리듣기켜/.test(c);
+    }
+    function extractSongSearchQuery(text) {
+      let t = String(text || '').trim();
+      t = t.replace(/(?:곡|노래|레슨곡)\s*(?:검색|찾기|찾아)(?:창|기능|버튼)?\s*(?:열어\s*줘|열어|띄워\s*줘|띄워|보여\s*줘|보여|해\s*줘|해|줘)?/g, ' ');
+      t = t.replace(/(?:검색해\s*줘|검색해\s*주세요|검색해|검색|찾아\s*줘|찾아\s*주세요|찾아봐|찾아|열어\s*줘|열어|띄워\s*줘|띄워|보여\s*줘|보여|해\s*줘|해줘|좀)/g, ' ');
+      t = t.replace(/[?!.,~]+/g, ' ').replace(/\s+/g, ' ').trim();
+      t = t.replace(/(?:을|를|은|는|이|가|에서|으로|로)$/, '').trim();
+      return t;
+    }
+
+    // ───────────────────────── 곡 카테고리·검색 필터 (난이도 · 장르 · 플레이리스트 · BPM)
+    function songLevelList() {
+      const seen = {}, out = [];
+      (songDb.items || []).forEach((s) => { const lv = String(s.level || '').trim(); if (lv && !seen[lv]) { seen[lv] = 1; out.push(lv); } });
+      return out;
+    }
+    function songGenreList() {
+      const seen = {}, out = [];
+      (songDb.items || []).forEach((s) => { const g = String(s.genre || '').trim(); if (g && !seen[g]) { seen[g] = 1; out.push(g); } });
+      return out;
+    }
+    function playlistKeyLabel(k) { return (songDb.playlists && songDb.playlists[k]) || k || ''; }
+    function bestLabelMatch(text, labels) {
+      const raw = String(text || '').toLowerCase();
+      const c = raw.replace(/\s+/g, '');
+      const tokens = raw.split(/[^0-9a-z가-힣]+/).filter(Boolean);
+      let best = '', bestScore = 0;
+      (labels || []).forEach((lab) => {
+        const lc = String(lab || '').toLowerCase().replace(/\s+/g, '');
+        if (!lc) return;
+        let sc = 0;
+        if (tokens.indexOf(lc) >= 0) sc = 3;
+        else if (c.indexOf(lc) >= 0) sc = 1 + Math.min(1, lc.length / 10);
+        if (sc > bestScore || (sc === bestScore && sc > 0 && String(lab).length > best.length)) { bestScore = sc; best = lab; }
+      });
+      return best;
+    }
+    function parseSongCategoryFilter(text) {
+      const out = { level: '', genre: '', playlist: '', instrument: '', labels: [] };
+      const raw = String(text || '');
+      const c = raw.toLowerCase().replace(/\s+/g, '');
+      if (!c) return out;
+      out.level = bestLabelMatch(raw, songLevelList());
+      out.genre = bestLabelMatch(raw, songGenreList());
+      if (/드럼/.test(c)) out.instrument = '드럼';
+      else if (/기타/.test(c)) out.instrument = '기타';
+      const pls = songDb.playlists || {};
+      const keys = Object.keys(pls);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i], name = String(pls[k] || k);
+        const nameC = name.toLowerCase().replace(/\s+/g, '');
+        const keyC = k.toLowerCase().replace(/[_\s-]+/g, '');
+        if ((nameC && c.indexOf(nameC) >= 0) || (keyC.length >= 4 && c.indexOf(keyC) >= 0)) { out.playlist = k; break; }
+      }
+      if (!out.playlist) {
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i], name = String(pls[k] || k);
+          const parts = name.split('|').map((x) => x.trim());
+          if (parts.length < 2) continue;
+          const inst = parts[0].replace(/sticks/ig, '').replace(/[^가-힣a-z]/gi, '').trim().toLowerCase();
+          const lvPart = parts[1].toLowerCase().replace(/\s+/g, '');
+          if (inst && lvPart && c.indexOf(inst) >= 0 && c.indexOf(lvPart) >= 0) { out.playlist = k; break; }
+        }
+      }
+      if (!out.playlist) {
+        if (/수업곡\s*(?:리스트|목록|레슨)/.test(raw) || /레슨곡\s*(?:리스트|목록)/.test(raw)) { if (pls.lesson) out.playlist = 'lesson'; }
+        else if (/수업곡\s*후보|후보곡/.test(raw)) { if (pls.candidate) out.playlist = 'candidate'; }
+        else if (/bgm|비지엠/i.test(raw)) { if (pls.bgm) out.playlist = 'bgm'; }
+      }
+      if (out.playlist) {
+        // 플레이리스트가 정해지면 이름 안에 이미 들어 있는 난이도·악기 조건은 중복 적용하지 않습니다.
+        const plLabel = String(playlistKeyLabel(out.playlist) || '').toLowerCase().replace(/\s+/g, '');
+        if (out.level && plLabel.indexOf(out.level.toLowerCase().replace(/\s+/g, '')) >= 0) out.level = '';
+        if (out.instrument && plLabel.indexOf(out.instrument.toLowerCase()) >= 0) out.instrument = '';
+      }
+      if (out.playlist) out.labels.push(playlistKeyLabel(out.playlist));
+      if (out.level) out.labels.push(out.level);
+      if (out.genre) out.labels.push(out.genre);
+      if (out.instrument && !out.playlist) out.labels.push(out.instrument);
+      return out;
+    }
+    function songMatchesCategory(song, f) {
+      if (!f) return true;
+      if (f.level && String(song.level || '').indexOf(f.level) < 0) return false;
+      if (f.genre && String(song.genre || '').toLowerCase().indexOf(f.genre.toLowerCase()) < 0) return false;
+      if (f.playlist && String(song.playlist || '') !== f.playlist) return false;
+      if (f.instrument && !(String(song.instrument || '') === f.instrument || String(song.playlist || '').indexOf(f.instrument === '드럼' ? 'drum_' : 'guitar_') === 0)) return false;
+      return true;
+    }
+    function filterSongsByQuery(query, limit) {
+      const q = String(query || '').trim();
+      const items = songDb.items || [];
+      if (!q) return [];
+      const range = parseBpmRangeFromText(q);
+      const cat = parseSongCategoryFilter(q);
+      const raw = q.toLowerCase();
+      let tokens = raw.split(/\s+/).filter(Boolean)
+        .filter((t) => !/^(추천곡?|곡|노래|검색|찾아|보여줘|알려줘|플레이리스트|playlist|추천)$/.test(t))
+        .map((t) => t.replace(/[?!.,]/g, ''))
+        .filter(Boolean);
+      if (range) {
+        tokens = tokens.filter((t) => !/^(\d{2,3}(bpm|비피엠)?|bpm|비피엠|이하|미만|이상|초과|아래|위|대|정도|근처|전후|에서|부터|~|-)$/.test(t));
+      }
+      const catWords = [cat.level, cat.genre, cat.playlist ? playlistKeyLabel(cat.playlist) : '', cat.instrument].filter(Boolean).map(normSongText);
+      tokens = tokens.filter((t) => { const tk = normSongText(t); if (!tk) return false; return !catWords.some((w) => w && (w.indexOf(tk) >= 0 || tk.indexOf(w) >= 0)); });
+      const scored = [];
+      items.forEach((s) => {
+        if (range) { const b = Number(s.bpm); if (!(b > 0) || b < range.min || b > range.max) return; }
+        if (!songMatchesCategory(s, cat)) return;
+        if (tokens.length) {
+          const hay = normSongText([s.title, s.artist, s.genre, s.level, s.bpm, s.tags, playlistKeyLabel(s.playlist), s.instrument].join(' '));
+          for (let i = 0; i < tokens.length; i++) {
+            const tk = normSongText(tokens[i]);
+            if (tk && hay.indexOf(tk) < 0) return;
+          }
+        } else if (!range && !cat.labels.length) {
+          return;
+        }
+        let score = 0;
+        const tq = normSongText(q), tt = normSongText(s.title), ar = normSongText(s.artist);
+        if (tt && tq === tt) score += 100; else if (tq && tt && tt.indexOf(tq) >= 0) score += 80; else if (tq && tt && tt.length >= 2 && tq.indexOf(tt) >= 0) score += 60;
+        if (ar && tq && ar.length >= 2 && tq.indexOf(ar) >= 0) score += 30;
+        score += songSimilarity(s.title, q) * 20;
+        scored.push({ song: s, score: score });
+      });
+      scored.sort((a, b) => b.score - a.score || (Number(a.song.bpm) || 999) - (Number(b.song.bpm) || 999) || String(a.song.title).localeCompare(String(b.song.title)));
+      return scored.slice(0, limit || 40).map((x) => x.song);
+    }
+
+    // ───────────────────────── SONG SEARCH 카드 (실시간 검색 + 한국어 영문 매칭)
+    const songSearchState = { query: '', results: [], via: '', busy: false };
+    async function runSongSearch(query, opts) {
+      const q = String(query || '').trim();
+      songSearchState.query = q;
+      let results = [];
+      let via = 'db';
+      if (q) {
+        results = filterSongsByQuery(q, 40);
+        if (opts && opts.map && /[가-힣]/.test(q)) {
+          try {
+            const res = await resolveSongQuery(q);
+            if (res && res.hits && res.hits.length) {
+              via = res.via || 'db';
+              const merged = [];
+              const seen = {};
+              const keyOf = (s) => s.songId || ((s.title || '') + '|' + (s.artist || ''));
+              res.hits.forEach((h) => { const k = keyOf(h.song); if (!seen[k]) { seen[k] = 1; merged.push(Object.assign({}, h.song)); } });
+              results.forEach((s) => { const k = keyOf(s); if (!seen[k]) { seen[k] = 1; merged.push(s); } });
+              results = merged;
+            }
+          } catch (_) {}
+        }
+      }
+      songSearchState.results = results.slice(0, 30);
+      songSearchState.via = results.length ? via : '';
+      return songSearchState.results;
+    }
+    function renderSongSearchResults() {
+      const box = $('#songSearchResults');
+      const meta = $('#songSearchMeta');
+      const shown = songSearchState.results || [];
+      if (box) {
+        box.innerHTML = '';
+        if (!songSearchState.query) {
+          box.appendChild(mkEl('div', 'brief-empty', '곡명·아티스트·BPM·난이도·장르를 입력하면 곡 DB ' + (songDb.items || []).length + '곡에서 바로 찾아드립니다. 예: 슈퍼스티션, 100, 초급, 록, 드럼'));
+        } else if (!shown.length) {
+          box.appendChild(mkEl('div', 'brief-empty', '검색 결과가 없습니다. 다른 곡명이나 아티스트로 찾아보세요.'));
+        } else {
+          shown.forEach((s, i) => {
+            box.appendChild(briefSongItem(s, String(i + 1), '', { metro: true, next: true }));
+          });
+        }
+      }
+      if (meta) {
+        meta.innerHTML = '';
+        if (songSearchState.query) {
+          meta.appendChild(mkEl('b', '', String(shown.length)));
+          meta.appendChild(document.createTextNode('곡' + (songSearchState.via === 'wiki' ? ' · 위키백과로 영문명 매칭' : (songSearchState.via === 'gemini' ? ' · Gemini로 영문명 매칭' : '')) + ' · 마음에 드는 곡의 ▶ 듣기 · 🥁 메트로놈 · 📝 다음곡을 누르거나 "1번 들려줘"라고 말해 보세요.'));
+        } else {
+          meta.textContent = '곡 DB ' + (songDb.items || []).length + '곡 · 제목·아티스트·BPM·난이도·장르 실시간 필터 · 한국어 검색은 위키백과·Gemini로 영문 매칭';
+        }
+      }
+      if (screenContext && screenContext.kind === 'song_search') {
+        screenContext.songs = shown.slice();
+        screenContext.query = songSearchState.query;
+      }
+    }
+    function applySearchInputLive() {
+      const inp = $('#songSearchInput');
+      const q = inp ? String(inp.value || '').trim() : '';
+      songSearchState.query = q;
+      songSearchState.results = q ? filterSongsByQuery(q, 30) : [];
+      songSearchState.via = '';
+      renderSongSearchResults();
+    }
+    async function submitSearchInput() {
+      const inp = $('#songSearchInput');
+      const q = inp ? String(inp.value || '').trim() : songSearchState.query;
+      songSearchState.busy = true;
+      const meta = $('#songSearchMeta');
+      if (meta && q) meta.textContent = '검색 중…';
+      await getSongDb().catch(() => null);
+      await runSongSearch(q, { map: true });
+      songSearchState.busy = false;
+      renderSongSearchResults();
+    }
+    async function showSongSearchCard(initialQuery) {
+      if (!isConfigured() && !(songDb.items && songDb.items.length)) return SETUP_HINT;
+      await getSongDb().catch(() => null);
+      if (!songDb.items.length) return '곡 DB를 불러오지 못했어요. 설정에서 관리자 키를 확인해 주세요.';
+      const q0 = String(initialQuery === undefined || initialQuery === null ? '' : initialQuery).trim();
+      const nodes = [];
+      nodes.push(mkEl('div', 'brief-note', '곡명·아티스트·BPM·난이도·장르로 실시간 필터하거나, 한국어 곡명은 검색 버튼(Enter)으로 위키백과·Gemini 영문 매칭까지 돌려드려요.'));
+      const row = mkEl('div', 'song-search-row');
+      const inp = document.createElement('input');
+      inp.id = 'songSearchInput'; inp.type = 'search'; inp.placeholder = '예: 슈퍼스티션 / 100 / 초급 / 록 / 드럼';
+      inp.autocomplete = 'off'; inp.setAttribute('autocapitalize', 'off'); inp.spellcheck = false;
+      inp.value = q0;
+      inp.addEventListener('input', () => { applySearchInputLive(); });
+      inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); submitSearchInput(); } });
+      const btn = mkEl('button', '', '검색');
+      btn.type = 'button'; btn.id = 'songSearchBtn';
+      btn.addEventListener('click', () => { submitSearchInput(); });
+      row.appendChild(inp); row.appendChild(btn);
+      nodes.push(row);
+      const meta = mkEl('div', 'song-search-meta'); meta.id = 'songSearchMeta';
+      nodes.push(meta);
+      const box = mkEl('div', 'song-search-results'); box.id = 'songSearchResults';
+      nodes.push(box);
+      songSearchState.query = q0;
+      songSearchState.results = q0 ? filterSongsByQuery(q0, 30) : [];
+      songSearchState.via = '';
+      openBrief('SONG SEARCH', '곡 검색 · 곡 DB ' + songDb.items.length + '곡', nodes, { kind: 'song_search', title: '곡 검색', query: q0, songs: songSearchState.results.slice() });
+      renderSongSearchResults();
+      try { inp.focus(); } catch (_) {}
+      if (q0) await submitSearchInput();
+      return true;
+    }
+    async function replySongSearchOpen(text) {
+      const q0 = extractSongSearchQuery(text);
+      const res = await showSongSearchCard(q0);
+      if (typeof res === 'string') return { reply: res };
+      const n = songSearchState.results.length;
+      if (q0) {
+        if (n) return { reply: '곡 검색 카드를 열었습니다. "' + q0 + '" 검색 결과 ' + n + '곡이에요. ▶ 듣기를 누르거나 "1번 들려줘"라고 말해 보세요.' };
+        return { reply: '곡 검색 카드를 열었습니다. "' + q0 + '"에 맞는 곡을 찾지 못했어요. 다른 검색어를 입력해 보세요.' };
+      }
+      return { reply: '곡 검색 카드를 열었습니다. 곡명·아티스트·BPM·난이도·장르를 입력하거나, 한국어 곡명으로 검색해 보세요.' };
+    }
+
+    // ───────────────────────── 곡 카테고리 대화 조회 (난이도 · 장르 · 플레이리스트)
+    async function replySongCategories() {
+      if (!isConfigured()) return SETUP_HINT;
+      await getSongDb().catch(() => null);
+      const items = songDb.items || [];
+      if (!items.length) return '곡 DB를 불러오지 못했어요. 설정에서 관리자 키를 확인해 주세요.';
+      const countBy = (fn) => { const m = {}; items.forEach((s) => { const k = fn(s); if (k) m[k] = (m[k] || 0) + 1; }); return m; };
+      const lvCount = countBy((s) => String(s.level || '').trim());
+      const geCount = countBy((s) => String(s.genre || '').trim());
+      const plCount = countBy((s) => String(s.playlist || '').trim());
+      const levels = Object.keys(lvCount).sort((a, b) => (lvCount[b] - lvCount[a]) || a.localeCompare(b));
+      const genres = Object.keys(geCount).sort((a, b) => (geCount[b] - geCount[a]) || a.localeCompare(b));
+      const pls = Object.keys(songDb.playlists || {}).map((k) => ({ key: k, name: songDb.playlists[k], count: plCount[k] || 0 })).filter((p) => p.count > 0).sort((a, b) => b.count - a.count);
+      const nodes = [];
+      nodes.push(mkEl('div', 'brief-note', '곡 DB ' + items.length + '곡의 난이도·장르·플레이리스트 카테고리입니다. "초급 록 추천곡", "가요 플레이리스트 보여줘"처럼 말하면 그 카테고리 곡을 모아 보여드려요.'));
+      const sec = (title, rows) => {
+        const s = mkEl('div', 'brief-sec');
+        const h = mkEl('div', 'brief-sec-head');
+        h.appendChild(mkEl('span', 'brief-sec-title', title));
+        h.appendChild(mkEl('span', 'brief-sec-count', rows.length + '개'));
+        s.appendChild(h);
+        rows.forEach((r) => {
+          const it = mkEl('div', 'brief-item');
+          const top = mkEl('div', 'brief-item-top');
+          top.appendChild(mkEl('b', '', r.name));
+          top.appendChild(mkEl('span', 'brief-badge', r.count + '곡'));
+          it.appendChild(top);
+          s.appendChild(it);
+        });
+        return s;
+      };
+      const wrap = mkEl('div', 'brief-sections');
+      wrap.appendChild(sec('난이도 · LEVEL', levels.map((l) => ({ name: l, count: lvCount[l] }))));
+      wrap.appendChild(sec('장르 · GENRE', genres.slice(0, 14).map((g) => ({ name: g, count: geCount[g] }))));
+      wrap.appendChild(sec('플레이리스트 · PLAYLIST', pls.map((p) => ({ name: p.name, count: p.count }))));
+      nodes.push(wrap);
+      openBrief('SONG CATEGORIES', '카테고리 · ' + items.length + '곡', nodes, { kind: 'song_categories', title: '곡 카테고리' });
+      const lvTxt = levels.slice(0, 6).map((l) => l + ' ' + lvCount[l] + '곡').join(', ');
+      const geTxt = genres.slice(0, 6).map((g) => g + ' ' + geCount[g] + '곡').join(', ');
+      const plTxt = pls.slice(0, 5).map((p) => p.name + ' ' + p.count + '곡').join(', ');
+      return '곡 DB ' + items.length + '곡의 카테고리입니다. 난이도는 ' + lvTxt + '이고, 장르는 ' + geTxt + ', 플레이리스트는 ' + plTxt + '입니다. 예: 초급 록 추천곡, 가요 플레이리스트 보여줘.';
+    }
+    async function replySongCategory(text) {
+      if (!isConfigured()) return SETUP_HINT;
+      await getSongDb().catch(() => null);
+      const items = songDb.items || [];
+      if (!items.length) return '곡 DB를 불러오지 못했어요. 설정에서 관리자 키를 확인해 주세요.';
+      if (/(카테고리|분류\s*목록|종류|전체\s*목록)/.test(String(text || ''))) return replySongCategories();
+      const f = parseSongCategoryFilter(text);
+      if (!f.level && !f.genre && !f.playlist && !f.instrument) return replySongCategories();
+      const range = parseBpmRangeFromText(text);
+      let list = items.filter((s) => songMatchesCategory(s, f));
+      if (range) list = list.filter((s) => { const b = Number(s.bpm); return b > 0 && b >= range.min && b <= range.max; });
+      const plOrder = (s) => /^lesson$/.test(s.playlist) ? 0 : /^drum_/.test(s.playlist) ? 1 : /^candidate$/.test(s.playlist) ? 2 : /^guitar_/.test(s.playlist) ? 3 : /^bgm$/.test(s.playlist) ? 4 : 5;
+      list = list.slice().sort((a, b) => plOrder(a) - plOrder(b) || (Number(a.bpm) || 999) - (Number(b.bpm) || 999) || String(a.title).localeCompare(String(b.title)));
+      const label = [f.playlist ? playlistKeyLabel(f.playlist) : '', f.level, f.genre, !f.playlist ? f.instrument : '', range ? range.label : ''].filter(Boolean).join(' · ');
+      const shown = list.slice(0, 12);
+      if (!shown.length) return '곡 DB에 "' + label + '" 카테고리 곡이 아직 없어요.';
+      const nodes = [];
+      nodes.push(mkEl('div', 'brief-note', label + ' 카테고리 곡은 총 ' + list.length + '곡입니다.' + (f.playlist ? ' (' + playlistKeyLabel(f.playlist) + ')' : '') + ' 각 곡의 ▶ 듣기·🥁 메트로놈·📝 다음곡을 바로 누를 수 있어요.'));
+      nodes.push(briefSections([{ title: label, count: list.length + '곡', items: shown.map((s, i) => briefSongItem(s, String(i + 1), '', { metro: true, next: true })), empty: '해당 곡이 없습니다' }]));
+      openBrief(f.playlist ? 'PLAYLIST' : 'SONG CATEGORY', label + ' · 총 ' + list.length + '곡 중 ' + shown.length + '곡', nodes, { kind: 'song_category', title: label, label: label, songs: shown, total: list.length });
+      const names = shown.slice(0, 5).map((s) => s.title + (s.bpm ? ' ' + s.bpm + ' BPM' : '')).join(', ');
+      return label + ' 곡은 ' + list.length + '곡입니다. ' + names + (list.length > 5 ? ', 외 ' + (list.length - 5) + '곡' : '') + '.';
+    }
+
+    // ───────────────────────── Spotify 링크 카드 · 다음곡 버튼 처리
+    function showSpotifyLinkCard(song, url, opened, ctxSongs) {
+      const s = song || {};
+      const nodes = [];
+      const title = mkEl('div', 'brief-title');
+      title.appendChild(mkEl('span', 'brief-name', s.title || 'Spotify'));
+      title.appendChild(mkEl('span', 'brief-badge', 'Spotify'));
+      nodes.push(title);
+      if (s.artist || s.bpm) nodes.push(mkEl('div', 'brief-sub', [s.artist, s.bpm ? s.bpm + ' BPM' : '', s.level || ''].filter(Boolean).join(' · ')));
+      nodes.push(mkEl('div', 'brief-note', opened
+        ? '스포티파이로 열었습니다. 앱이 설치돼 있으면 앱에서, 아니면 웹에서 전체 곡이 재생됩니다. 아래 버튼으로 다시 열 수도 있어요.'
+        : '아래 Spotify 버튼을 누르면 앱 또는 웹에서 전체 곡을 들을 수 있어요.'));
+      const actions = mkEl('div', 'brief-actions');
+      if (s.title) {
+        actions.appendChild(songAnchor('▶ 30초 미리듣기', '#', 'brief-btn'));
+        const first = actions.lastChild;
+        first.removeAttribute('target'); first.removeAttribute('rel');
+        first.addEventListener('click', (ev) => { ev.preventDefault(); playSongPreview(s); });
+      }
+      actions.appendChild(songAnchor('Spotify에서 열기', url, 'brief-btn primary'));
+      nodes.push(actions);
+      const linkRow = mkEl('div', 'brief-note', url);
+      nodes.push(linkRow);
+      const songsCtx = (Array.isArray(ctxSongs) && ctxSongs.length) ? ctxSongs : (s.title ? [s] : []);
+      openBrief('SPOTIFY', 'Spotify에서 열기', nodes, { kind: 'spotify_link', title: s.title || 'Spotify', songs: songsCtx, url: url });
+    }
+    function openSpotifyForSong(song) {
+      const url = songSpotifyUrl(song);
+      let opened = false;
+      try { const w = window.open(url, '_blank', 'noopener'); opened = !!w; } catch (_) {}
+      const prev = contextSongList();
+      const ctxSongs = (prev && prev.songs.length > 1) ? prev.songs.slice() : [song];
+      showSpotifyLinkCard(song, url, opened, ctxSongs);
+      return { url: url, opened: opened };
+    }
+    function extractSpotifyQuery(text) {
+      let t = String(text || '');
+      t = t.replace(/스포티\s*파이|스포티|spotify/gi, ' ');
+      t = t.replace(/(?:에서|으로|로)?\s*(?:틀어\s*줘|틀어|열어\s*줘|열어|재생해\s*줘|재생해|재생|켜\s*줘|켜줘|켜|검색해\s*줘|검색해|검색|찾아\s*줘|찾아|띄워\s*줘|띄워|보여\s*줘|보여|해\s*줘|해줘|해|줘|좀)/g, ' ');
+      t = t.replace(/[?!.,~]+/g, ' ').replace(/\s+/g, ' ').trim();
+      t = t.replace(/(?:을|를|은|는|이|가|으로|로)$/, '').trim();
+      return t;
+    }
+    async function replySpotifyOpen(text, opts) {
+      const c = String(text || '').toLowerCase().replace(/\s+/g, '');
+      const ctxInfo = contextSongList();
+      let pick = null;
+      if (ctxInfo) {
+        const wantsFirst = /이\s*곡|그\s*곡|이\s*노래|그\s*노래|방금|틀어|재생|열어/.test(c);
+        pick = pickSongFromContext(text, ctxInfo.songs, { allowDefault: wantsFirst });
+      }
+      if ((!pick || !pick.song) && opts && opts.song) pick = { song: opts.song, index: 0 };
+      if (!pick || !pick.song) {
+        const q = extractSpotifyQuery(text);
+        if (q && q.length >= 2 && isConfigured()) {
+          await getSongDb().catch(() => null);
+          try {
+            const res = await resolveSongQuery(q);
+            if (res && res.hits && res.hits.length) pick = { song: res.hits[0].song, index: 0 };
+          } catch (_) {}
+        }
+      }
+      if (pick && pick.song) {
+        const r = openSpotifyForSong(pick.song);
+        const label = (pick.song.title || '') + (pick.song.artist ? ' — ' + pick.song.artist : '');
+        return { reply: (r.opened ? '스포티파이로 ' : '스포티파이 링크 카드를 띄웠습니다. 카드의 Spotify 버튼을 누르면 ') + '"' + label + '"(으)로 열립니다.' };
+      }
+      if (pick && pick.error === 'range') {
+        return { reply: '화면에 ' + ctxInfo.songs.length + '곡까지 보여 있어요. 그 안의 번호로 말해 주세요. 예: 2번 곡 스포티파이로' };
+      }
+      // 화면에 곡이 없으면 Spotify 홈 링크 카드
+      let opened = false;
+      try { const w = window.open('https://open.spotify.com/', '_blank', 'noopener'); opened = !!w; } catch (_) {}
+      showSpotifyLinkCard({}, 'https://open.spotify.com/', opened);
+      return { reply: '어떤 곡을 스포티파이로 열지 몰라 스포티파이 링크 카드를 띄웠어요. 곡 추천·검색 카드를 보거나 "슈퍼스티션 스포티파이로"처럼 곡명을 말해 주세요.' };
+    }
+    function onNextSongPicked(song) {
+      if (!isConfigured()) { toast('설정에서 관리자 키를 입력해 주세요.'); return; }
+      Promise.resolve().then(async () => {
+        let ent = null;
+        try { ent = await getEnterprise(); } catch (_) {}
+        const s = lastStudent ? (findStudentById(ent, lastStudent.studentId) || lastStudentCard(ent)) : null;
+        if (s) {
+          setLastStudent(s);
+          try { const reply = await applyNextSongAssign(s, song, [], 'context'); speakResponse(reply); } catch (e) { speakResponse((e && e.message) || '다음 수업곡 카드를 열지 못했습니다.'); }
+          return;
+        }
+        showNextSongStudentPicker(song, ent);
+      }).catch(() => {});
+    }
+    function showNextSongStudentPicker(song, ent) {
+      const nodes = [];
+      const title = mkEl('div', 'brief-title');
+      title.appendChild(mkEl('span', 'brief-name', song.title || '곡'));
+      title.appendChild(mkEl('span', 'brief-badge', '다음 수업곡 배정'));
+      nodes.push(title);
+      if (song.artist) nodes.push(mkEl('div', 'brief-sub', song.artist + (song.bpm ? ' · ' + song.bpm + ' BPM' : '')));
+      const students = ((ent && ent.lists && ent.lists.students) || []).filter((x) => x && (x.displayName || x.name) && !isHiddenStudent(x));
+      if (!students.length) {
+        nodes.push(mkEl('div', 'brief-note', '직전 학생이 없어요. 먼저 "김정연 수업내용 보여줘"처럼 학생을 조회하거나, "김정연 다음 곡으로 넣어줘"라고 이름을 함께 말해 주세요.'));
+        openBrief('NEXT SONG ASSIGN', '학생 선택', nodes, { kind: 'student_picker', title: song.title, songs: [song], items: [] });
+        return;
+      }
+      nodes.push(mkEl('div', 'brief-note', '어느 학생의 다음 수업곡으로 넣을까요? 아래에서 학생을 누르거나, "김정연 다음 곡으로 넣어줘"라고 말해 주세요.'));
+      const list = mkEl('div', 'brief-sections');
+      const sec = mkEl('div', 'brief-sec');
+      students.slice(0, 20).forEach((st) => {
+        const it = mkEl('div', 'brief-item');
+        const top = mkEl('div', 'brief-item-top');
+        top.appendChild(mkEl('b', '', st.displayName || st.name));
+        const b = mkEl('button', 'song-btn', '이 학생에게 배정');
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          setLastStudent(st);
+          Promise.resolve().then(async () => {
+            try { const reply = await applyNextSongAssign(st, song, [], 'context'); speakResponse(reply); } catch (e) { speakResponse((e && e.message) || '다음 수업곡 카드를 열지 못했습니다.'); }
+          }).catch(() => {});
+        });
+        top.appendChild(b);
+        it.appendChild(top);
+        const sub = mkEl('div', 'brief-item-sub');
+        const meta = [st.subject, st.level, st.cycle].filter(Boolean).join(' · ');
+        if (meta) sub.appendChild(mkEl('span', '', meta));
+        if (typeof st.left === 'number' && st.total) sub.appendChild(mkEl('span', 'brief-pay', '남은 ' + st.left + '/' + st.total + '회'));
+        it.appendChild(sub);
+        sec.appendChild(it);
+      });
+      list.appendChild(sec);
+      nodes.push(list);
+      openBrief('NEXT SONG ASSIGN', '학생 선택 · ' + (song.title || ''), nodes, { kind: 'student_picker', title: song.title, songs: [song], items: students.slice(0, 20).map((x) => ({ name: x.displayName || x.name })) });
     }
     function extractSongQueryLoose(text) {
       let t = String(text || '').replace(/[?？]/g, ' ');
@@ -2745,7 +3606,8 @@
       if (song.level) grid.appendChild(briefRow('난이도', song.level));
       if (song.genre) grid.appendChild(briefRow('장르', song.genre));
       nodes.push(grid);
-      openBrief('SONG DB', '곡 정보' + (res.via === 'wiki' ? ' · 위키백과로 영문명 매칭' : (res.via === 'gemini' ? ' · Gemini로 영문명 매칭' : '')), nodes);
+      nodes.push(songActionButtons(song));
+      openBrief('SONG DB', '곡 정보' + (res.via === 'wiki' ? ' · 위키백과로 영문명 매칭' : (res.via === 'gemini' ? ' · Gemini로 영문명 매칭' : '')), nodes, { kind: 'song_info', title: song.title || query, songs: [song] });
       if (bpm) return song.title + (song.artist ? ', ' + song.artist : '') + ', ' + bpm + ' BPM입니다.' + (source !== '곡 DB' ? ' ' + source + ' 기준입니다.' : '');
       return song.title + (song.artist ? ', ' + song.artist : '') + '의 BPM은 곡 DB에 아직 등록되지 않았어요.';
     }
@@ -2779,46 +3641,43 @@
         const mem = memoryBpmRange();
         if (mem) { range = mem.range; source = '장기 기억 기준: ' + mem.text; }
       }
-      const drumOnlyWanted = /드럼/.test(text);
+      const cf = parseSongCategoryFilter(text);
+      const catLabels = cf.labels || [];
+      const labelParts = [];
+      if (range) labelParts.push(range.label);
+      catLabels.forEach((l) => { if (labelParts.indexOf(l) < 0) labelParts.push(l); });
+      const label = labelParts.join(' · ');
+      const drumOnlyWanted = /드럼/.test(text) && !cf.playlist && !cf.instrument;
       let items = (songDb.items || []).filter((s) => {
         const b = Number(s.bpm);
-        if (!(b > 0)) return false;
-        if (range) return b >= range.min && b <= range.max;
+        if (range) { if (!(b > 0)) return false; if (b < range.min || b > range.max) return false; }
+        if (!songMatchesCategory(s, cf)) return false;
         return true;
       });
       if (drumOnlyWanted) {
         const drumOnly = items.filter((s) => s.instrument === '드럼' || /^drum_/.test(s.playlist));
         if (drumOnly.length) items = drumOnly;
       }
+      if (!range && !catLabels.length) items = items.filter((s) => Number(s.bpm) > 0);
       const plOrder = (s) => /^lesson$/.test(s.playlist) ? 0 : /^drum_/.test(s.playlist) ? 1 : /^candidate$/.test(s.playlist) ? 2 : /^guitar_/.test(s.playlist) ? 3 : 4;
-      items = items.slice().sort((a, b) => plOrder(a) - plOrder(b) || Number(a.bpm) - Number(b.bpm) || String(a.title).localeCompare(String(b.title)));
+      items = items.slice().sort((a, b) => plOrder(a) - plOrder(b) || (Number(a.bpm) || 999) - (Number(b.bpm) || 999) || String(a.title).localeCompare(String(b.title)));
       const shown = items.slice(0, 12);
       if (!shown.length) {
+        if (catLabels.length) return '곡 DB에 ' + label + ' 곡이 아직 없어요.';
         return range ? ('곡 DB에 ' + range.label + ' 곡이 아직 없어요. (BPM이 등록된 곡 ' + (songDb.items || []).filter((s) => Number(s.bpm) > 0).length + '곡 기준)') : '곡 DB에서 추천할 곡을 찾지 못했어요.';
       }
       const nodes = [];
-      nodes.push(mkEl('div', 'brief-note', (range ? range.label + ' · ' : '') + '곡 DB에서 ' + shown.length + '곡을 골랐습니다.' + (source ? ' (' + source + ')' : '') + ' BPM이 등록된 곡 기준입니다.'));
-      nodes.push(briefSections([{ title: '추천곡' + (range ? ' · ' + range.label : ''), count: items.length + '곡', items: shown.map((s) => briefSongItem(s)), empty: '해당 곡이 없습니다' }]));
-      openBrief('SONG RECOMMENDATION', (range ? range.label + ' · ' : '') + '총 ' + items.length + '곡 중 ' + shown.length + '곡', nodes);
-      const names = shown.slice(0, 5).map((s) => s.title + ' ' + s.bpm + ' BPM').join(', ');
-      return (range ? range.label + ' 곡은 ' : '곡 DB에서 ') + items.length + '곡을 찾았습니다. ' + names + (items.length > 5 ? ', 외 ' + (items.length - 5) + '곡' : '') + '.' + (source ? ' 장기 기억에 적어 두신 기준을 적용했습니다.' : '');
+      nodes.push(mkEl('div', 'brief-note', (label ? label + ' · ' : '') + '곡 DB에서 ' + shown.length + '곡을 골랐습니다.' + (source ? ' (' + source + ')' : '') + (range || !catLabels.length ? ' BPM이 등록된 곡 기준입니다.' : '') + ' ▶ 듣기로 30초 미리듣기, 🥁 메트로놈, 📝 다음곡까지 바로 이어집니다.'));
+      nodes.push(briefSections([{ title: '추천곡' + (label ? ' · ' + label : ''), count: items.length + '곡', items: shown.map((s, i) => briefSongItem(s, String(i + 1), '', { metro: true, next: true })), empty: '해당 곡이 없습니다' }]));
+      openBrief('SONG RECOMMENDATION', (label ? label + ' · ' : '') + '총 ' + items.length + '곡 중 ' + shown.length + '곡', nodes, { kind: 'song_recommend', title: (label ? label + ' ' : '') + '추천곡', label: label, songs: shown, total: items.length });
+      const names = shown.slice(0, 5).map((s) => s.title + ' ' + (s.bpm || '?') + ' BPM').join(', ');
+      return (label ? label + ' 곡은 ' : '곡 DB에서 ') + items.length + '곡을 찾았습니다. ' + names + (items.length > 5 ? ', 외 ' + (items.length - 5) + '곡' : '') + '.' + (source ? ' 장기 기억에 적어 두신 기준을 적용했습니다.' : '');
     }
-    async function replyNextSongAssign(text) {
-      if (!isConfigured()) return SETUP_HINT;
-      const ent = await getEnterprise();
-      let s = matchStudent(text, ent) || lastStudentCard(ent);
-      if (!s) return '어느 학생의 다음 수업곡으로 넣을까요? 이름을 함께 말해 주세요. 예: 김정연 다음 수업곡으로 슈퍼스티션 검색해서 넣어 줘';
-      setLastStudent(s);
+    // 화면 맥락·검색에서 고른 곡을 학생의 다음 수업곡으로 넣고 AFTER 저장 확인 카드로 연결
+    async function applyNextSongAssign(s, best, alt, via) {
       const name = s.displayName || s.name || '학생';
-      const query = extractSongAssignQuery(text, s);
-      if (!query) return name + ' 님 다음 수업곡으로 넣을 곡명을 함께 말해 주세요.';
-      await getSongDb().catch(() => null);
-      const res = await resolveSongQuery(query);
-      if (!res.hits.length) return '곡 DB에서 "' + query + '"에 맞는 곡을 찾지 못했어요. 곡명이나 아티스트를 조금 더 정확하게 말해 주세요.';
-      const best = res.hits[0].song;
-      const alt = res.hits.slice(1, 3).map((h) => h.song).filter((x) => x.title !== best.title);
       const songVal = songValueText(best);
-      const matchedNote = '곡 DB 매칭: ' + songVal + (best.bpm ? ' · ' + best.bpm + ' BPM' : '') + (best.level ? ' · ' + best.level : '') + (alt.length ? ' · 다른 후보: ' + alt.map((x) => songValueText(x)).join(', ') : '') + (res.via === 'wiki' ? ' (한국어 곡명을 위키백과로 영문 매칭)' : '');
+      const matchedNote = '곡 DB 매칭: ' + songVal + (best.bpm ? ' · ' + best.bpm + ' BPM' : '') + (best.level ? ' · ' + best.level : '') + (alt && alt.length ? ' · 다른 후보: ' + alt.map((x) => songValueText(x)).join(', ') : '') + (via === 'wiki' ? ' (한국어 곡명을 위키백과로 영문 매칭)' : '');
       const hist = await fetchLessonHistory(s.studentId, 1, true).catch(() => []);
       if (hist.length) {
         const L = hist[0];
@@ -2837,6 +3696,29 @@
       pendingAfter = { at: Date.now(), draftAt: 0, studentId: s.studentId, name: name, subject: s.subject || '', lessonDate: ymd(new Date()), lessonId: '', mode: 'assign', fields: { nextSong: songVal }, content: '', assignSong: { title: best.title, artist: best.artist, bpm: best.bpm, meta: songSubText(best) } };
       showAfterConfirmCard();
       return name + ' 님은 최근 AFTER 일지가 없어서 다음 수업곡 배정으로 준비했어요. ' + matchedNote + ' 저장해라고 말하면 저장합니다.';
+    }
+    async function replyAssignSongFromText(text, song) {
+      const ent = await getEnterprise();
+      const s = matchStudent(text, ent) || lastStudentCard(ent);
+      if (!s) return '어느 학생의 다음 수업곡으로 넣을까요? 이름을 함께 말해 주세요. 예: 김정연 다음 곡으로 넣어 줘';
+      setLastStudent(s);
+      return applyNextSongAssign(s, song, [], 'context');
+    }
+    async function replyNextSongAssign(text) {
+      if (!isConfigured()) return SETUP_HINT;
+      const ent = await getEnterprise();
+      let s = matchStudent(text, ent) || lastStudentCard(ent);
+      if (!s) return '어느 학생의 다음 수업곡으로 넣을까요? 이름을 함께 말해 주세요. 예: 김정연 다음 수업곡으로 슈퍼스티션 검색해서 넣어 줘';
+      setLastStudent(s);
+      const name = s.displayName || s.name || '학생';
+      const query = extractSongAssignQuery(text, s);
+      if (!query) return name + ' 님 다음 수업곡으로 넣을 곡명을 함께 말해 주세요.';
+      await getSongDb().catch(() => null);
+      const res = await resolveSongQuery(query);
+      if (!res.hits.length) return '곡 DB에서 "' + query + '"에 맞는 곡을 찾지 못했어요. 곡명이나 아티스트를 조금 더 정확하게 말해 주세요.';
+      const best = res.hits[0].song;
+      const alt = res.hits.slice(1, 3).map((h) => h.song).filter((x) => x.title !== best.title);
+      return applyNextSongAssign(s, best, alt, res.via);
     }
 
     // ───────────────────────── 출석 조회 (day_lessons · student_attendance_history)
@@ -2907,7 +3789,11 @@
           return it;
         });
         nodes.push(briefSections([{ title: '최근 출결', count: rows.length + '건', items: items, empty: '출결 기록이 없습니다' }]));
-        openBrief('ATTENDANCE HISTORY', name + ' · 출결 ' + rows.length + '건', nodes);
+        openBrief('ATTENDANCE HISTORY', name + ' · 출결 ' + rows.length + '건', nodes, {
+          kind: 'attendance_history', title: name + ' 출결',
+          student: { studentId: matched.studentId, name: name },
+          items: rows.slice(0, 24).map((r) => ({ date: r.date || '', status: attendanceStatusOf(r).text }))
+        });
         return name + ' 님 출결은 수업 출석 ' + (counts.lesson || 0) + '회, 보강 ' + (counts.makeup || 0) + '회, 결석 ' + (counts.absent || 0) + '회, 휴강 ' + (counts.holiday || 0) + '회입니다.';
       }
       const date = pd ? pd.date : new Date();
@@ -2920,7 +3806,7 @@
       if (matched) rows = rows.filter((x) => String(x.studentId || '') === String(matched.studentId) || String(x.name || x.studentName || '') === String(matched.displayName || matched.name));
       const label = dateLongKo(date);
       if (!rows.length) {
-        openBrief('ATTENDANCE', label, [mkEl('div', 'brief-empty', '이 날짜에는 출석·수업 기록이 없습니다.')]);
+        openBrief('ATTENDANCE', label, [mkEl('div', 'brief-empty', '이 날짜에는 출석·수업 기록이 없습니다.')], { kind: 'attendance', title: label, items: [] });
         if (matched) return (matched.displayName || matched.name) + ' 님은 ' + label + '에 출석·수업 기록이 없습니다.';
         return label + '에는 출석·수업 기록이 없습니다.';
       }
@@ -2945,7 +3831,10 @@
       nodes.push(title);
       nodes.push(mkEl('div', 'brief-sub', summaryText));
       nodes.push(briefSections([{ title: synced ? 'ERP 출석 현황' : '캘린더 일정 (ERP 미반영)', count: rows.length + '건', items: items, empty: '기록이 없습니다' }]));
-      openBrief('ATTENDANCE', label + ' · ' + rows.length + '건', nodes);
+      openBrief('ATTENDANCE', label + ' · ' + rows.length + '건', nodes, {
+        kind: 'attendance', title: label, date: dateStr, synced: synced,
+        items: rows.map((x) => ({ name: x.name || x.studentName || '이름 없음', status: attendanceStatusOf(x).text, subject: x.subject || '', cycle: x.cycle || '', level: x.level || '' }))
+      });
       const firstNames = rows.slice(0, 6).map((x) => (x.name || x.studentName || '이름 없음') + ' ' + attendanceStatusOf(x).text).join(', ');
       if (!synced) return label + '은 아직 ERP 출석 기록이 없어 캘린더 일정으로 보여드립니다. ' + rows.length + '건 — ' + firstNames + (rows.length > 6 ? ', 외 ' + (rows.length - 6) + '건' : '') + '. 출석을 반영하려면 동기화를 실행해 주세요.';
       return label + ' 출석은 ' + rows.length + '건입니다. ' + summaryText + '. ' + firstNames + (rows.length > 6 ? ', 외 ' + (rows.length - 6) + '건' : '') + '.';
@@ -2987,7 +3876,10 @@
       nodes.push(actions);
       const status = mkEl('div', 'brief-status'); status.id = 'briefStatus';
       nodes.push(status);
-      openBrief('ERP CALENDAR SYNC', '실행 확인', nodes);
+      openBrief('ERP CALENDAR SYNC', '실행 확인', nodes, {
+        kind: 'sync_confirm', title: p.scope === 'student' ? p.name + ' 동기화' : '캘린더 동기화',
+        date: p.date, scope: p.scope, student: p.scope === 'student' ? { studentId: p.studentId, name: p.name } : null
+      });
     }
     function cancelPendingSync() {
       pendingSync = null;
@@ -3454,6 +4346,7 @@
       clearTimers();
       stopSpeech();
       abortMetro();
+      stopPreview(true);
       stopRecognitionQuietly();
       recGotResult = false;
       ptt = null;
@@ -3480,7 +4373,7 @@
 
     // ───────────────────────── command handling
     const GREETING = '안녕하세요, 현도 님. STICKS J.A.R.V.I.S.입니다. 모든 시스템 정상. 무엇을 도와드릴까요?';
-    const HELP = '이렇게 말해 보세요. 오늘 수업 누구야, 내일 수업, 다음 수업, 미납 확인, 재등록 대상, 출석 보여줘, 12월 20일 출석 보여줘, 김정연 출석 보여줘, 김정연 수업내용 보여줘, 다음 진도는, 저번 수업은, 김정연 기록 수정해 줘, 김정연 오늘 일지 기록해 줘, 다음 곡은 슈퍼스티션으로 바꿔줘, 김정연 다음 수업곡으로 슈퍼스티션 검색해서 넣어 줘, 100BPM 이하 추천곡 알려줘, 슈퍼스티션 BPM 몇이야, 기억해 둬: 초등학생 선곡은 100BPM 이하 위주로, 기억 목록 보여줘, 동기화 해줘, 오늘 동기화 돌려줘, 12월 21일 동기화해 줘, 메트로놈 120, 조금 빠르게, 조금 느리게, 메트로놈 꺼, 테마 골드, 반사, 설정. 말하기 버튼이나 코어, 스페이스바는 누르고 있는 동안 말하고 떼면 전송합니다. 설정에서 Gemini API 키를 넣으면 자유로운 질문에도 답합니다.';
+    const HELP = '이렇게 말해 보세요. 오늘 수업 누구야, 내일 수업, 다음 수업, 미납 확인, 재등록 대상, 출석 보여줘, 12월 20일 출석 보여줘, 김정연 출석 보여줘, 김정연 수업내용 보여줘, 다음 진도는, 저번 수업은, 김정연 기록 수정해 줘, 김정연 오늘 일지 기록해 줘, 다음 곡은 슈퍼스티션으로 바꿔줘, 김정연 다음 수업곡으로 슈퍼스티션 검색해서 넣어 줘, 100BPM 이하 추천곡 알려줘, 슈퍼스티션 BPM 몇이야, 곡 검색 열어줘, 슈퍼스티션 검색해 줘, 레슨곡 찾아줘, 들어 볼 수 있어, 2번 들려줘, 노래 꺼, 이 곡 BPM으로 메트로놈, 이 곡으로 다음 수업곡 넣어줘, 스포티파이로 틀어줘, 스포티파이 열어줘, 곡 카테고리 보여줘, 가요 플레이리스트 보여줘, 초급 록 추천곡, 기억해 둬: 초등학생 선곡은 100BPM 이하 위주로, 기억 목록 보여줘, 동기화 해줘, 오늘 동기화 돌려줘, 12월 21일 동기화해 줘, 메트로놈 120, 조금 빠르게, 조금 느리게, 메트로놈 꺼, 테마 골드, 반사, 설정. 말하기 버튼이나 코어, 스페이스바는 누르고 있는 동안 말하고 떼면 전송합니다. 설정에서 Gemini API 키를 넣으면 자유로운 질문에도 답합니다.';
     const SETUP_HINT = 'ERP 설정에서 관리자 키를 입력해 주세요. 지금 설정 창을 열었습니다. 맥의 Space 키로도 말하기를 시작할 수 있어요.';
     const FALLBACK = '다시 한번 말씀해 주세요. 오늘 수업 누구야, 미납 확인, 김도영 진도 알려줘처럼 말해 보세요.';
 
@@ -3558,7 +4451,10 @@
       const items = list.slice(0, 15).map((x) => briefListItem(x, x.paymentStatus || '미납', prepayNote(pm, x) ? prepayNote(pm, x) : ''));
       openBrief('UNPAID BRIEFING', '미납 ' + list.length + '명 · ' + wonText(total), [briefSections([
         { title: '미납 · 부분납 수강생', count: list.length, items: items, empty: '미납 수강생이 없습니다' }
-      ])]);
+      ])], {
+        kind: 'unpaid', title: '미납',
+        items: list.map((x) => ({ name: x.displayName || x.name || '학생', amount: x.unpaidAmount, status: x.paymentStatus || '미납' }))
+      });
       return '미납은 ' + list.length + '명, 합계 ' + wonText(total) + '입니다. ' + shown + more + '.';
     }
 
@@ -3798,11 +4694,67 @@
       } finally { if (timer) clearTimeout(timer); }
     }
 
+    // 현재 화면 카드(또는 방금 본 카드)를 Gemini가 읽을 수 있는 요약 텍스트로 만듭니다.
+    function buildScreenContextSummary() {
+      const ctx = currentCardContext();
+      if (!ctx) return '없음';
+      const lines = [];
+      const kindNames = {
+        student: '학생 브리핑', reregistration: '재등록 대상', after_edit: 'AFTER 수정 확인', after_new: 'AFTER 저장 확인',
+        song_assign: '다음 수업곡 저장 확인', song_info: '곡 정보', song_recommend: '곡 추천', song_search: '곡 검색',
+        song_category: '곡 카테고리 목록', song_categories: '곡 카테고리', attendance: '출석', attendance_history: '학생 출결',
+        sync_confirm: '캘린더 동기화 확인', memory_list: '장기 기억 목록', unpaid: '미납', spotify_link: 'Spotify 링크',
+        student_picker: '다음 수업곡 학생 선택', card: '브리핑'
+      };
+      lines.push('카드 종류: ' + (kindNames[ctx.kind] || ctx.kind || '브리핑') + (ctx.eyebrow ? ' (' + ctx.eyebrow + ')' : ''));
+      if (ctx.title) lines.push('카드 제목: ' + clip(ctx.title, 120));
+      if (ctx.meta) lines.push('카드 요약: ' + clip(ctx.meta, 160));
+      if (ctx.label) lines.push('카테고리: ' + clip(ctx.label, 100));
+      if (ctx.student && ctx.student.name) lines.push('표시된 학생: ' + ctx.student.name + (ctx.student.studentId ? ' (' + ctx.student.studentId + ')' : ''));
+      if (ctx.fields) {
+        const fb = [];
+        ['date', 'currentSong', 'nextSong', 'homework', 'improve', 'strength', 'lessonScope', 'nextSuggestion', 'difficulty', 'teacherMemo'].forEach((k) => {
+          if (ctx.fields[k] !== undefined && ctx.fields[k] !== null && String(ctx.fields[k]).trim()) fb.push((AFTER_LABELS[k] || k) + ' ' + clip(ctx.fields[k], 100));
+        });
+        if (fb.length) lines.push('표시된 학생 정보/일지: ' + fb.join(' / '));
+      }
+      if (ctx.date) lines.push('날짜: ' + ctx.date);
+      if (ctx.query) lines.push('검색어: ' + clip(ctx.query, 80));
+      if (Array.isArray(ctx.songs) && ctx.songs.length) {
+        lines.push('화면에 표시된 곡 목록 (' + ctx.songs.length + '곡, 번호 = 화면 순서):');
+        ctx.songs.slice(0, 15).forEach((s, i) => {
+          const bits = [];
+          if (s.bpm) bits.push(s.bpm + ' BPM');
+          if (s.level) bits.push('난이도 ' + s.level);
+          if (s.genre) bits.push('장르 ' + s.genre);
+          const pl = s.playlist ? playlistKeyLabel(s.playlist) : '';
+          if (pl) bits.push('플레이리스트 ' + pl);
+          lines.push((i + 1) + '. ' + (s.title || '제목 없음') + (s.artist ? ' — ' + s.artist : '') + (bits.length ? ' (' + bits.join(', ') + ')' : ''));
+        });
+      }
+      if (Array.isArray(ctx.items) && ctx.items.length) {
+        lines.push('화면에 표시된 항목 (' + ctx.items.length + '건):');
+        ctx.items.slice(0, 15).forEach((it, i) => {
+          const bits = [];
+          if (it.status) bits.push(it.status);
+          if (it.amount) bits.push(wonText(it.amount));
+          if (it.left !== undefined && it.left !== null) bits.push('남은 ' + it.left + '회');
+          if (it.subject) bits.push(it.subject);
+          if (it.date) bits.push(it.date);
+          lines.push((i + 1) + '. ' + (it.name || it.text || '') + (bits.length ? ' · ' + bits.join(' · ') : ''));
+        });
+      }
+      if (ctx.url) lines.push('링크: ' + clip(ctx.url, 200));
+      if (!screenContext) lines.push('(참고: 카드는 방금 닫혔지만 직전까지 보던 화면 맥락입니다.)');
+      return lines.join('\n');
+    }
+
     async function replyGemini(text) {
       const ctx = await buildErpContext(text);
       const mem = memoryTexts();
       const memBlock = mem.length ? mem.map((m, i) => (i + 1) + '. ' + m).join('\n') : '없음';
-      const sys = GEMINI_SYS + '\n\n[장기 기억 · 이현도 님이 기억해 두라고 한 규칙 — 반드시 지키고 답변에 반영하라]\n' + memBlock + '\n\n[스틱스 ERP 실시간 참고 데이터]\n' + (ctx || '없음');
+      const screenBlock = buildScreenContextSummary();
+      const sys = GEMINI_SYS + '\n\n[장기 기억 · 이현도 님이 기억해 두라고 한 규칙 — 반드시 지키고 답변에 반영하라]\n' + memBlock + '\n\n[현재 화면에 떠 있는 카드 · 화면 맥락 — \'이 중에서\', \'첫 번째 곡\', \'방금 뜬\' 같은 질문은 반드시 이 내용을 근거로 답하라]\n' + screenBlock + '\n\n[스틱스 ERP 실시간 참고 데이터]\n' + (ctx || '없음');
       const contents = [];
       aiHistory.slice(-8).forEach((turn) => {
         contents.push({ role: turn.role === 'assistant' ? 'model' : 'user', parts: [{ text: turn.text }] });
@@ -3894,6 +4846,7 @@
       // ── 정지
       if (/^(그만|그만해|멈춰|멈춰줘|정지|스톱|스탑|조용히|조용히해|쉿|취소)$/.test(c)) {
         if (metro) stopMetronome();
+        stopPreview(true);
         return { reply: '네, 멈췄습니다.' };
       }
 
@@ -3924,12 +4877,63 @@
         return erpGuard(async () => ({ reply: (await replyAfterEditStart(text)).reply }));
       }
 
-      // ── 다음 수업곡 지정: "김정연 다음 수업곡으로 슈퍼스티션 검색해서 넣어 줘"
+      // ── 미리듣기 정지: "노래 꺼" / "음악 정지" / "미리듣기 꺼"
+      if (isPreviewStopIntent(text)) {
+        const was = stopPreview();
+        return { reply: was ? '미리듣기를 정지했습니다.' : '재생 중인 미리듣기가 없어요.' };
+      }
+
+      // ── Spotify 열기: "스포티파이로 틀어줘" / "스포티파이 열어줘" / "2번 곡 스포티파이로"
+      if (/스포티\s*파이|스포티|spotify/i.test(c)) {
+        return { reply: (await replySpotifyOpen(text)).reply };
+      }
+
+      // ── 화면 맥락 곡 미리듣기: "들어 볼 수 있어" / "들려줘" / "틀어줘" / "재생해 줘" / "2번 곡 들려줘"
+      if (isPreviewPlayIntent(text)) {
+        const ctxInfo = contextSongList();
+        const pick = ctxInfo ? pickSongFromContext(text, ctxInfo.songs, { allowDefault: false }) : null;
+        if (pick && pick.error === 'range') {
+          return { reply: '화면에 ' + ctxInfo.songs.length + '곡까지 보여 있어요. 그 안의 번호로 말해 주세요. 예: 1번 들려줘' };
+        }
+        let target = (pick && pick.song) ? pick.song : null;
+        let idx = (pick && pick.song) ? pick.index : -1;
+        let viaDb = false;
+        if (!target) {
+          // 화면 목록에서 못 찾았으면 말한 곡명·아티스트로 곡 DB에서 찾아 봅니다.
+          const q = extractListenQuery(text);
+          if (q && q.length >= 2 && isConfigured()) {
+            await getSongDb().catch(() => null);
+            try {
+              const res = await resolveSongQuery(q);
+              if (res && res.hits && res.hits.length) { target = res.hits[0].song; viaDb = true; }
+            } catch (_) {}
+          }
+        }
+        if (!target && ctxInfo) { target = ctxInfo.songs[0]; idx = 0; }
+        if (target) {
+          const p = await playSongPreview(target);
+          const label = (target.title || '') + (target.artist ? ' — ' + target.artist : '');
+          const prefix = (!viaDb && idx >= 0) ? ((idx + 1) + '번 곡 ') : '';
+          if (p.ok) return { reply: prefix + label + ' 30초 미리듣기를 재생합니다.', silent: true };
+          return { reply: prefix + label + ' ' + (p.reply || '미리듣기 음원이 없어 유튜브 검색 링크를 띄워드렸어요.'), silent: true };
+        }
+        return { reply: '지금 화면에 표시된 곡이 없어요. 곡 추천이나 곡 검색을 먼저 열거나, 곡명을 말해 주세요. 예: 슈퍼스티션 들려줘' };
+      }
+
+      // ── 다음 수업곡 지정: "김정연 다음 수업곡으로 슈퍼스티션 검색해서 넣어 줘" / "2번 곡 김정연 다음 곡으로 넣어줘"
       const nextSongWord = /다음(?:수업)?곡/.test(c);
-      const songSearchVerb = /(검색|찾아|넣어|지정|설정|매칭|바꿔|변경|곡db|db에서)/.test(c);
+      const songSearchVerb = /(검색|찾아|넣어|지정|설정|매칭|바꿔|변경|곡db|db에서|이\s*곡|그\s*곡)/.test(c) || parseSongIndexRef(text) >= 0;
       if (nextSongWord && songSearchVerb) {
         if (!ensureErp()) return { reply: SETUP_HINT };
-        return erpGuard(async () => ({ reply: await replyNextSongAssign(text) }));
+        return erpGuard(async () => {
+          const ctxInfo = contextSongList();
+          if (ctxInfo) {
+            const pick = pickSongFromContext(text, ctxInfo.songs, { allowDefault: /이\s*곡|그\s*곡|이\s*노래|그\s*노래/.test(c) });
+            if (pick && pick.song) return { reply: await replyAssignSongFromText(text, pick.song) };
+            if (pick && pick.error === 'range') return { reply: '화면에 ' + ctxInfo.songs.length + '곡까지 보여 있어요. 그 안의 번호로 말해 주세요.' };
+          }
+          return { reply: await replyNextSongAssign(text) };
+        });
       }
 
       // ── 확인 카드가 없을 때도 "숙제에 ~ 추가해 줘" 같은 말로 하는 항목 수정 허용 (직전 학생 최근 일지 대상)
@@ -3964,18 +4968,45 @@
         return erpGuard(async () => ({ reply: await replyAttendance(text) }));
       }
 
-      // ── STICKS SONG 곡 DB: BPM 조건 추천 / 추천곡 / BPM·곡 정보 조회
+      // ── STICKS SONG 곡 DB: 카테고리 대화 조회 · BPM 조건 추천 · 곡 검색 카드 · BPM·곡 정보 조회
+      const playlistOrCatWord = /(플레이리스트|playlist|카테고리|분류|장르별|레벨별|난이도별|수업곡\s*(?:리스트|목록|후보))/.test(c);
+      if (playlistOrCatWord && /(곡|노래|보여|알려|목록|리스트|뭐|있어|찾아|추천|카테고리|분류|장르|레벨|난이도|플레이리스트|playlist)/.test(c) && !/다음(?:수업)?곡/.test(c)) {
+        if (!ensureErp()) return { reply: SETUP_HINT };
+        return erpGuard(async () => ({ reply: await replySongCategory(text) }));
+      }
       const bpmRange = parseBpmRangeFromText(text);
       const recommendIntent = (bpmRange && /(추천|알려|보여|골라|뽑아|뭐|있어|찾아|리스트)/.test(c)) || /(추천곡|곡추천|곡을?추천|추천해줘|추천해줘요|추천좀|추천해|골라줘|뽑아줘)/.test(c);
       if (recommendIntent && /(곡|노래|선곡|bpm|비피엠|템포)/.test(c)) {
         if (!ensureErp()) return { reply: SETUP_HINT };
         return erpGuard(async () => ({ reply: await replySongRecommend(text) }));
       }
+      // ── 곡 검색 카드 열기: "곡 검색 열어줘" / "슈퍼스티션 검색해 줘" / "레슨곡 찾아줘"
+      const songSearchPhrase = /(곡\s*검색|노래\s*검색|곡\s*찾기|노래\s*찾기|레슨곡\s*찾|곡\s*찾아|노래\s*찾아)/.test(c);
+      const anySearchVerb = /(검색\s*해\s*줘|검색해\s*줘|검색해\s*주세요|검색해줘|검색해|찾아\s*줘|찾아줘|찾아\s*주세요|찾아봐)/.test(c);
+      const nonSongSearch = /(출석|일지|기록|학생|미납|출결|동기화|재등록|수업|메트로놈|메트로)/.test(c);
+      if ((songSearchPhrase || (anySearchVerb && !nonSongSearch)) && !/다음(?:수업)?곡/.test(c) && !/(bpm|비피엠|템포)/.test(c)) {
+        if (!ensureErp()) return { reply: SETUP_HINT };
+        return erpGuard(async () => ({ reply: (await replySongSearchOpen(text)).reply }));
+      }
       const bpmAsk = /(bpm|비피엠|템포)/.test(c) && !/메트로놈|메트로|박자기|박자맞춰/.test(c) && /(몇|얼마|알려|뭐|정보|검색|찾아|어때|궁금)/.test(c);
       const songLookupAsk = /(곡정보|곡검색|노래정보|노래검색|곡찾아|노래찾아|곡db)/.test(c);
       if (bpmAsk || songLookupAsk) {
         if (!ensureErp()) return { reply: SETUP_HINT };
         return erpGuard(async () => ({ reply: await replySongBpm(text) }));
+      }
+
+      // ── 화면 맥락 곡 템포로 메트로놈: "이 곡 BPM으로 메트로놈" / "첫 번째 곡 템포로 메트로놈"
+      if (/메트로놈|메트로|박자기/.test(c) && !/꺼|꺼줘|종료|정지|스톱|멈춰|오프|off|그만/.test(c)) {
+        const ctxInfo = contextSongList();
+        const wantsBySong = /이\s*곡|그\s*곡|이\s*노래|그\s*노래|방금|곡\s*(?:bpm|비피엠|템포|빠르기)|곡\s*템포/.test(c) || parseSongIndexRef(text) >= 0;
+        if (ctxInfo && wantsBySong) {
+          const pick = pickSongFromContext(text, ctxInfo.songs, { allowDefault: true });
+          if (pick && pick.song) {
+            if (startMetronomeForSong(pick.song)) return { reply: null };
+            return { reply: (pick.song.title || '이 곡') + '은 BPM 정보가 없어서 메트로놈을 맞출 수 없어요.' };
+          }
+          if (pick && pick.error === 'range') return { reply: '화면에 ' + ctxInfo.songs.length + '곡까지 보여 있어요. 그 안의 번호로 말해 주세요.' };
+        }
       }
 
       // ── 메트로놈: 중지 / 빠르게(+10) / 느리게(-10) / 시작·템포
@@ -4202,6 +5233,14 @@
       if (serial !== cmdSerial) return;
       if (!out) return;
       if (out.reply === null || out.reply === undefined) return;
+      if (out.silent) {
+        // 미리듣기 재생 중에는 음성 안내(TTS)가 음악과 겹치지 않도록 자막만 표시합니다.
+        clearTimers();
+        stopSpeech();
+        if (state === ST.THINKING || state === ST.SPEAKING) setState(ST.STANDBY);
+        beginCaption(out.reply, Math.min(6000, Math.max(1600, 1200 + out.reply.length * 58)));
+        return;
+      }
       speakResponse(out.reply);
     }
 
@@ -4663,6 +5702,22 @@
       store.set('jarvis.bpm', String(nb));
       if (!metro) startMetronome(nb);
     }
+    // 미리듣기 재생 바
+    const previewPlayBtn = $('#previewPlay');
+    if (previewPlayBtn) previewPlayBtn.addEventListener('click', () => togglePreviewPlay());
+    const previewStopBtn = $('#previewStop');
+    if (previewStopBtn) previewStopBtn.addEventListener('click', () => stopPreview());
+
+    // 곡 검색 카드 열기 (🔍 곡 검색 버튼)
+    const songSearchBtn = $('#btnSongSearch');
+    if (songSearchBtn) songSearchBtn.addEventListener('click', () => {
+      clearTimers(); stopSpeech(); stopRecognitionQuietly();
+      Promise.resolve().then(async () => {
+        const res = await showSongSearchCard('');
+        if (typeof res === 'string') toast(res, 2600);
+      }).catch(() => {});
+    });
+
     $('#metroMinus5').addEventListener('click', () => nudgeMetro(-5));
     $('#metroMinus1').addEventListener('click', () => nudgeMetro(-1));
     $('#metroPlus1').addEventListener('click', () => nudgeMetro(1));
