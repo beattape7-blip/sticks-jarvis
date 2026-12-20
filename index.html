@@ -1617,7 +1617,7 @@
           settled = true;
           cleanup();
           if (err) { reject(err); return; }
-          if (data && data.ok === false) {
+          if (data && data.ok === false && !(c && c.allowFail)) {
             const msg = String(data.message || '요청을 처리하지 못했습니다.');
             const code = /인증|관리자/.test(msg) ? 'AUTH' : 'API';
             reject(apiErr(code, msg));
@@ -1914,7 +1914,8 @@
       const jobs = [
         getEnterprise({ revalidate: true }).catch(() => null),
         getDay(ymd(today), { revalidate: true }).catch(() => null),
-        getPrepaySummary({ revalidate: true }).catch(() => null)
+        getPrepaySummary({ revalidate: true }).catch(() => null),
+        refreshSheetMemories().catch(() => null)
       ];
       Promise.all(jobs).then(() => {
         if (erpState === 'CONNECTED' || erpState === 'SYNC') {
@@ -1992,6 +1993,91 @@
       if (s.paymentStatus) parts.push(s.paymentStatus);
       return name + ' 님은 ' + (parts.join(', ') || '등록 정보 없음') + '입니다.';
     }
+    function isStudentInfoQuery(text) {
+      const c = String(text || '').toLowerCase().replace(/\s+/g, '');
+      if (/(정보|프로필|상태|요약|브리핑|종합)/.test(c)) return true;
+      if (/^[가-힣a-z0-9]{1,10}?(?:님)?(?:좀)?(?:알려줘|보여줘|알려|보여|요약해줘|브리핑해줘)$/.test(c)) return true;
+      return false;
+    }
+    // 이름 단독 발화("이유현", "유지성", "이유현 님", "김정연이") → 학생/연습실 고객 찾기
+    async function findNameOnlyStudent(text) {
+      const raw = String(text || '').trim().replace(/[?!.,~]+$/g, '').trim();
+      const compact = raw.replace(/\s+/g, '');
+      if (compact.length < 2 || compact.length > 12) return null;
+      const stripped = compact.replace(/(?:님|씨|이|가|은|는|요|아|야)$/g, '');
+      if (stripped.length < 2) return null;
+      const ent = await getEnterprise();
+      const norm = (v) => String(v || '').replace(/\s+/g, '').toLowerCase();
+      const keys = [compact.toLowerCase()];
+      if (stripped.length >= 2 && stripped.toLowerCase() !== keys[0]) keys.push(stripped.toLowerCase());
+      const students = (ent && ent.lists && ent.lists.students) || [];
+      const hits = students.filter((s) => {
+        const names = [s.displayName, s.name, s.calendarName, s.nameAlias].map(norm).filter((k) => k.length >= 2);
+        return keys.some((k) => names.indexOf(k) >= 0);
+      });
+      if (hits.length === 1) return hits[0];
+      if (hits.length > 1) return { ambiguous: true, names: hits.map((x) => x.displayName || x.name || '') };
+      const pcs = (ent && ent.lists && ent.lists.practiceRoomCustomers) || [];
+      const pcHits = pcs.filter((s) => [s.displayName, s.name].map(norm).some((k) => k.length >= 2 && keys.indexOf(k) >= 0));
+      if (pcHits.length === 1) return Object.assign({ practiceRoomOnly: true }, pcHits[0]);
+      return null;
+    }
+    // "[학생이름] 정보" 종합 브리핑: 수강권·잔여회차·미납 + 최근 AFTER 일지·다음 곡
+    async function replyStudentInfoFor(s) {
+      setLastStudent(s);
+      const name = s.displayName || s.name || '학생';
+      let L = null;
+      try { L = await fetchLatestLesson(s.studentId); } catch (_) {}
+      let prepay = 0;
+      try { prepay = prepayBalanceMap(await getPrepaySummary())[String(s.studentId)] || 0; } catch (_) {}
+      let enr = null;
+      try {
+        const data = await apiCall('student_enrollments', { studentId: s.studentId }, null, 25000);
+        const hist = (data && data.enrollmentHistory) || [];
+        enr = hist.find((e) => ['진행중', '홀드', '보류'].indexOf(String(e.status || '')) >= 0 && ['UNPAID', 'PARTIAL'].indexOf(String(e.paymentState || '').toUpperCase()) >= 0 && Number(e.unpaidAmount || 0) > 0)
+          || hist.find((e) => ['진행중', '홀드', '보류'].indexOf(String(e.status || '')) >= 0)
+          || hist[0] || null;
+      } catch (_) {}
+      const left = (s.left !== undefined && s.left !== null) ? s.left : (enr ? enr.remaining : undefined);
+      const total = s.total || (enr ? enr.total : 0);
+      const unpaid = Number(s.unpaidAmount || (enr && enr.unpaidAmount) || 0);
+      const payStatus = s.paymentStatus || (enr && enr.paymentStatus) || '';
+      const accentPay = unpaid > 0 || payStatus === '미납' || payStatus === '부분납';
+      const nodes = [];
+      const title = mkEl('div', 'brief-title');
+      title.appendChild(mkEl('span', 'brief-name', name));
+      title.appendChild(mkEl('span', 'brief-badge' + (accentPay ? ' warn' : ''), '학생 정보'));
+      nodes.push(title);
+      const meta = [s.subject, s.cycle, s.level].filter(Boolean).join(' · ');
+      if (meta) nodes.push(mkEl('div', 'brief-sub', meta));
+      const grid = mkEl('div', 'brief-grid');
+      grid.appendChild(briefRow('잔여 회차', (left !== undefined && left !== null ? left : '—') + ' / ' + (total || '—') + ' 회', true));
+      grid.appendChild(briefRow('결제 상태', (payStatus || '—') + (unpaid > 0 ? ' · 미납 ' + wonText(unpaid) : ''), accentPay));
+      if (s.registrationDate) grid.appendChild(briefRow('등록일', s.registrationDate));
+      if (s.status) grid.appendChild(briefRow('수강 상태', s.status));
+      if (enr && enr.startDate && enr.startDate !== s.registrationDate) grid.appendChild(briefRow('수강권 시작일', enr.startDate));
+      if (prepay > 0) grid.appendChild(briefRow('선입금 잔액', wonText(prepay), true));
+      grid.appendChild(briefRow('최근 일지', L && L.date ? L.date : '기록 없음'));
+      grid.appendChild(briefRow('현재 곡', L && L.currentSong ? clip(L.currentSong, 80) : '—'));
+      grid.appendChild(briefRow('다음 곡', L && L.nextSong ? clip(L.nextSong, 80) : '—'));
+      grid.appendChild(briefRow('숙제', L && L.homework ? clip(L.homework, 100) : '—'));
+      nodes.push(grid);
+      if (L && L.improve) nodes.push(mkEl('div', 'brief-note', '보완점: ' + clip(L.improve, 140)));
+      else if (L && L.nextSuggestion) nodes.push(mkEl('div', 'brief-note', '다음 수업 제안: ' + clip(L.nextSuggestion, 140)));
+      openBrief('STUDENT INFO', name + ' · ' + [s.cycle, s.level].filter(Boolean).join(' '), nodes, {
+        kind: 'student_info', title: name,
+        student: { studentId: s.studentId, name: name },
+        fields: L ? { currentSong: L.currentSong || '', nextSong: L.nextSong || '', homework: L.homework || '', improve: L.improve || '', date: L.date || '' } : null
+      });
+      const bits = [];
+      if (meta) bits.push(meta);
+      if (left !== undefined && left !== null) bits.push('잔여 ' + left + '/' + (total || '?') + '회');
+      if (payStatus) bits.push(payStatus + (unpaid > 0 ? ' ' + wonText(unpaid) : ''));
+      if (L && L.date) bits.push('최근 일지 ' + L.date);
+      if (L && L.nextSong) bits.push('다음 곡 ' + clip(L.nextSong, 40));
+      if (L && L.homework) bits.push('숙제 ' + clip(L.homework, 50));
+      return name + ' 님 정보입니다. ' + bits.join(', ') + '.';
+    }
 
     // ───────────────────────── 직전 학생 맥락 (lastStudent)
     let lastStudent = null; // { studentId, name }
@@ -2063,6 +2149,10 @@
       const ctx = context ? Object.assign({}, context) : { kind: 'card', title: meta || eyebrow || '카드' };
       ctx.eyebrow = eyebrow || 'BRIEFING';
       ctx.meta = meta || '';
+      // 특정 학생 카드가 열리면 화면 맥락의 학생을 직전 학생(lastStudent)으로도 갱신합니다.
+      if (ctx.student && ctx.student.studentId) {
+        try { setLastStudent({ studentId: ctx.student.studentId, displayName: ctx.student.name || ctx.student.displayName || '', name: ctx.student.name || '' }); } catch (_) {}
+      }
       setScreenContext(ctx);
       fitBriefCard();
       try { window.requestAnimationFrame(fitBriefCard); } catch (_) {}
@@ -2535,26 +2625,40 @@
       return { ok: false, reply: 'ERP 저장을 취소했습니다.' };
     }
 
-    // ───────────────────────── 장기 기억 (JARVIS_MEMORY · localStorage 영구 저장)
+    // ───────────────────────── 장기 기억 (JARVIS_MEMORY · localStorage 캐시 + 구글 시트 STICKS_JARVIS_MEMORY)
     const MEMORY_STORE_KEY = 'JARVIS_MEMORY';
     function normSongText(s) { return String(s || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9가-힣]+/g, ''); }
+    function normalizeMemoryEntry(m) {
+      if (!m) return null;
+      if (typeof m === 'string') return { id: 'M' + Math.abs(hashStr(m)), text: m, at: 0 };
+      if (!m.text) return null;
+      const out = { id: m.id || ('M' + Math.abs(hashStr(m.text))), text: String(m.text), at: Number(m.at) || 0 };
+      if (m.sheet) {
+        out.sheet = true;
+        out.memoryId = String(m.memoryId || '');
+        out.category = String(m.category || '');
+        out.source = String(m.source || '');
+      }
+      return out;
+    }
     function loadMemories() {
       try {
         const raw = store.get(MEMORY_STORE_KEY);
         const a = raw ? JSON.parse(raw) : [];
-        if (Array.isArray(a)) {
-          return a.map((m) => {
-            if (!m) return null;
-            if (typeof m === 'string') return { id: 'M' + Math.abs(hashStr(m)), text: m, at: 0 };
-            return (m.text ? { id: m.id || ('M' + Math.abs(hashStr(m.text))), text: String(m.text), at: Number(m.at) || 0 } : null);
-          }).filter(Boolean);
-        }
+        if (Array.isArray(a)) return a.map(normalizeMemoryEntry).filter(Boolean);
       } catch (_) {}
       return [];
     }
     function hashStr(s) { let h = 0; const t = String(s || ''); for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h; }
     function saveMemories(list) {
-      const arr = (list || []).slice(-100);
+      let arr = (list || []).filter(Boolean);
+      if (arr.length > 100) {
+        const sheets = arr.filter((m) => m.sheet);
+        const locals = arr.filter((m) => !m.sheet);
+        const keepSheets = sheets.slice(0, 100);
+        const keepLocals = locals.slice(-(100 - keepSheets.length));
+        arr = keepSheets.concat(keepLocals);
+      }
       store.set(MEMORY_STORE_KEY, JSON.stringify(arr));
       renderMemories();
     }
@@ -2571,6 +2675,59 @@
     }
     function removeMemoryById(id) { const right = loadMemories().filter((m) => m.id !== id); saveMemories(right); return right.length; }
     function memoryTexts() { return loadMemories().map((m) => m.text); }
+
+    // ── 5단계: 구글 시트 공유 기억 (jarvis_memory_list_safe_v1 · save · delete)
+    let sheetMemoryInflight = null;
+    const sheetMemoryState = { loadedAt: 0, storage: '', lastError: '' };
+    function memoryEntryFromSheet(it) {
+      const sheetId = String((it && (it.id || it.memoryId)) || '');
+      const text = String((it && (it.content || it.text)) || '').replace(/\s+/g, ' ').trim();
+      const createdMs = it && it.createdAt ? (Date.parse(it.createdAt) || 0) : 0;
+      return { id: 'sheet:' + (sheetId || ('T' + Math.abs(hashStr(text)))), sheet: true, memoryId: sheetId, category: String((it && it.category) || ''), source: String((it && it.source) || ''), text: text, at: createdMs };
+    }
+    function applySheetMemories(items) {
+      const entries = (items || []).map(memoryEntryFromSheet).filter((m) => m && m.text);
+      const locals = loadMemories().filter((m) => !m.sheet);
+      saveMemories(entries.concat(locals));
+      return entries;
+    }
+    async function refreshSheetMemories() {
+      if (!isConfigured()) return { ok: false, code: 'NO_KEY' };
+      if (sheetMemoryInflight) return sheetMemoryInflight;
+      const run = (async () => {
+        try {
+          const res = await apiCall('jarvis_memory_list_safe_v1', {}, null, 20000);
+          if (res && Array.isArray(res.items)) {
+            const entries = applySheetMemories(res.items);
+            sheetMemoryState.loadedAt = Date.now();
+            sheetMemoryState.storage = String(res.storage || '');
+            sheetMemoryState.lastError = '';
+            return { ok: true, count: entries.length, storage: sheetMemoryState.storage };
+          }
+          return { ok: false, code: 'BAD_RESPONSE' };
+        } catch (e) {
+          sheetMemoryState.lastError = String((e && e.message) || '');
+          return { ok: false, code: (e && e.code) || 'ERROR', message: sheetMemoryState.lastError };
+        } finally { sheetMemoryInflight = null; }
+      })();
+      sheetMemoryInflight = run;
+      return run;
+    }
+    async function deleteMemoryEntry(m) {
+      if (!m) return { ok: false, reply: '지울 기억을 찾지 못했어요.' };
+      if (m.sheet) {
+        if (!isConfigured()) return { ok: false, reply: '구글 시트 기억을 지우려면 ERP 연결이 필요합니다(관리자 키).' };
+        try {
+          await apiCall('jarvis_memory_delete_safe_v1', { id: m.memoryId }, null, 20000);
+          saveMemories(loadMemories().filter((x) => x.id !== m.id));
+          return { ok: true, sheet: true, reply: '구글 시트 기억에서 지웠습니다. ' + clip(m.text, 60) };
+        } catch (e) {
+          return { ok: false, reply: '구글 시트 기억을 지우지 못했습니다. ' + ((e && e.message) || '') };
+        }
+      }
+      saveMemories(loadMemories().filter((x) => x.id !== m.id));
+      return { ok: true, sheet: false, reply: '장기 기억에서 지웠습니다. ' + clip(m.text, 60) };
+    }
     function renderMemories() {
       const box = $('#memoryList'); if (!box) return;
       const list = loadMemories();
@@ -2586,53 +2743,124 @@
         const item = document.createElement('div'); item.className = 'draft-item';
         const b = document.createElement('b'); b.textContent = m.text;
         item.appendChild(b);
-        if (m.at) { const meta = document.createElement('span'); meta.className = 'draft-meta'; meta.textContent = new Date(m.at).toLocaleString('ko-KR'); item.appendChild(meta); }
+        const meta = document.createElement('span'); meta.className = 'draft-meta';
+        meta.textContent = (m.sheet ? ('구글 시트' + (m.memoryId ? ' · ' + m.memoryId : '') + (m.category ? ' · ' + m.category : '')) : '로컬 저장') + (m.at ? ' · ' + new Date(m.at).toLocaleString('ko-KR') : '');
+        item.appendChild(meta);
         const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '삭제';
-        btn.addEventListener('click', () => { removeMemoryById(m.id); toast('기억을 지웠습니다'); });
+        btn.addEventListener('click', async () => {
+          const r = await deleteMemoryEntry(m);
+          toast(r && r.ok ? '기억을 지웠습니다' : ((r && r.reply) || '지우지 못했습니다'), 2600);
+        });
         item.appendChild(btn);
         box.appendChild(item);
       });
     }
-    function replyMemoryList() {
+    function memorySourceLabel(m) {
+      if (m.sheet) return ('구글 시트' + (m.memoryId ? ' · ' + m.memoryId : '') + (m.category ? ' · ' + m.category : ''));
+      return '로컬 저장' + (m.at ? ' · ' + new Date(m.at).toLocaleDateString('ko-KR') : '');
+    }
+    function openMemoryListCard() {
       const list = loadMemories();
       const nodes = [];
-      if (!list.length) nodes.push(mkEl('div', 'brief-empty', '저장된 장기 기억이 없습니다. "기억해 둬: ..."라고 말해 보세요.'));
-      else list.forEach((m, i) => {
-        const item = mkEl('div', 'brief-item');
-        const top = mkEl('div', 'brief-item-top');
-        top.appendChild(mkEl('b', '', (i + 1) + '. ' + m.text));
-        item.appendChild(top);
-        nodes.push(item);
-      });
-      openBrief('JARVIS MEMORY', '장기 기억 ' + list.length + '개', nodes, { kind: 'memory_list', title: '장기 기억', items: list.map((m) => ({ text: m.text })) });
-      if (!list.length) return '저장된 장기 기억이 없습니다. 기억해 둬라고 말해 주세요.';
-      return '장기 기억은 ' + list.length + '개입니다. ' + list.slice(0, 5).map((m) => m.text).join(', ') + (list.length > 5 ? ', 외 ' + (list.length - 5) + '개' : '') + '.';
+      if (!list.length) {
+        nodes.push(mkEl('div', 'brief-empty', '저장된 장기 기억이 없습니다. "기억해 둬: ..."라고 말해 보세요.'));
+      } else {
+        const items = list.map((m, i) => {
+          const item = mkEl('div', 'brief-item');
+          const top = mkEl('div', 'brief-item-top');
+          top.appendChild(mkEl('b', '', (i + 1) + '. ' + m.text));
+          top.appendChild(mkEl('span', 'brief-badge' + (m.sheet ? '' : ' warn'), m.sheet ? (m.category || '시트 기억') : '로컬'));
+          item.appendChild(top);
+          const sub = mkEl('div', 'brief-item-sub');
+          sub.appendChild(mkEl('span', '', memorySourceLabel(m)));
+          item.appendChild(sub);
+          const del = mkEl('button', 'brief-btn', '삭제');
+          del.type = 'button';
+          del.setAttribute('data-memory-id', m.id);
+          del.style.minHeight = '34px'; del.style.padding = '0 12px'; del.style.justifySelf = 'start'; del.style.fontSize = '12px';
+          del.addEventListener('click', async () => {
+            const r = await deleteMemoryEntry(m);
+            if (r && r.ok) { toast('기억을 지웠습니다'); openMemoryListCard(); }
+            else toast((r && r.reply) || '지우지 못했습니다', 2600);
+          });
+          item.appendChild(del);
+          return item;
+        });
+        nodes.push(briefSections([{ title: '장기 기억', count: list.length + '개', unit: '', items: items, empty: '' }]));
+      }
+      const sheetCount = list.filter((m) => m.sheet).length;
+      const note = mkEl('div', 'brief-note', isConfigured()
+        ? '구글 시트(STICKS_JARVIS_MEMORY) 기억 ' + sheetCount + '개 + 로컬 기억 ' + (list.length - sheetCount) + '개. 항목의 삭제 버튼이나 "N번 기억 지워줘"로 지울 수 있어요.'
+        : '로컬 장기 기억 ' + list.length + '개. ERP 연결(관리자 키) 시 구글 시트 공유 기억과 함께 불러옵니다.');
+      nodes.push(note);
+      openBrief('JARVIS MEMORY', '장기 기억 ' + list.length + '개', nodes, { kind: 'memory_list', title: '장기 기억', items: list.map((m) => ({ text: m.text, category: m.category || '', sheet: !!m.sheet })) });
+      return list;
     }
-    function replyMemoryAdd(text) {
-      const item = addMemory(text);
+    async function replyMemoryList() {
+      if (isConfigured()) { try { await refreshSheetMemories(); } catch (_) {} }
+      const list = openMemoryListCard();
+      if (!list.length) return '저장된 장기 기억이 없습니다. 기억해 둬라고 말해 주세요.';
+      const sheetCount = list.filter((m) => m.sheet).length;
+      return '장기 기억은 ' + list.length + '개입니다.' + (sheetCount ? ' 구글 시트 기억 ' + sheetCount + '개를 포함합니다.' : '') + ' ' + list.slice(0, 5).map((m) => m.text).join(', ') + (list.length > 5 ? ', 외 ' + (list.length - 5) + '개' : '') + '.';
+    }
+    async function replyMemoryAdd(text) {
+      const t = String(text || '').replace(/\s+/g, ' ').trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, '');
+      if (!t) return '기억할 내용을 함께 말해 주세요. 예: 기억해 둬: 초등학생 선곡은 100BPM 이하 위주로';
+      const dup = loadMemories().find((m) => normSongText(m.text) === normSongText(t));
+      if (dup) return '이미 저장된 기억입니다. ' + dup.text;
+      if (isConfigured()) {
+        try {
+          const res = await apiCall('jarvis_memory_save_safe_v1', { content: t, source: 'jarvis' }, null, 25000);
+          const it = res && res.item;
+          if (it && (it.content || it.id)) {
+            const entry = memoryEntryFromSheet(it);
+            if (entry.text) {
+              const cur = loadMemories().filter((m) => m.id !== entry.id);
+              cur.unshift(entry);
+              saveMemories(cur);
+              return '구글 시트 기억에 저장했습니다. ' + entry.text;
+            }
+          }
+        } catch (_) { /* 오프라인/실패 시 로컬 fallback */ }
+      }
+      const item = addMemory(t);
       if (!item) return '기억할 내용을 함께 말해 주세요. 예: 기억해 둬: 초등학생 선곡은 100BPM 이하 위주로';
       return '장기 기억에 저장했습니다. ' + item.text;
     }
-    function replyMemoryDelete(text) {
+    async function replyMemoryDelete(text) {
       const list = loadMemories();
       if (!list.length) return '저장된 장기 기억이 없습니다.';
-      let q = String(text || '');
-      q = q.replace(/기억|지워\s*줘|지워|지우\s*줘|지우|삭제\s*해\s*줘|삭제해|삭제|빼\s*줘|빼|잊어\s*버려|잊어|그거|그\s*기억|이\s*기억|저\s*기억|좀|해\s*줘|해줘|해/g, ' ').replace(/\s+/g, ' ').trim();
-      const nq = normSongText(q);
       let targets = [];
-      if (nq) {
-        targets = list.filter((m) => normSongText(m.text).indexOf(nq) >= 0 || nq.indexOf(normSongText(m.text)) >= 0);
-        if (!targets.length) {
-          // 단어가 2개 이상이면 각 단어가 모두 들어있는 기억을 찾습니다.
-          const words = q.split(/\s+/).filter((w) => w.length >= 2);
-          if (words.length) targets = list.filter((m) => words.every((w) => normSongText(m.text).indexOf(normSongText(w)) >= 0));
+      const idxM = String(text || '').match(/(\d+)\s*번/);
+      if (idxM) {
+        const i = Number(idxM[1]) - 1;
+        if (i >= 0 && i < list.length) targets = [list[i]];
+      }
+      if (!targets.length) {
+        let q = String(text || '');
+        q = q.replace(/기억|지워\s*줘|지워|지우\s*줘|지우|삭제\s*해\s*줘|삭제해|삭제|빼\s*줘|빼|잊어\s*버려|잊어|그거|그\s*기억|이\s*기억|저\s*기억|좀|해\s*줘|해줘|해/g, ' ').replace(/\s+/g, ' ').trim();
+        const nq = normSongText(q);
+        if (nq) {
+          targets = list.filter((m) => normSongText(m.text).indexOf(nq) >= 0 || nq.indexOf(normSongText(m.text)) >= 0);
+          if (!targets.length) {
+            // 단어가 2개 이상이면 각 단어가 모두 들어있는 기억을 찾습니다.
+            const words = q.split(/\s+/).filter((w) => w.length >= 2);
+            if (words.length) targets = list.filter((m) => words.every((w) => normSongText(m.text).indexOf(normSongText(w)) >= 0));
+          }
         }
       }
       if (!targets.length) return '지울 기억을 찾지 못했어요. "기억 목록 보여줘"로 확인해 주세요.' + (list.length === 1 ? ' 저장된 기억: ' + list[0].text : '');
-      const removed = targets.map((m) => m.text);
-      saveMemories(list.filter((m) => targets.indexOf(m) < 0));
+      const removed = [];
+      const failed = [];
+      for (let i = 0; i < targets.length; i++) {
+        const r = await deleteMemoryEntry(targets[i]);
+        if (r && r.ok) removed.push(targets[i].text);
+        else failed.push((r && r.reply) || targets[i].text);
+      }
+      if (!removed.length) return failed[0] || '지울 기억을 찾지 못했어요.';
       toast('기억을 지웠습니다');
-      return '장기 기억에서 지웠습니다. ' + removed.join(', ');
+      const head = targets.some((m) => m.sheet) ? '구글 시트 기억에서 지웠습니다. ' : '장기 기억에서 지웠습니다. ';
+      return head + removed.join(', ') + (failed.length ? ' (' + failed.join(' / ') + ')' : '');
     }
     function detectMemoryCommand(text) {
       const raw = String(text || '').trim();
@@ -2724,6 +2952,158 @@
       scored.sort((a, b) => b.score - a.score || String(a.song.title).localeCompare(String(b.song.title)));
       return scored.slice(0, limit || 8);
     }
+    // ───────────────────────── 한국어 발음 ↔ 영문 곡명 유사 매칭 (음성 받아쓰기·검색 보정)
+    //  예: "슈퍼스티션" / "슈퍼 스테이션" → Superstition (Stevie Wonder)
+    function normalizePhoneticJamo(s) {
+      let t = String(s || '');
+      t = t.replace(/[ㄲㄸㅃㅆㅉ]/g, (m) => ({ 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' }[m]));
+      t = t.replace(/[ㅋㅌㅍㅊ]/g, (m) => ({ 'ㅋ': 'ㄱ', 'ㅌ': 'ㄷ', 'ㅍ': 'ㅂ', 'ㅊ': 'ㅈ' }[m]));
+      t = t.replace(/[ㅠㅛㅑㅕ]/g, (m) => ({ 'ㅠ': 'ㅜ', 'ㅛ': 'ㅗ', 'ㅑ': 'ㅏ', 'ㅕ': 'ㅓ' }[m]));
+      t = t.replace(/[ㅒㅖㅢㅚㅟ]/g, (m) => ({ 'ㅒ': 'ㅐ', 'ㅖ': 'ㅔ', 'ㅢ': 'ㅣ', 'ㅚ': 'ㅗ', 'ㅟ': 'ㅜ' }[m]));
+      t = t.replace(/[ㅘㅙㅞ]/g, 'ㅗ');
+      t = t.replace(/[ㅔㅐ]/g, 'ㅣ');
+      t = t.replace(/[ㅓㅗㅜ]/g, 'ㅓ');
+      t = t.replace(/ㅡ/g, ''); // 한국어 음차의 군더더기 ㅡ(스·즈·츠…) 제거
+      return t;
+    }
+    function koToJamoPhonetic(text) {
+      const CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+      const JUNG = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅘ', 'ㅙ', 'ㅚ', 'ㅛ', 'ㅜ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅠ', 'ㅡ', 'ㅢ', 'ㅣ'];
+      const JONG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+      let out = '';
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const code = ch.charCodeAt(0);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          const idx = code - 0xAC00;
+          out += CHO[Math.floor(idx / 588)] + JUNG[Math.floor((idx % 588) / 28)] + JONG[idx % 28];
+        } else if (/[a-z0-9]/.test(ch)) out += ch;
+      }
+      return normalizePhoneticJamo(out);
+    }
+    function enToJamoPhonetic(word) {
+      const ON = { b: 'ㅂ', c: 'ㄱ', d: 'ㄷ', f: 'ㅂ', g: 'ㄱ', h: 'ㅎ', j: 'ㅈ', k: 'ㄱ', l: 'ㄹ', m: 'ㅁ', n: 'ㄴ', p: 'ㅂ', q: 'ㄱ', r: 'ㄹ', s: 'ㅅ', t: 'ㄷ', v: 'ㅂ', z: 'ㅈ' };
+      const VW = { a: 'ㅏ', e: 'ㅣ', i: 'ㅣ', o: 'ㅓ', u: 'ㅓ', y: 'ㅣ' };
+      const isV = (ch) => 'aeiouy'.indexOf(ch) >= 0;
+      const words = String(word || '').toLowerCase().replace(/[^a-z]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+      let out = '';
+      for (let wi = 0; wi < words.length; wi++) {
+        let w = words[wi];
+        if (w === 'i') { out += 'ㅏㅣ'; continue; }
+        w = w.replace(/tion(s)?/g, 'ㅅㅓㄴ').replace(/sion(s)?/g, 'ㅅㅓㄴ').replace(/ture/g, 'ㅈㅓ')
+          .replace(/ough/g, 'o').replace(/igh/g, 'ai').replace(/gh/g, '');
+        for (let i = 0; i < w.length; i++) {
+          const ch = w[i];
+          if (/[ㄱ-ㅎ]/.test(ch)) { out += ch; continue; }
+          const next = w[i + 1] || '';
+          const next2 = w[i + 2] || '';
+          // 같은 자음 중복은 하나로 (smells → smels 등)
+          if (ch === next && ch !== 'e' && ch !== 'o') continue;
+          // 자음 다이그래프
+          if (ch === 's' && next === 'h') { out += 'ㅅ'; i++; continue; }
+          if (ch === 'c' && next === 'h') { out += 'ㅈ'; i++; continue; }
+          if (ch === 't' && next === 'h') { out += 'ㅅ'; i++; continue; }
+          if (ch === 'p' && next === 'h') { out += 'ㅂ'; i++; continue; }
+          if (ch === 'w' && next === 'h') { out += 'ㅎ'; i++; continue; }
+          if (ch === 'c' && next === 'k') { out += 'ㄱ'; i++; continue; }
+          if (ch === 'q' && next === 'u') { out += 'ㄱ'; i++; continue; }
+          if (ch === 'k' && next === 'n') { out += 'ㄴ'; i++; continue; }
+          if (ch === 'w' && next === 'r') { out += 'ㄹ'; i++; continue; }
+          if (ch === 'n' && next === 'g' && !isV(next2)) { out += 'ㅇ'; i++; continue; }
+          // 모음 다이그래프
+          if (ch === 'e' && next === 'e') { out += 'ㅣ'; i++; continue; }
+          if (ch === 'e' && next === 'a') { out += 'ㅣ'; i++; continue; }
+          if (ch === 'i' && next === 'e') { out += 'ㅣ'; i++; continue; }
+          if (ch === 'o' && next === 'o') { out += 'ㅜ'; i++; continue; }
+          if (ch === 'o' && next === 'u') { out += 'ㅏ'; i++; continue; }
+          if (ch === 'o' && next === 'w') { out += 'ㅗ'; i++; continue; }
+          if (ch === 'a' && next === 'i') { out += 'ㅔ'; i++; continue; }
+          if (ch === 'a' && next === 'y') { out += 'ㅔ'; i++; continue; }
+          if (ch === 'o' && next === 'y') { out += 'ㅗ'; i++; continue; }
+          if (ch === 'e' && next === 'y') { out += 'ㅣ'; i++; continue; }
+          if (ch === 'a' && next === 'u') { out += 'ㅗ'; i++; continue; }
+          if (ch === 'e' && next === 'i') { out += 'ㅣ'; i++; continue; }
+          // 묵음 젂 e
+          if (ch === 'e' && i === w.length - 1 && w.length > 2) continue;
+          if (isV(ch)) {
+            if (ch === 'y' && next && isV(next)) { out += 'ㅇ'; continue; } // yellow → 옐로우
+            if (ch === 'i' && next && !isV(next) && next2 === 'e' && i + 3 === w.length) { out += 'ㅏㅣ'; i++; continue; }
+            if (next === 'r' && (i + 2 === w.length || !isV(next2))) { out += 'ㅓ'; i++; continue; }
+            out += VW[ch] || '';
+            continue;
+          }
+          if (ch === 'y') { out += 'ㅇ'; continue; }
+          if (ch === 'w') { out += 'ㅇ'; continue; }
+          if (ON[ch]) out += ON[ch];
+        }
+      }
+      return normalizePhoneticJamo(out);
+    }
+    function stripPhoneticVowels(j) {
+      return String(j || '').replace(/[ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ]/g, '');
+    }
+    function phoneticSimilarity(a, b) {
+      const n = a ? a.length : 0, m = b ? b.length : 0;
+      if (!n || !m) return 0;
+      const dp = new Array(m + 1);
+      for (let j = 0; j <= m; j++) dp[j] = j;
+      for (let i = 1; i <= n; i++) {
+        let prev = dp[0]; dp[0] = i;
+        for (let j = 1; j <= m; j++) {
+          const tmp = dp[j];
+          dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+          prev = tmp;
+        }
+      }
+      return 1 - dp[m] / Math.max(n, m);
+    }
+    function songPhoneticScore(song, queryPh) {
+      const title = String((song && song.title) || '');
+      const artist = String((song && song.artist) || '');
+      const cands = [title, artist, title + ' ' + artist, artist + ' ' + title];
+      const qCons = stripPhoneticVowels(queryPh);
+      let best = 0;
+      for (let i = 0; i < cands.length; i++) {
+        const ph = enToJamoPhonetic(cands[i]);
+        if (!ph) continue;
+        let sc = phoneticSimilarity(queryPh, ph);
+        // 자음 골격(모음 제거) 유사도 보조 — 한국어 음차의 모음 표기 차이를 흡수
+        if (qCons.length >= 5) {
+          const pCons = stripPhoneticVowels(ph);
+          if (pCons.length >= 5) sc = Math.max(sc, phoneticSimilarity(qCons, pCons) * 0.95);
+        }
+        if (sc > best) best = sc;
+      }
+      return best;
+    }
+    function searchSongByPhonetic(query, limit) {
+      const raw = String(query || '');
+      if (!/[가-힣]/.test(raw)) return [];
+      const qPh = koToJamoPhonetic(raw);
+      if (qPh.length < 4) return [];
+      const items = songDb.items || [];
+      const scored = [];
+      for (let i = 0; i < items.length; i++) {
+        const sc = songPhoneticScore(items[i], qPh);
+        if (sc >= 0.72) scored.push({ song: items[i], score: Math.round(sc * 100), phonetic: true });
+      }
+      scored.sort((a, b) => b.score - a.score || String(a.song.title).localeCompare(String(b.song.title)));
+      return scored.slice(0, limit || 5);
+    }
+    // 음성 받아쓰기 곡명 교정: 곡 DB 직접 → 유사 발음(한글) → 위키·Gemini 영문 매칭 순
+    async function resolveDictationSong(raw) {
+      const q = String(raw || '').replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!q) return null;
+      const direct = searchSongInDb(q);
+      if (direct.length && direct[0].score >= 60) return { song: direct[0].song, via: 'db' };
+      const phon = searchSongByPhonetic(q);
+      if (phon.length) return { song: phon[0].song, via: 'phonetic', score: phon[0].score };
+      try {
+        const res = await resolveSongQuery(q);
+        if (res && res.hits && res.hits.length) return { song: res.hits[0].song, via: res.via || 'db' };
+      } catch (_) {}
+      return null;
+    }
     async function fetchJsonWithTimeout(url, ms) {
       const ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, ms || 4500) : 0;
@@ -2790,15 +3170,19 @@
       if (direct.length) return { hits: direct, via: 'db' };
       if (/[가-힣]/.test(query)) {
         let terms = [];
+        let fallbackTerm = '';
         try { terms = await wikiResolveSong(query); } catch (_) {}
+        if (terms.length) fallbackTerm = terms[0];
         for (let i = 0; i < terms.length; i++) {
           const h = searchSongInDb(terms[i]);
           if (h.length) return { hits: h, via: 'wiki', resolved: terms[i] };
         }
         try {
           const g = await geminiMapSong(query);
+          if (g.length && !fallbackTerm) fallbackTerm = g[0];
           for (let i = 0; i < g.length; i++) { const h = searchSongInDb(g[i]); if (h.length) return { hits: h, via: 'gemini', resolved: g[i] }; }
         } catch (_) {}
+        return { hits: [], via: 'none', resolved: fallbackTerm };
       }
       return { hits: [], via: 'none' };
     }
@@ -2844,6 +3228,45 @@
       if (/^https?:\/\/(open\.)?spotify\.com\//i.test(u)) return u;
       const q = [(song && song.artist) || '', (song && song.title) || ''].filter(Boolean).join(' ').trim();
       return 'https://open.spotify.com/search/' + encodeURIComponent(q);
+    }
+    function spotifySearchHref(term) {
+      const q = String(term || '').trim();
+      if (!q) return 'https://open.spotify.com/';
+      return 'https://open.spotify.com/search/' + encodeURIComponent(q);
+    }
+    function spotifySearchTermFor(query) {
+      const q = String(query || '').trim();
+      if (!q) return '';
+      const top = (songSearchState.results || [])[0];
+      if (top && top.title) return [top.artist, top.title].filter(Boolean).join(' ');
+      if (songSearchState.resolved) return String(songSearchState.resolved);
+      return q;
+    }
+    async function resolveSpotifySearchTerm(query) {
+      const q = String(query || '').trim();
+      if (!q) return '';
+      if (!/[가-힣]/.test(q)) return q;
+      try {
+        await getSongDb().catch(() => null);
+        const direct = searchSongInDb(q);
+        if (direct.length && direct[0].score >= 60) return [direct[0].song.artist, direct[0].song.title].filter(Boolean).join(' ');
+        const phon = searchSongByPhonetic(q);
+        if (phon.length) return [phon[0].song.artist, phon[0].song.title].filter(Boolean).join(' ');
+      } catch (_) {}
+      try {
+        const res = await resolveSongQuery(q);
+        if (res && res.hits && res.hits.length) return [res.hits[0].song.artist, res.hits[0].song.title].filter(Boolean).join(' ');
+        if (res && res.resolved) return String(res.resolved);
+      } catch (_) {}
+      return q;
+    }
+    function openSpotifySearchTerm(term, rawQuery) {
+      const q = String(term || rawQuery || '').trim();
+      const url = spotifySearchHref(q || rawQuery);
+      let opened = false;
+      try { const w = window.open(url, '_blank'); opened = !!w; if (w) { try { w.opener = null; } catch (_) {} } } catch (_) {}
+      showSpotifyLinkCard({ title: q || 'Spotify 검색', artist: '', spotifyUrl: url }, url, opened);
+      return { url: url, opened: opened };
     }
     // ───────────────────────── 곡 행 버튼 (▶ 듣기 = Spotify 바로 열기 · 🥁 메트로놈 · 📝 다음곡 · YT)
     function songAnchor(text, href, cls) {
@@ -3094,10 +3517,11 @@
     }
 
     // ───────────────────────── SONG SEARCH 카드 (실시간 검색 · 필터 칩 + 한국어 영문 매칭)
-    const songSearchState = { query: '', results: [], via: '', busy: false, filters: { level: '', genre: '', playlist: '', bpmBand: '' } };
+    const songSearchState = { query: '', results: [], via: '', resolved: '', busy: false, filters: { level: '', genre: '', playlist: '', bpmBand: '' } };
     async function runSongSearch(query, opts) {
       const q = String(query || '').trim();
       songSearchState.query = q;
+      songSearchState.resolved = '';
       let results = [];
       let via = 'db';
       results = filterSongsByQuery(q, 40, songSearchState.filters);
@@ -3112,6 +3536,17 @@
             res.hits.forEach((h) => { const k = keyOf(h.song); if (!seen[k] && songFilterMatch(h.song, songSearchState.filters)) { seen[k] = 1; merged.push(Object.assign({}, h.song)); } });
             results.forEach((s) => { const k = keyOf(s); if (!seen[k]) { seen[k] = 1; merged.push(s); } });
             results = merged;
+            if (res.resolved) songSearchState.resolved = String(res.resolved);
+          } else if (res && res.resolved) {
+            songSearchState.resolved = String(res.resolved);
+          } else {
+            // 위키·Gemini 영문 매칭이 비어 있으면 한글 발음 유사 매칭으로 곡 DB를 한 번 더 찾아봅니다.
+            const phon = searchSongByPhonetic(q);
+            if (phon.length) {
+              via = 'phonetic';
+              results = phon.map((h) => Object.assign({}, h.song)).concat(results);
+              songSearchState.resolved = [phon[0].song.artist, phon[0].song.title].filter(Boolean).join(' ');
+            }
           }
         } catch (_) {}
       }
@@ -3125,6 +3560,22 @@
       const shown = songSearchState.results || [];
       const f = songSearchState.filters || {};
       const anyFilter = !!(f.level || f.genre || f.playlist || f.bpmBand);
+      // Spotify 검색 버튼 (DB 결과 0건이어도 한글 검색어를 영문 매칭해 스포티파이에서 바로 검색)
+      const spWrap = $('#songSearchSpotify');
+      if (spWrap) {
+        spWrap.innerHTML = '';
+        const sq = String(songSearchState.query || (f && f.query) || '').trim();
+        if (sq) {
+          const term = spotifySearchTermFor(sq);
+          const href = spotifySearchHref(term);
+          const a = mkEl('a', 'brief-btn primary spotify-search-btn', 'Spotify에서 검색');
+          a.id = 'songSearchSpotifyBtn';
+          a.href = href; a.target = '_blank'; a.rel = 'noopener';
+          a.title = 'Spotify에서 "' + term + '" 검색 열기';
+          spWrap.appendChild(a);
+          spWrap.appendChild(mkEl('div', 'brief-note', (shown.length ? '' : 'DB 검색 결과가 없어도 ') + '스포티파이에서 "' + term + '"로 바로 검색합니다.'));
+        }
+      }
       if (box) {
         box.innerHTML = '';
         if (!songSearchState.query && !anyFilter) {
@@ -3199,6 +3650,8 @@
       nodes.push(buildSongFilterPanel());
       const meta = mkEl('div', 'song-search-meta'); meta.id = 'songSearchMeta';
       nodes.push(meta);
+      const spotWrap = mkEl('div', 'song-search-spotify'); spotWrap.id = 'songSearchSpotify';
+      nodes.push(spotWrap);
       const box = mkEl('div', 'song-search-results'); box.id = 'songSearchResults';
       nodes.push(box);
       songSearchState.query = q0;
@@ -3218,9 +3671,36 @@
       const n = songSearchState.results.length;
       if (q0) {
         if (n) return { reply: '곡 검색 카드를 열었습니다. "' + q0 + '" 검색 결과 ' + n + '곡이에요. ▶ 듣기(Spotify)를 누르거나 "1번 들려줘"라고 말해 보세요.' };
-        return { reply: '곡 검색 카드를 열었습니다. "' + q0 + '"에 맞는 곡을 찾지 못했어요. 다른 검색어를 입력해 보세요.' };
+        return { reply: '곡 검색 카드를 열었습니다. "' + q0 + '"에 맞는 곡을 찾지 못했어요. 카드의 "Spotify에서 검색" 버튼으로 스포티파이에서 바로 찾아볼 수 있어요.' };
       }
       return { reply: '곡 검색 카드를 열었습니다. 검색어를 입력하거나 난이도·장르·BPM 필터 칩을 눌러 보세요.' };
+    }
+    // "스포티파이에서 △△ 검색해 줘" → SONG SEARCH 카드 + Spotify에서 검색 버튼
+    function extractSpotifySearchQuery(text) {
+      let t = String(text || '');
+      t = t.replace(/(스포티\s*파이|스포티|spotify)/gi, ' ');
+      t = t.replace(/^\s*(에서|으로|로|에)\s*/g, ' ');
+      t = t.replace(/\s*(에서|으로)\s*/g, ' ');
+      return extractSongSearchQuery(t);
+    }
+    function isSpotifySearchIntent(text) {
+      const c = String(text || '').toLowerCase().replace(/\s+/g, '');
+      if (!/스포티파이|스포티|spotify/.test(c)) return false;
+      return /(검색|찾아|찾기)/.test(c);
+    }
+    async function replySpotifySearchOpen(text) {
+      const q0 = extractSpotifySearchQuery(text);
+      if (!q0) {
+        const r0 = await showSongSearchCard('');
+        if (typeof r0 === 'string') return r0;
+        return '곡 검색 카드를 열었습니다. 검색어를 입력하면 카드의 "Spotify에서 검색" 버튼으로 스포티파이에서 바로 찾을 수 있어요.';
+      }
+      const res = await showSongSearchCard(q0);
+      if (typeof res === 'string') return res;
+      const term = spotifySearchTermFor(q0);
+      const n = (songSearchState.results || []).length;
+      if (n) return '곡 검색 카드를 열었습니다. "' + q0 + '" 검색 결과 ' + n + '곡이에요. 카드의 "Spotify에서 검색" 버튼을 누르면 스포티파이에서 "' + term + '"(으)로 바로 검색합니다.';
+      return '곡 검색 카드를 열었습니다. "' + q0 + '"에 맞는 곡을 DB에서 찾지 못했어요. 카드의 "Spotify에서 검색" 버튼으로 스포티파이에서 "' + term + '"(으)로 바로 검색할 수 있어요.';
     }
 
     // ───────────────────────── 곡 카테고리 대화 조회 (난이도 · 장르 · 플레이리스트)
@@ -4183,6 +4663,363 @@
       return syncLabelFor(pendingSync) + ' 캘린더 동기화를 실행할까요? 카드의 동기화 실행 버튼을 누르거나 실행해라고 말해 주세요.';
     }
 
+    // ───────────────────────── 5단계: 캘린더 수정 확인 카드 (CALENDAR CONFIRM · jarvis_calendar_action_safe_v1)
+    let pendingCalendar = null; // { at, action, studentId, name, date, newDate, newStartTime, durationMin, eventId, reason, candidates, noMatch, errorText }
+    function calActionLabel(action) {
+      if (action === 'absent') return '_결석 · 빨강';
+      if (action === 'cancel') return '_휴강 · 회색';
+      if (action === 'makeup') return '_보강 · 노랑';
+      return '시간 이동';
+    }
+    function calActionShort(action) {
+      if (action === 'absent') return '결석 처리';
+      if (action === 'cancel') return '휴강 처리';
+      if (action === 'makeup') return '보강 추가';
+      return '시간 이동';
+    }
+    function calDateText(dateStr) {
+      if (!dateStr) return '—';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return String(dateStr);
+      return dateStr + ' (' + WD_KO[d.getDay()] + ')';
+    }
+    function parseWeekdayDateKo(text, now) {
+      const t = String(text || '').replace(/\s+/g, '');
+      let m = t.match(/(이번주|다음주|지난주|저번주|다음주말|이번주말)?(월|화|수|목|금|토|일)요일/);
+      if (!m) m = t.match(/(이번주|다음주|지난주|저번주)(월|화|수|목|금|토|일)/);
+      if (!m) return null;
+      const dowMap = { '일': 0, '월': 1, '화': 2, '수': 3, '목': 4, '금': 5, '토': 6 };
+      const target = dowMap[m[2]];
+      if (target === undefined) return null;
+      const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const cur = base.getDay();
+      const monday = addDays(base, -((cur + 6) % 7)); // 월요일 시작
+      const offsetInWeek = (target + 6) % 7;
+      if (m[1] === '지난주' || m[1] === '저번주') return addDays(monday, -7 + offsetInWeek);
+      if (m[1] === '다음주') return addDays(monday, 7 + offsetInWeek);
+      if (m[1] === '이번주' || m[1] === '이번주말') return addDays(monday, offsetInWeek);
+      if (m[1] === '다음주말') return addDays(monday, 7 + (target === 0 ? 6 : offsetInWeek));
+      return addDays(base, (target - cur + 7) % 7);
+    }
+    function parseCalendarDateKo(text, now) {
+      const n = now || new Date();
+      const t = String(text || '').replace(/\s+/g, '');
+      if (/모레/.test(t)) return addDays(n, 2);
+      const pd = parseDateFromText(text);
+      if (pd && pd.date) return pd.date;
+      const wd = parseWeekdayDateKo(text, n);
+      if (wd) return wd;
+      return null;
+    }
+    function parseTimeFromTextKo(text) {
+      const raw = String(text || '').replace(/\s+/g, ' ');
+      let ampm = '', hour = null, minute = 0, matchedText = '';
+      const m = raw.match(/(오전|오후|아침|점심|저녁|밤|낮)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분|\s*(반))?/);
+      if (m) {
+        ampm = m[1] || '';
+        hour = Number(m[2]);
+        if (m[3] !== undefined && m[3] !== '') minute = Number(m[3]);
+        else if (m[4]) minute = 30;
+        matchedText = m[0];
+      } else {
+        const m2 = raw.match(/(오전|오후)?\s*(\d{1,2}):(\d{2})/);
+        if (!m2) return null;
+        ampm = m2[1] || '';
+        hour = Number(m2[2]); minute = Number(m2[3]);
+        matchedText = m2[0];
+      }
+      if (!isFinite(hour) || !isFinite(minute) || hour < 0 || hour > 24 || minute < 0 || minute > 59) return null;
+      if (/오전|아침/.test(ampm)) { if (hour === 12) hour = 0; }
+      else if (/오후|점심|저녁|밤|낮/.test(ampm)) { if (hour < 12) hour += 12; }
+      else if (hour >= 1 && hour <= 8) { hour += 12; } // 스튜디오 오후·저녁 레슨 기준
+      if (hour > 23) return null;
+      return { hour: hour, minute: minute, text: pad2(hour) + ':' + pad2(minute), raw: matchedText };
+    }
+    function parseDurationMinFromText(text, timeRaw) {
+      let t = String(text || '');
+      if (timeRaw) t = t.replace(timeRaw, ' ');
+      t = t.replace(/\s+/g, ' ');
+      const h = t.match(/(\d+)\s*시간(?:\s*(\d{1,2})\s*분)?/);
+      if (h) return Number(h[1]) * 60 + (h[2] ? Number(h[2]) : 0);
+      const mm = t.match(/(\d{1,3})\s*분/);
+      if (mm) return Number(mm[1]);
+      return 0;
+    }
+    function isCalendarModifyIntent(text) {
+      const c = String(text || '').toLowerCase().replace(/\s+/g, '');
+      if (/^(보강|보강해|보강잡아|보강잡아줘|보강등록)$/.test(c)) return true;
+      if (!/(결석|휴강|보강|옮겨|옮기|시간변경|시간바꿔|시간바꾸|시간이동|미뤄|미루|당겨|당기|시로바꿔|시로변경|시로옮겨)/.test(c)) return false;
+      const queryWord = /(누구|누가|명단|목록|보여|있어|있나|현황|잡힌|예정)/.test(c) && !/(해줘|해주세요|해라|처리|바꿔|바꾸|옮겨|옮기|잡아|만들|등록|추가)/.test(c);
+      if (queryWord) return false;
+      if (/휴강/.test(c) && /(해|처리|바꿔|바꾸|표시|체크|등록|적용|시켜)/.test(c)) return true;
+      if (/결석/.test(c) && /(해|처리|바꿔|바꾸|표시|체크|등록|적용|시켜)/.test(c)) return true;
+      if (/보강/.test(c) && /(잡아|잡|만들|생성|넣어|추가|예약|등록|처리|해|시켜)/.test(c)) return true;
+      if (/(옮겨|옮기|시간변경|시간바꿔|시간바꾸|시간이동|미뤄|미루|당겨|당기|시로바꿔|시로변경|시로옮겨)/.test(c) && /(수업|레슨|일정|시|분)/.test(c)) return true;
+      return false;
+    }
+    async function resolveLastLessonDate(student, ent) {
+      const s = student || {};
+      const recent = String(s.recentLessonDate || '');
+      if (/^\d{4}-\d{2}-\d{2}/.test(recent)) return new Date(recent.slice(0, 10) + 'T00:00:00');
+      try {
+        const data = await apiCall('student_after_history', { studentId: s.studentId, limit: 3 }, null, 20000);
+        const hist = (data && data.lessonHistory) || [];
+        for (let i = 0; i < hist.length; i++) {
+          const dstr = String((hist[i] && hist[i].date) || '');
+          if (/^\d{4}-\d{2}-\d{2}/.test(dstr)) return new Date(dstr.slice(0, 10) + 'T00:00:00');
+        }
+      } catch (_) {}
+      const name = s.displayName || s.name || '';
+      if (name) {
+        for (let i = 1; i <= 7; i++) {
+          const d = addDays(new Date(), -i);
+          try {
+            const day = await getDay(ymd(d));
+            const items = dayItemsFrom(day);
+            const hit = items.find((it) => it && (it.name === name || (it.title && String(it.title).indexOf(name) === 0)));
+            if (hit) return d;
+          } catch (_) {}
+        }
+      }
+      return null;
+    }
+    async function replyCalendarActionStart(text) {
+      if (!ensureErp()) return SETUP_HINT;
+      const ent = await getEnterprise();
+      const matched = matchStudent(text, ent) || lastStudentCard(ent);
+      if (!matched) return '어느 학생인지 이름을 함께 말해 주세요. 예: 유지성 오늘 수업 결석 처리해 줘';
+      const c = String(text || '').toLowerCase().replace(/\s+/g, '');
+      let action = '';
+      if (/휴강/.test(c)) action = 'cancel';
+      else if (/결석/.test(c)) action = 'absent';
+      else if (/보강/.test(c)) action = 'makeup';
+      else if (/(옮겨|옮기|시간변경|시간바꿔|시간바꾸|시간이동|미뤄|미루|당겨|당기|시로바꿔|시로변경|시로옮겨)/.test(c)) action = 'reschedule';
+      if (!action) return '어떤 변경인지 확인하지 못했어요. 예: 결석 처리·휴강·보강 잡기·시간 이동';
+      const now = new Date();
+      let dateObj = parseCalendarDateKo(text, now);
+      if (!dateObj && /(지난수업|저번수업|마지막수업)/.test(c) && action !== 'makeup') dateObj = await resolveLastLessonDate(matched, ent);
+      if (!dateObj && action !== 'makeup') dateObj = now; // 카드 액션으로 날짜를 생략하면 오늘로 처리
+      if (!dateObj) return '보강 날짜를 함께 말해 주세요. 예: 유지성 내일 오후 4시 보강 잡아줘';
+      const date = ymd(dateObj);
+      let newDate = date;
+      let newStartTime = '';
+      let durationMin = 0;
+      if (action === 'makeup' || action === 'reschedule') {
+        const tm = parseTimeFromTextKo(text);
+        if (!tm) return (action === 'makeup' ? '보강' : '이동') + '할 시간을 함께 말해 주세요. 예: 유지성 내일 오후 4시 보강 잡아줘';
+        newStartTime = tm.text;
+        durationMin = parseDurationMinFromText(text, tm.raw) || (action === 'makeup' ? 30 : 0);
+        if (durationMin && (durationMin < 5 || durationMin > 600)) durationMin = action === 'makeup' ? 30 : 0;
+      }
+      const r = await computeCalendarConfirm({ student: matched, studentName: matched.displayName || matched.name, action: action, date: date, newDate: newDate, newStartTime: newStartTime, durationMin: durationMin, reason: 'jarvis' });
+      if (r.error) return r.error;
+      return r.speech;
+    }
+    async function computeCalendarConfirm(opts) {
+      const o = opts || {};
+      const action = String(o.action || '').toLowerCase();
+      if (['absent', 'cancel', 'makeup', 'reschedule'].indexOf(action) < 0) return { error: '알 수 없는 캘린더 작업입니다.' };
+      let student = o.student || null;
+      if (!student) {
+        const ent = await getEnterprise();
+        const nm = String(o.studentName || '').trim();
+        if (nm) {
+          student = matchStudent(nm, ent);
+          if (!student) {
+            const list = (ent.lists && ent.lists.students) || [];
+            student = list.find((x) => String(x.displayName || x.name || '').indexOf(nm) >= 0) || null;
+          }
+        }
+        if (!student) student = lastStudentCard(ent);
+      }
+      if (!student || !student.studentId) return { error: '어느 학생인지 찾지 못했어요. 이름을 함께 말해 주세요. 예: 유지성 오늘 수업 결석 처리해 줘' };
+      const name = student.displayName || student.name || '학생';
+      const date = String(o.date || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: '날짜를 확인하지 못했어요. 예: 유지성 오늘 수업 결석 처리해 줘, 최인우 이번 주 금요일 휴강해 줘' };
+      const newDate = String(o.newDate || ((action === 'makeup' || action === 'reschedule') ? date : '')).slice(0, 10);
+      const newStartTime = String(o.newStartTime || '').trim();
+      if ((action === 'makeup' || action === 'reschedule') && !/^\d{2}:\d{2}$/.test(newStartTime)) return { error: (action === 'makeup' ? '보강' : '이동') + '할 시간을 함께 말해 주세요. 예: 유지성 내일 오후 4시 보강 잡아줘' };
+      if (action === 'makeup' && !/^\d{4}-\d{2}-\d{2}$/.test(newDate)) return { error: '보강 날짜를 확인하지 못했어요. 예: 유지성 내일 오후 4시 보강 잡아줘' };
+      const durationMin = Number(o.durationMin) > 0 ? Math.floor(Number(o.durationMin)) : (action === 'makeup' ? 30 : 0);
+      setLastStudent(student);
+      pendingCalendar = {
+        at: Date.now(), action: action, studentId: student.studentId, name: name,
+        date: date, newDate: newDate, newStartTime: newStartTime,
+        durationMin: durationMin, eventId: String(o.eventId || ''), reason: String(o.reason || 'jarvis'),
+        candidates: [], noMatch: false, errorText: ''
+      };
+      showCalendarConfirmCard();
+      const what = action === 'absent' ? name + ' 님 ' + date + ' 수업을 결석(_결석·빨강)으로 표시합니다.'
+        : action === 'cancel' ? name + ' 님 ' + date + ' 수업을 휴강(_휴강·회색)으로 표시합니다.'
+        : action === 'makeup' ? name + ' 님 ' + newDate + ' ' + newStartTime + ' 보강(_보강·노랑) 일정을 만듭니다.'
+        : name + ' 님 ' + date + ' 수업을 ' + newDate + ' ' + newStartTime + '로 옮깁니다.';
+      return {
+        render: showCalendarConfirmCard,
+        speech: '캘린더 수정 확인 카드입니다. ' + what + ' 카드의 실행 버튼을 누르거나 "실행해"라고 말해 주세요.',
+        data: {
+          prepared: true, executed: false, action: action, student: name, studentId: student.studentId,
+          date: date, newDate: newDate, newStartTime: newStartTime, durationMin: durationMin,
+          note: '확인 카드만 표시했습니다. 사용자가 버튼을 누르거나 "실행해"·"처리해"라고 말해야 jarvis_calendar_action_safe_v1이 실행됩니다.'
+        }
+      };
+    }
+    function showCalendarConfirmCard() {
+      if (!pendingCalendar) return;
+      const p = pendingCalendar;
+      const targetDate = p.action === 'makeup' ? (p.newDate || p.date) : p.date;
+      const nodes = [];
+      const title = mkEl('div', 'brief-title');
+      title.appendChild(mkEl('span', 'brief-name', p.name));
+      title.appendChild(mkEl('span', 'brief-badge warn', '캘린더 ' + calActionShort(p.action) + ' 확인'));
+      nodes.push(title);
+      const subBits = [calActionLabel(p.action), '대상 ' + calDateText(targetDate)];
+      if (p.newStartTime) subBits.push('새 일시 ' + calDateText(p.newDate || p.date) + ' ' + p.newStartTime);
+      nodes.push(mkEl('div', 'brief-sub', subBits.join(' · ')));
+      const grid = mkEl('div', 'brief-grid');
+      grid.appendChild(briefRow('학생', p.name));
+      grid.appendChild(briefRow('작업', calActionLabel(p.action), true));
+      grid.appendChild(briefRow('대상 날짜', calDateText(targetDate), true));
+      if (p.action === 'makeup' || p.action === 'reschedule') {
+        grid.appendChild(briefRow('새 일시', calDateText(p.newDate || p.date) + ' ' + (p.newStartTime || '—') + (p.durationMin ? ' · ' + p.durationMin + '분' : ''), true));
+      }
+      if (p.eventId) grid.appendChild(briefRow('선택 일정', p.eventId.length > 26 ? p.eventId.slice(0, 26) + '…' : p.eventId));
+      grid.appendChild(briefRow('자동 동기화', '해당 날짜 ERP 캘린더↔시트 자동 동기화', true));
+      grid.appendChild(briefRow('API', 'jarvis_calendar_action_safe_v1'));
+      nodes.push(grid);
+      nodes.push(mkEl('div', 'brief-note', '버튼을 누르거나 "실행해"·"처리해"라고 말하면 실제 스틱스 캘린더에 반영하고 해당 날짜 ERP를 자동 동기화합니다. "취소"라고 말하면 실행하지 않아요.'));
+      if (p.candidates && p.candidates.length) {
+        const candItems = p.candidates.map((cnd) => {
+          const item = mkEl('div', 'brief-item');
+          const top = mkEl('div', 'brief-item-top');
+          top.appendChild(mkEl('b', '', cnd.title || cnd.studentName || '일정'));
+          top.appendChild(mkEl('span', 'brief-badge', (cnd.startText && cnd.endText) ? (cnd.startText + '~' + cnd.endText) : '일정'));
+          item.appendChild(top);
+          const cs = mkEl('div', 'brief-item-sub');
+          cs.appendChild(mkEl('span', '', calDateText(cnd.date)));
+          item.appendChild(cs);
+          const pick = mkEl('button', 'brief-btn primary', '이 일정으로 실행');
+          pick.type = 'button';
+          pick.setAttribute('data-event-id', cnd.eventId || '');
+          pick.style.minHeight = '34px'; pick.style.padding = '0 12px'; pick.style.justifySelf = 'start'; pick.style.fontSize = '12px';
+          pick.addEventListener('click', async () => {
+            if (!pendingCalendar) return;
+            pendingCalendar.eventId = String(cnd.eventId || '');
+            pendingCalendar.candidates = [];
+            pendingCalendar.at = Date.now();
+            const r = await runPendingCalendar();
+            if (r && r.reply) speakResponse(r.reply);
+          });
+          item.appendChild(pick);
+          return item;
+        });
+        nodes.push(briefSections([{ title: '후보 일정 선택', count: p.candidates.length + '건', unit: '', items: candItems, empty: '' }]));
+      }
+      const actions = mkEl('div', 'brief-actions');
+      const go = mkEl('button', 'brief-btn primary', '실행');
+      go.type = 'button'; go.id = 'briefRunCal';
+      go.addEventListener('click', async () => { const r = await runPendingCalendar(); if (r && r.reply) speakResponse(r.reply); });
+      if (p.noMatch) { go.disabled = true; go.hidden = true; }
+      else if (p.candidates && p.candidates.length) { go.disabled = true; }
+      const cancel = mkEl('button', 'brief-btn', p.noMatch ? '닫기' : '취소');
+      cancel.type = 'button'; cancel.id = 'briefCancelCal';
+      cancel.addEventListener('click', () => { const r = cancelPendingCalendar(); if (r && r.reply) speakResponse(r.reply); });
+      actions.appendChild(go); actions.appendChild(cancel);
+      nodes.push(actions);
+      const status = mkEl('div', 'brief-status' + (p.noMatch ? ' err' : '')); status.id = 'briefCalStatus';
+      if (p.noMatch && p.errorText) status.textContent = p.errorText;
+      nodes.push(status);
+      openBrief('CALENDAR CONFIRM', p.name + ' · ' + calActionShort(p.action) + ' · ' + calDateText(targetDate), nodes, {
+        kind: 'calendar_confirm', title: p.name + ' ' + calActionShort(p.action),
+        date: targetDate, action: p.action,
+        student: { studentId: p.studentId, name: p.name },
+        items: [{ name: p.name, status: calActionLabel(p.action), date: targetDate }]
+      });
+    }
+    function cancelPendingCalendar() {
+      pendingCalendar = null;
+      closeBrief();
+      toast('캘린더 수정을 취소했습니다');
+      return { ok: false, reply: '캘린더 수정을 취소했습니다. 아무것도 바꾸지 않았어요.' };
+    }
+    function calendarActionPayload(p) {
+      const payload = { action: p.action, studentName: p.name, date: p.date, reason: p.reason || 'jarvis' };
+      if (p.action === 'makeup' || p.action === 'reschedule') {
+        payload.newDate = p.newDate || p.date;
+        payload.newStartTime = p.newStartTime;
+        if (p.durationMin) payload.durationMin = p.durationMin;
+      }
+      if (p.eventId) payload.eventId = p.eventId;
+      return payload;
+    }
+    let calSavingNow = false;
+    async function runPendingCalendar() {
+      if (!pendingCalendar || calSavingNow) return { ok: false, reply: '' };
+      if (Date.now() - pendingCalendar.at > 5 * 60 * 1000) { pendingCalendar = null; return { ok: false, reply: '캘린더 수정 확인 시간이 지났어요. 다시 말해 주세요.' }; }
+      if (pendingCalendar.noMatch) return { ok: false, reply: pendingCalendar.errorText || '대상 일정이 없어 실행할 수 없어요.' };
+      const p = pendingCalendar;
+      const status = $('#briefCalStatus');
+      const btn = $('#briefRunCal');
+      calSavingNow = true;
+      if (btn) { btn.disabled = true; btn.textContent = '실행 중…'; }
+      if (status) { status.textContent = '스틱스 캘린더에 ' + calActionShort(p.action) + '을 실행하는 중…'; status.className = 'brief-status'; }
+      try {
+        if (!isConfigured()) throw apiErr('NO_KEY', '설정에서 관리자 키를 입력해 주세요.');
+        const payload = calendarActionPayload(p);
+        const res = await apiCall('jarvis_calendar_action_safe_v1', payload, { url: erpUrl, key: erpKey, allowFail: true }, 90000);
+        if (res && res.ok === false) {
+          const code = String(res.code || '');
+          const msg = String(res.message || '캘린더를 수정하지 못했습니다.');
+          if (code === 'AMBIGUOUS' && Array.isArray(res.candidates) && res.candidates.length) {
+            pendingCalendar.candidates = res.candidates;
+            pendingCalendar.at = Date.now();
+            showCalendarConfirmCard();
+            const st = $('#briefCalStatus');
+            if (st) { st.textContent = msg; st.className = 'brief-status err'; }
+            toast('일정이 여러 건이라 후보를 골라야 합니다', 2600);
+            return { ok: false, reply: msg + ' 카드에서 실행할 일정을 골라 주세요.' };
+          }
+          if (code === 'NO_MATCH') {
+            pendingCalendar.candidates = Array.isArray(res.candidates) ? res.candidates : [];
+            pendingCalendar.noMatch = true;
+            pendingCalendar.errorText = msg;
+            showCalendarConfirmCard();
+            const st2 = $('#briefCalStatus');
+            if (st2) { st2.textContent = msg; st2.className = 'brief-status err'; }
+            toast('일치하는 일정이 없습니다', 2600);
+            return { ok: false, reply: msg };
+          }
+          pendingCalendar.at = Date.now();
+          if (status) { status.textContent = '실행 실패: ' + msg; status.className = 'brief-status err'; }
+          if (btn) { btn.disabled = false; btn.textContent = '실행'; }
+          toast('캘린더 수정 실패', 2600);
+          return { ok: false, reply: '캘린더 수정에 실패했습니다. ' + msg };
+        }
+        clearErpCaches();
+        try { erp4Reset(); } catch (_) {}
+        pendingCalendar = null;
+        const after = (res && res.after) || {};
+        const syncInfo = res && res.sync ? res.sync : (res && Array.isArray(res.syncs) && res.syncs.length ? res.syncs[res.syncs.length - 1] : null);
+        const syncFailed = !!(syncInfo && syncInfo.attempted && syncInfo.ok === false);
+        if (status) {
+          status.textContent = (res && res.message ? res.message : '캘린더를 수정했습니다.') + (syncInfo ? (syncFailed ? ' (ERP 동기화 실패: ' + (syncInfo.message || '') + ')' : ' ERP 동기화 완료.') : '');
+          status.className = 'brief-status' + (syncFailed ? ' err' : ' ok');
+        }
+        if (btn) btn.hidden = true;
+        const cb = $('#briefCancelCal'); if (cb) cb.textContent = '닫기';
+        toast('캘린더 수정 완료');
+        const reply = (res && res.message ? res.message : p.name + ' 님 캘린더를 수정했습니다.')
+          + (after && after.title ? ' 일정: ' + after.title : '')
+          + (syncInfo ? (syncFailed ? ' — ERP 동기화는 실패했습니다.' : ' — ERP 동기화까지 완료했습니다.') : '');
+        return { ok: true, reply: reply };
+      } catch (e) {
+        const msg = (e && e.message) ? e.message : '캘린더를 수정하지 못했습니다.';
+        if (status) { status.textContent = '실행 실패: ' + msg; status.className = 'brief-status err'; }
+        if (btn) { btn.disabled = false; btn.textContent = '실행'; }
+        toast('캘린더 수정 실패', 2600);
+        return { ok: false, reply: '캘린더 수정에 실패했습니다. ' + msg };
+      } finally { calSavingNow = false; }
+    }
+
     // ───────────────────────── memo drafts (local only · ERP 자동 기록 안 함)
     function loadDrafts() {
       try {
@@ -4326,6 +5163,7 @@
         toast('ERP 연결됨');
         syncHudSchedule();
         prefetchErp();
+        refreshSheetMemories().catch(() => null);
         setTimeout(closeSettings, 1100);
       } catch (e) {
         erpState = (e.code === 'AUTH') ? 'AUTH ERR' : 'ERROR';
@@ -4589,7 +5427,7 @@
 
     // ───────────────────────── command handling
     const GREETING = '안녕하세요, 현도 님. STICKS J.A.R.V.I.S.입니다. 모든 시스템 정상. 무엇을 도와드릴까요?';
-    const HELP = '이렇게 말해 보세요. 오늘 수업 누구야, 내일 수업, 다음 수업, 미납 확인, 재등록 대상, 출석 보여줘, 12월 20일 출석 보여줘, 김정연 출석 보여줘, 김정연 수업내용 보여줘, 다음 진도는, 저번 수업은, 김정연 기록 수정해 줘, 김정연 오늘 일지 기록해 줘, 다음 곡은 슈퍼스티션으로 바꿔줘, 김정연 다음 수업곡으로 슈퍼스티션 검색해서 넣어 줘, 100BPM 이하 추천곡 알려줘, 슈퍼스티션 BPM 몇이야, 곡 검색 열어줘, 슈퍼스티션 검색해 줘, 레슨곡 찾아줘, 필터 열어줘, 장르 선택해줘, 들어 볼 수 있어, 2번 곡 들려줘, 스포티파이로 틀어줘, 스포티파이 열어줘, 다른 곡 찾아줘, 난이도 올려줘, 난이도 낮춰줘, 더 어려운 곡, 더 쉬운 곡, 더 빠른 곡, 더 느린 곡, 같은 장르 다른 곡, 펑크 장르로 바꿔줘, 신나는 빠른 곡 찾아줘, 차분한 곡 찾아줘, 발라드, 이 곡 BPM으로 메트로놈, 이 곡으로 다음 수업곡 넣어줘, 곡 카테고리 보여줘, 가요 플레이리스트 보여줘, 초급 록 추천곡, 이번 달 매출 알려줘, 12월 정산 보여줘, 미수금 얼마야, 선입금 남은 사람 누구야, 김형석 수강권 보여줘, 이번 달 신규 등록 누구야, 오늘 입금 누가 했어, 노미영 입금했어, 김도영 현금 완납 기록해 줘, 연습실 고객 누구 있어, 오늘 연습실 예약 있어, 원데이 손님 보여줘, 결석한 학생 누구야, 홀드 중인 사람 보여줘, 보강 잡힌 사람 누구야, 김현승한테 문자 보낼 창 열어줘, 유지성 미납 문자 초안 만들어줘, 기억해 둬: 초등학생 선곡은 100BPM 이하 위주로, 기억 목록 보여줘, 동기화 해줘, 오늘 동기화 돌려줘, 12월 21일 동기화해 줘, 메트로놈 120, 조금 빠르게, 조금 느리게, 메트로놈 꺼, 테마 골드, 반사, 설정. 말하기 버튼이나 코어, 스페이스바는 누르고 있는 동안 말하고 떼면 전송합니다. 카드 안 입력칸 옆 🎙 버튼(또는 입력칸에서 Ctrl+M)은 그 입력칸 전용 음성 받아쓰기로, 말한 내용을 기존 글 뒤에 이어 적고 Gemini가 한/영을 자동 보정합니다. 설정에서 Gemini API 키를 넣으면 자유로운 질문과 복합 질문 도구 호출에도 답합니다.';
+    const HELP = '이렇게 말해 보세요. 오늘 수업 누구야, 내일 수업, 다음 수업, 미납 확인, 재등록 대상, 출석 보여줘, 12월 20일 출석 보여줘, 김정연 출석 보여줘, 김정연 수업내용 보여줘, 다음 진도는, 저번 수업은, 김정연 기록 수정해 줘, 김정연 오늘 일지 기록해 줘, 다음 곡은 슈퍼스티션으로 바꿔줘, 김정연 다음 수업곡으로 슈퍼스티션 검색해서 넣어 줘, 100BPM 이하 추천곡 알려줘, 슈퍼스티션 BPM 몇이야, 곡 검색 열어줘, 슈퍼스티션 검색해 줘, 레슨곡 찾아줘, 필터 열어줘, 장르 선택해줘, 들어 볼 수 있어, 2번 곡 들려줘, 스포티파이로 틀어줘, 스포티파이 열어줘, 다른 곡 찾아줘, 난이도 올려줘, 난이도 낮춰줘, 더 어려운 곡, 더 쉬운 곡, 더 빠른 곡, 더 느린 곡, 같은 장르 다른 곡, 펑크 장르로 바꿔줘, 신나는 빠른 곡 찾아줘, 차분한 곡 찾아줘, 발라드, 이 곡 BPM으로 메트로놈, 이 곡으로 다음 수업곡 넣어줘, 곡 카테고리 보여줘, 가요 플레이리스트 보여줘, 초급 록 추천곡, 이번 달 매출 알려줘, 12월 정산 보여줘, 미수금 얼마야, 선입금 남은 사람 누구야, 김형석 수강권 보여줘, 이번 달 신규 등록 누구야, 오늘 입금 누가 했어, 노미영 입금했어, 김도영 현금 완납 기록해 줘, 연습실 고객 누구 있어, 오늘 연습실 예약 있어, 원데이 손님 보여줘, 결석한 학생 누구야, 홀드 중인 사람 보여줘, 보강 잡힌 사람 누구야, 김현승한테 문자 보낼 창 열어줘, 유지성 미납 문자 초안 만들어줘, 기억해 둬: 초등학생 선곡은 100BPM 이하 위주로, 기억 목록 보여줘, 유지성 정보, 유지성, 이유현, 에프터 보여줘, 유지성 오늘 수업 결석 처리해 줘, 최인우 이번 주 금요일 휴강해 줘, 유지성 내일 오후 4시 보강 잡아줘, 박라온 오늘 수업 오후 3시로 옮겨줘, 스포티파이에서 슈퍼스티션 검색해 줘, 동기화 해줘, 오늘 동기화 돌려줘, 12월 21일 동기화해 줘, 메트로놈 120, 조금 빠르게, 조금 느리게, 메트로놈 꺼, 테마 골드, 반사, 설정. 말하기 버튼이나 코어, 스페이스바는 누르고 있는 동안 말하고 떼면 전송합니다. 카드 안 입력칸 옆 🎙 버튼(또는 입력칸에서 Ctrl+M)은 그 입력칸 전용 음성 받아쓰기로, 말한 내용을 기존 글 뒤에 이어 적고 Gemini가 한/영을 자동 보정합니다. 설정에서 Gemini API 키를 넣으면 자유로운 질문과 복합 질문 도구 호출에도 답합니다.';
     const SETUP_HINT = 'ERP 설정에서 관리자 키를 입력해 주세요. 지금 설정 창을 열었습니다. 맥의 Space 키로도 말하기를 시작할 수 있어요.';
     const FALLBACK = '다시 한번 말씀해 주세요. 오늘 수업 누구야, 미납 확인, 김도영 진도 알려줘처럼 말해 보세요.';
 
@@ -4689,6 +5527,13 @@
       const ent = await getEnterprise();
       let s = matchStudent(text, ent);
       if (s) return replyProgressById(s.studentId, s);
+      // "에프터 보여줘" / "일지 보여줘" / "에프터"처럼 학생 이름·구체 조건이 없으면 직전 학생(lastStudent)의 AFTER를 보여줍니다.
+      const stripped = String(text || '').toLowerCase().replace(/에프터|애프터|after|수업\s*일지|일지|보여\s*줘|보여|알려\s*줘|알려|열어\s*줘|열어|확인|뭐|어때|좀|\s+/g, '');
+      if (!stripped) {
+        const ls0 = lastStudentCard(ent);
+        if (ls0) return replyProgressById(ls0.studentId, ls0);
+        return '어느 학생의 일지인지 이름을 함께 말해 주세요. 예: 유지성 에프터 보여줘';
+      }
       // 이름 없이 물었으면 직전 학생(lastStudent)을 이어 씁니다.
       const guess = guessNameFromText(text);
       if (!guess || guess.length < 2 || /^(지난|저번|어제|오늘|최근|마지막|다음|수업|어땠|어땠어|뭐|내용|알려|알려줘|진도|커리큘럼|지금|이번|그|그거|걔|얘|학생|은|는|이|가|도|요|어|해|줘|볼래|볼까|궁금|해줘|알려주세요)$/.test(guess)) {
@@ -4916,11 +5761,13 @@
       if (!ctx) return '없음';
       const lines = [];
       const kindNames = {
-        student: '학생 브리핑', reregistration: '재등록 대상', after_edit: 'AFTER 수정 확인', after_new: 'AFTER 저장 확인',
+        student: '학생 브리핑', student_info: '학생 종합 정보', reregistration: '재등록 대상', after_edit: 'AFTER 수정 확인', after_new: 'AFTER 저장 확인',
         song_assign: '다음 수업곡 저장 확인', song_info: '곡 정보', song_recommend: '곡 추천', song_search: '곡 검색',
         song_category: '곡 카테고리 목록', song_categories: '곡 카테고리', attendance: '출석', attendance_history: '학생 출결',
-        sync_confirm: '캘린더 동기화 확인', memory_list: '장기 기억 목록', unpaid: '미납', spotify_link: 'Spotify 링크',
-        student_picker: '다음 수업곡 학생 선택', card: '브리핑'
+        sync_confirm: '캘린더 동기화 확인', calendar_confirm: '캘린더 수정 확인', memory_list: '장기 기억 목록', unpaid: '미납', spotify_link: 'Spotify 링크',
+        student_picker: '다음 수업곡 학생 선택', ticket: '수강권', payment_confirm: '완납 기록 확인', sms_draft: '문자 초안',
+        prepay_ledger: '선입금 원장', practice_customers: '연습실 고객', practice_booking: '연습실·원데이 예약', oneday: '원데이 손님',
+        deposits: '입금 내역', settlement: '매출·정산', absence: '결석 기록', makeup: '보강 일정', hold: '홀드·보류', card: '브리핑'
       };
       lines.push('카드 종류: ' + (kindNames[ctx.kind] || ctx.kind || '브리핑') + (ctx.eyebrow ? ' (' + ctx.eyebrow + ')' : ''));
       if (ctx.title) lines.push('카드 제목: ' + clip(ctx.title, 120));
@@ -5247,6 +6094,7 @@
     async function computeStudentTicket(student) {
       const sid = student.studentId;
       const name = student.displayName || student.name || '학생';
+      setLastStudent(student);
       let enr = null;
       try { enr = await apiCall('student_enrollments', { studentId: sid }, null, 30000); } catch (_) { enr = null; }
       const hist = (enr && enr.enrollmentHistory) || [];
@@ -6071,7 +6919,10 @@
       { name: 'query_practice_oneday', description: '연습실 전용 고객(practice_customers), 다가오는 연습실·원데이 예약(upcoming), 이번 달 원데이 이용 기록(oneday_month)을 조회한다. 연습실 고객은 수강생과 별개 목록이다.', parameters: { type: 'OBJECT', properties: { scope: { type: 'STRING', description: 'practice_customers | upcoming | oneday_month | all' }, date: { type: 'STRING', description: 'YYYY-MM-DD (upcoming 날짜 필터)' }, serviceType: { type: 'STRING', description: 'PRACTICE_ROOM | ONEDAY' } } } },
       { name: 'query_absence_hold', description: '최근 결석(absence), 다가오는 보강(makeup), 홀드·보류 학생(hold)을 조회한다.', parameters: { type: 'OBJECT', properties: { kind: { type: 'STRING', description: 'absence | makeup | hold' } } } },
       { name: 'prepare_payment_confirm', description: '현금·카드 완납 기록 확인 카드를 준비한다. 실제로 기록하지 않으며 사용자가 확인 버튼을 누르거나 "기록해"라고 말해야 실행된다.', parameters: { type: 'OBJECT', properties: { studentName: { type: 'STRING' }, method: { type: 'STRING', description: '현금 | 카드 | 이체' }, amount: { type: 'NUMBER', description: '생략하면 미납금 전액' } }, required: ['studentName'] } },
-      { name: 'prepare_sms', description: '문자 초안 카드와 sms: 원터치 링크를 준비한다. type: unpaid(미납 안내) | completed(회차 완료) | general(일반 안내, message에 들어갈 안내 문구).', parameters: { type: 'OBJECT', properties: { studentName: { type: 'STRING' }, type: { type: 'STRING', description: 'unpaid | completed | general' }, message: { type: 'STRING', description: 'general 초안에 넣을 안내 문구' } }, required: ['studentName'] } }
+      { name: 'prepare_sms', description: '문자 초안 카드와 sms: 원터치 링크를 준비한다. type: unpaid(미납 안내) | completed(회차 완료) | general(일반 안내, message에 들어갈 안내 문구).', parameters: { type: 'OBJECT', properties: { studentName: { type: 'STRING' }, type: { type: 'STRING', description: 'unpaid | completed | general' }, message: { type: 'STRING', description: 'general 초안에 넣을 안내 문구' } }, required: ['studentName'] } },
+      { name: 'prepare_calendar_action', description: '캘린더 수정(결석·휴강·보강 추가·시간 이동) 확인 카드를 준비한다. 실제로 캘린더를 바꾸지 않으며 사용자가 확인 버튼을 누르거나 "실행해"·"처리해"라고 말해야 jarvis_calendar_action_safe_v1이 실행된다.', parameters: { type: 'OBJECT', properties: { studentName: { type: 'STRING', description: '학생 이름' }, action: { type: 'STRING', description: 'absent(결석) | cancel(휴강) | makeup(보강 추가) | reschedule(시간 이동)' }, date: { type: 'STRING', description: '대상 일정 날짜 YYYY-MM-DD. 보강(makeup)이면 보강 날짜' }, newDate: { type: 'STRING', description: 'makeup·reschedule 새 날짜 YYYY-MM-DD (생략 시 date)' }, newStartTime: { type: 'STRING', description: 'makeup·reschedule 시작 시각 HH:MM' }, durationMin: { type: 'NUMBER', description: '보강 길이(분). 생략 시 30' }, reason: { type: 'STRING', description: '변경 사유(선택)' } }, required: ['studentName', 'action', 'date'] } },
+      { name: 'query_or_edit_after', description: '학생의 AFTER 수업 일지를 조회(view)하거나 수정 카드 열기(edit), 다음 수업곡 배정(assign_song)을 한다. "걔 에프터 보여줘", "유현이 요즘 뭐 치고 있더라?", "일지 수정해 줘", "다음 수업곡으로 ~ 넣어줘" 같은 발화에 쓴다. studentName을 생략하면 직전 학생(lastStudent)·화면 학생을 쓴다. edit·assign_song은 확인 카드만 열고 저장하지 않는다.', parameters: { type: 'OBJECT', properties: { studentName: { type: 'STRING', description: '학생 이름. 생략하면 직전 학생' }, mode: { type: 'STRING', description: 'view | edit | assign_song' }, nextSong: { type: 'STRING', description: 'assign_song일 때 다음 수업곡 제목/검색어' } } } },
+      { name: 'search_or_recommend_songs', description: '스틱스 곡 DB에서 곡을 검색(search)하거나 조건 맞춤 추천(recommend), 또는 스포티파이 바로 검색(spotify_search)을 연다. 레슨곡 찾기·추천·"스포티파이에서 ~ 검색" 같은 발화에 쓴다.', parameters: { type: 'OBJECT', properties: { query: { type: 'STRING', description: '곡명·아티스트·검색어' }, mode: { type: 'STRING', description: 'search | recommend | spotify_search' }, level: { type: 'STRING', description: '입문 | 초급 | 초중급 | 중급 | 고급' }, genre: { type: 'STRING', description: '장르' }, bpmMin: { type: 'NUMBER' }, bpmMax: { type: 'NUMBER' }, limit: { type: 'NUMBER' } } } }
     ];
     async function runJarvisTool(name, args) {
       const a = args || {};
@@ -6158,6 +7009,78 @@
           if (r.error) return { ok: true, data: { prepared: false, error: r.error } };
           return { ok: true, data: r.data, render: r.render };
         }
+        if (name === 'prepare_calendar_action') {
+          const r = await computeCalendarConfirm({ studentName: a.studentName || '', action: a.action || '', date: a.date || '', newDate: a.newDate || '', newStartTime: a.newStartTime || '', durationMin: Number(a.durationMin) || 0, reason: a.reason || 'jarvis' });
+          if (r.error) return { ok: true, data: { prepared: false, error: r.error } };
+          return { ok: true, data: r.data, render: r.render };
+        }
+        if (name === 'query_or_edit_after') {
+          const ent = await getEnterprise();
+          let s = null;
+          if (a.studentName) s = matchStudent(String(a.studentName), ent);
+          if (!s) s = lastStudentCard(ent);
+          if (!s || !s.studentId) return { ok: true, data: { found: false, error: '학생을 찾지 못했습니다. 이름을 함께 말해 주세요.' } };
+          const mode = String(a.mode || 'view').toLowerCase();
+          if (mode === 'edit') {
+            const r = await startAfterEdit(s);
+            return { ok: true, data: { mode: 'edit', student: s.displayName || s.name, opened: !!pendingAfter, message: r.reply } };
+          }
+          if (mode === 'assign_song' && a.nextSong) {
+            const songQuery = String(a.nextSong);
+            const sname = s.displayName || s.name || '';
+            let song = null, alt = [], via = '';
+            try {
+              await getSongDb().catch(() => null);
+              const res = await resolveSongQuery(songQuery);
+              if (res && res.hits && res.hits.length) { song = res.hits[0].song; alt = res.hits.slice(1, 3).map((h) => h.song); via = res.via || 'db'; }
+            } catch (_) {}
+            if (song) {
+              const msg = await applyNextSongAssign(s, song, alt, via);
+              return { ok: true, data: { mode: 'assign_song', student: sname, nextSong: songValueText(song), message: msg } };
+            }
+            const msg2 = await replyAssignSongFromText(sname + ' 다음 수업곡으로 ' + songQuery + ' 넣어 줘', { title: songQuery, artist: '', bpm: '', level: '' });
+            return { ok: true, data: { mode: 'assign_song', student: sname, nextSong: songQuery, message: msg2 } };
+          }
+          setLastStudent(s);
+          let hist = [];
+          try { hist = await fetchLessonHistory(s.studentId, 3); } catch (_) {}
+          const L = hist[0] || null;
+          let prepay = 0;
+          try { prepay = prepayBalanceMap(await getPrepaySummary())[String(s.studentId)] || 0; } catch (_) {}
+          const render = () => { showStudentBrief(s, L, { prepay: prepay }); };
+          const data = {
+            mode: 'view', student: s.displayName || s.name || '', studentId: s.studentId, count: hist.length,
+            latest: L ? { date: L.date || '', currentSong: L.currentSong || '', nextSong: L.nextSong || '', homework: L.homework || '', improve: L.improve || '', lessonScope: L.lessonScope || '', teacherMemo: L.teacherMemo || '' } : null,
+            recent: hist.slice(0, 3).map((x) => ({ date: x.date || '', currentSong: x.currentSong || '', nextSong: x.nextSong || '', homework: x.homework || '' }))
+          };
+          return { ok: true, data: data, render: render };
+        }
+        if (name === 'search_or_recommend_songs') {
+          const mode = String(a.mode || 'search').toLowerCase();
+          const q = String(a.query || '').trim();
+          if (mode === 'spotify_search') {
+            const term = await resolveSpotifySearchTerm(q);
+            const r = openSpotifySearchTerm(term, q);
+            return { ok: true, data: { mode: mode, query: q, term: term, url: r.url, opened: r.opened } };
+          }
+          if (mode === 'recommend') {
+            const bits = [];
+            if (a.level) bits.push(String(a.level));
+            if (a.genre) bits.push(String(a.genre) + ' 장르');
+            if (a.bpmMin) bits.push(String(a.bpmMin) + ' BPM 이상');
+            if (a.bpmMax) bits.push(String(a.bpmMax) + ' BPM 이하');
+            if (q) bits.push(q);
+            const text2 = (bits.join(' ') || '추천') + ' 추천곡 알려줘';
+            const reply = await replySongRecommend(text2);
+            return { ok: true, data: { mode: mode, query: text2, count: (songSearchState.results || []).length, reply: reply } };
+          }
+          if (!q) {
+            const r0 = await showSongSearchCard('');
+            return { ok: true, data: { mode: 'search', opened: typeof r0 === 'boolean' ? r0 : false, message: typeof r0 === 'string' ? r0 : '' } };
+          }
+          const r = await replySongSearchOpen(q + ' 검색해 줘');
+          return { ok: true, data: { mode: 'search', query: q, count: (songSearchState.results || []).length, results: (songSearchState.results || []).slice(0, 8).map((x) => ({ title: x.title, artist: x.artist, bpm: x.bpm, level: x.level })), message: r.reply } };
+        }
         return { ok: false, error: '알 수 없는 도구: ' + name };
       } catch (e) {
         return { ok: false, error: String((e && e.message) || e) };
@@ -6214,11 +7137,12 @@
     function dictationPrompt(kind) {
       if (kind === 'song_search' || kind === 'next_song' || kind === 'song_title') {
         return '너는 STICKS Drum Studio 자비스의 음성 받아쓰기 보정기다. 사용자가 곡 입력칸에 이어 적으려고 말한 "새로 말한 내용"만 정리해 짧은 문자열 한 줄로만 돌려라. 기존 입력은 반복하지 마라. '
-          + '서양 팝·록·재즈·R&B 곡이나 아티스트를 한국어 발음으로 말했으면 영문 원제목·원표기로 바꿔라. 예: "스멜스 라이크 틴 스피릿" → "Smells Like Teen Spirit", "비틀즈 컴 투게더" → "Come Together", "스티비 원더 슈퍼스티션" → "Stevie Wonder Superstition". '
+          + '음성 인식 오타(예: "슈퍼 스테이션" → "Superstition", "스멜스 라이크 틴 스피릿" → "Smells Like Teen Spirit", "비틀즈 컴 투게더" → "Come Together")를 감안해서, 유명 팝·록·재즈·R&B·드럼 레슨 곡명과 아티스트는 반드시 영문 원제목·원표기로 교정하라. '
+          + 'next_song 칸은 "곡명_아티스트" 형식(밑줄, 예: "Superstition_Stevie Wonder". 아티스트를 모르면 영문 제목만)으로, song_search 칸은 영문 곡명(아티스트를 함께 말했으면 "아티스트 곡명")으로 돌려라. '
           + '한국 가요·한국 아티스트·한국어 검색어는 한글 그대로 둬라. 설명, 따옴표, 마크다운, 번역문 금지. 결과 문자열만 출력하라.';
       }
       return '너는 STICKS Drum Studio 자비스의 음성 받아쓰기 보정기다. 사용자가 일지 메모·문자 초안 입력칸에 이어 적으려고 말한 "새로 말한 내용"만 자연스럽게 정리해 한 줄로만 돌려라. 기존 입력은 반복하지 마라. '
-        + '한국어 문장은 한국어 그대로 두고 맞춤법·띄어쓰기만 다듬어라. 한국어 발음으로 들어온 영어 곡명·아티스트명·드럼 용어는 원어 표기로만 자연스럽게 바꿔라. '
+        + '한국어 문장은 한국어 그대로 두고 맞춤법·띄어쓰기만 다듬어라. 한국어 발음으로 들어온 영어 곡명·아티스트명·드럼 용어(음성 인식 오타 포함)는 원어 표기로만 자연스럽게 바꿔라. '
         + '예: "스티비 원더 슈퍼스티션 카피" → "Stevie Wonder - Superstition 카피", "팔분음표 리듬이랑 파라디들 연습" → "8분음표 리듬이랑 파라디들(paradiddle) 연습", "스멜스 라이크 틴 스피릿 카피" → "Smells Like Teen Spirit 카피". '
         + '말한 내용을 추가하거나 빼지 마라. 설명, 따옴표, 마크다운 금지. 결과 문자열만 출력하라.';
     }
@@ -6239,11 +7163,21 @@
       const out = parts.filter((p) => p && !p.thought && p.text).map((p) => p.text).join(' ');
       return sanitizeAiText(out);
     }
+    function setDictationValue(cur, value) {
+      if (!cur || !cur.input) return;
+      cur.programmatic = true;
+      try { setInputValue(cur.input, value, true); } catch (_) {}
+      cur.programmatic = false;
+    }
+    function detachDictationInput(cur) {
+      if (cur && cur.onUserInput && cur.input) { try { cur.input.removeEventListener('input', cur.onUserInput); } catch (_) {} }
+    }
     function abortDictation() {
       if (!dictation) return;
       const cur = dictation;
       dictation = null;
       resetDictateBtn(cur);
+      detachDictationInput(cur);
       try { cur.rec.onend = null; cur.rec.onresult = null; cur.rec.onerror = null; cur.rec.abort(); } catch (_) {}
     }
     function toggleDictation(input, kind) {
@@ -6269,8 +7203,22 @@
         dr.maxAlternatives = 1;
       } catch (e) { toast('음성 받아쓰기를 시작하지 못했습니다.'); return false; }
       const base = String(input.value || '');
-      const cur = { rec: dr, input: input, kind: kind || (input.dataset && input.dataset.dictateKind) || 'general', base: base, finalText: '', interim: '', stopping: false };
+      const cur = {
+        rec: dr, input: input, kind: kind || (input.dataset && input.dataset.dictateKind) || 'general',
+        base: base, finalText: '', interimText: '', interimPreview: '', interimStart: -1, interimEnd: -1,
+        lastFinalIndex: 0, dictatedParts: [], manualEdited: false, stopping: false, programmatic: false, onUserInput: null
+      };
       dictation = cur;
+      // 받아쓰기 도중 사용자가 직접 입력/삭제하면 임시(interim) 구간을 초기화하고 현재 입력값을 그대로 유지합니다.
+      cur.onUserInput = () => {
+        if (cur.programmatic) return;
+        cur.manualEdited = true;
+        cur.interimText = '';
+        cur.interimPreview = '';
+        cur.interimStart = -1;
+        cur.interimEnd = -1;
+      };
+      try { input.addEventListener('input', cur.onUserInput); } catch (_) {}
       try {
         const wrap = input.parentNode;
         const btn = wrap && wrap.querySelector ? wrap.querySelector('.dictate-btn') : null;
@@ -6281,21 +7229,49 @@
       dr.onstart = () => { if (dictation === cur) setCaptionNow('🎙 받아쓰기 중… 말이 끝나면 🎙 버튼을 다시 누르거나 잠시 기다리세요.'); };
       dr.onresult = (ev) => {
         if (dictation !== cur) return;
-        let finals = '', interim = '';
+        const results = (ev && ev.results) || [];
+        const newFinals = [];
+        let maxFinalIndex = cur.lastFinalIndex;
+        let interim = '';
         try {
-          for (let i = 0; i < ev.results.length; i++) {
-            const r = ev.results[i];
-            const tx = (r && r[0] && r[0].transcript) ? r[0].transcript : '';
-            if (r && r.isFinal) finals += tx + ' '; else interim += tx;
+          for (let i = cur.lastFinalIndex; i < results.length; i++) {
+            const r = results[i];
+            const tx = (r && r[0] && r[0].transcript) ? String(r[0].transcript) : '';
+            if (r && r.isFinal) {
+              if (tx.trim()) newFinals.push(tx.trim());
+              maxFinalIndex = i + 1;
+            } else {
+              interim += tx;
+            }
           }
         } catch (_) {}
-        cur.finalText = finals.replace(/\s+/g, ' ').trim();
-        cur.interim = interim.trim();
-        const spoken = (cur.finalText + ' ' + cur.interim).trim();
-        if (spoken) {
-          setInputValue(input, joinDictationText(cur.base, spoken), true);
-          setCaptionNow('🎙 받아쓰기 · ' + spoken);
+        interim = interim.trim();
+        // 1) 이전 interim 미리보기 구간만 제거 (그 사이 사용자가 지운 앞부분은 건드리지 않음)
+        let curVal = String(input.value || '');
+        if (cur.interimStart >= 0 && cur.interimEnd >= cur.interimStart && cur.interimEnd <= curVal.length) {
+          curVal = curVal.slice(0, cur.interimStart) + curVal.slice(cur.interimEnd);
         }
+        cur.interimStart = -1; cur.interimEnd = -1; cur.interimPreview = '';
+        // 2) 이번에 새로 확정(isFinal)된 세그먼트(i >= lastFinalIndex)만 현재 입력값 끝에 한 번만 이어 붙임
+        if (newFinals.length) {
+          const addText = newFinals.join(' ');
+          curVal = joinDictationText(curVal, addText);
+          cur.dictatedParts.push(addText);
+          cur.lastFinalIndex = maxFinalIndex;
+        }
+        cur.finalText = cur.dictatedParts.join(' ').trim();
+        cur.interimText = interim;
+        // 3) interim(임시 인식 중 텍스트)은 임시 구간에만 미리 표시했다가 다음 이벤트에서 교체
+        if (interim) {
+          const preview = joinDictationText(curVal, interim);
+          cur.interimStart = curVal.length;
+          cur.interimEnd = preview.length;
+          cur.interimPreview = preview.slice(curVal.length);
+          curVal = preview;
+        }
+        setDictationValue(cur, curVal);
+        const spoken = (cur.finalText + ' ' + cur.interimText).trim();
+        if (spoken) setCaptionNow('🎙 받아쓰기 · ' + spoken);
       };
       dr.onerror = (ev) => {
         const err = (ev && ev.error) || '';
@@ -6303,6 +7279,7 @@
         if (dictation !== cur) return;
         dictation = null;
         resetDictateBtn(cur);
+        detachDictationInput(cur);
         if (!recActive && !ptt) setState(ST.STANDBY);
         if (err === 'not-allowed' || err === 'service-not-allowed') toast('마이크 권한이 필요합니다. 주소창의 자물쇠에서 마이크를 허용해 주세요.', 3200);
         else if (err === 'no-speech') toast('소리가 들리지 않았어요. 🎙 버튼을 다시 눌러 받아쓰세요.');
@@ -6315,7 +7292,7 @@
       };
       try { dr.start(); }
       catch (e) {
-        dictation = null; resetDictateBtn(cur);
+        dictation = null; resetDictateBtn(cur); detachDictationInput(cur);
         if (!recActive && !ptt) setState(ST.STANDBY);
         toast('음성 받아쓰기를 시작하지 못했습니다.');
         return false;
@@ -6338,26 +7315,77 @@
       dictation = null;
       resetDictateBtn(cur);
       try { cur.rec.onend = null; cur.rec.onresult = null; cur.rec.onerror = null; cur.rec.abort(); } catch (_) {}
+      detachDictationInput(cur);
       if (!recActive && !ptt) setState(ST.STANDBY);
-      const raw = String(cur.finalText || cur.interim || '').trim();
+      // 남아 있는 interim 미리보기 제거
+      let curVal = String(cur.input.value || '');
+      if (cur.interimStart >= 0 && cur.interimEnd >= cur.interimStart && cur.interimEnd <= curVal.length) {
+        curVal = curVal.slice(0, cur.interimStart) + curVal.slice(cur.interimEnd);
+      }
+      const raw = String(cur.finalText || cur.interimText || '').trim();
       if (!raw) {
-        setInputValue(cur.input, cur.base, true);
+        setDictationValue(cur, cur.base);
         toast('받아쓴 내용이 없습니다.');
         return;
       }
+      const songKind = (cur.kind === 'song_search' || cur.kind === 'next_song' || cur.kind === 'song_title');
       let norm = raw;
-      let viaGemini = false;
-      if (geminiKey) {
+      let viaGemini = false, viaDb = false, matchLabel = '';
+      // 1) 곡 입력칸은 스틱스 곡 DB 유사 발음/한글 매칭을 먼저 확인 (Gemini 키 없이도 영문 원제목으로 교정)
+      if (songKind && (isConfigured() || (songDb.items && songDb.items.length))) {
+        try { setCaptionNow('🎙 영문 곡명 매칭 중…'); } catch (_) {}
+        try { await getSongDb().catch(() => null); } catch (_) {}
+        try {
+          const hit = await resolveDictationSong(raw);
+          if (hit && hit.song) {
+            norm = hit.song.title || raw;
+            viaDb = true;
+            matchLabel = (hit.song.title || '') + (hit.song.artist ? '_' + hit.song.artist : '');
+          }
+        } catch (_) {}
+      }
+      // 2) DB에서 못 찾으면 Gemini 한/영 보정
+      if (!viaDb && geminiKey) {
+        if (songKind) { try { setCaptionNow('🎙 영문 곡명 매칭 중…'); } catch (_) {} }
         try {
           const g = await normalizeDictationText(raw, cur.kind, cur.base);
           const cleaned = cleanDictationOutput(g);
           if (cleaned) { norm = cleaned; viaGemini = true; }
         } catch (_) {}
       }
-      if (norm === raw) norm = cleanDictationOutput(raw) || raw;
-      setInputValue(cur.input, joinDictationText(cur.base, norm), true);
+      if (!viaDb && !viaGemini) norm = cleanDictationOutput(raw) || raw;
+      // 3) 최종 입력값 반영
+      if (!cur.manualEdited) {
+        setDictationValue(cur, joinDictationText(cur.base, norm));
+      } else {
+        // 받아쓰기 도중 사용자가 입력칸을 직접 고친 경우: 현재 입력값 유지 + 방금 확정된 마지막 조각만 교정
+        let out = curVal;
+        let targetRaw = raw, targetNorm = norm;
+        const parts = (cur.dictatedParts || []).filter(Boolean);
+        const lastPart = parts.length ? parts[parts.length - 1] : raw;
+        if (lastPart && lastPart !== raw) {
+          targetRaw = lastPart; targetNorm = lastPart;
+          let hitLast = null;
+          if (songKind && (isConfigured() || (songDb.items && songDb.items.length))) { try { hitLast = await resolveDictationSong(lastPart); } catch (_) {} }
+          if (hitLast && hitLast.song) { targetNorm = hitLast.song.title || lastPart; matchLabel = (hitLast.song.title || '') + (hitLast.song.artist ? '_' + hitLast.song.artist : ''); }
+          else if (geminiKey) { try { const g2 = await normalizeDictationText(lastPart, cur.kind, cur.base); const cl = cleanDictationOutput(g2); if (cl) targetNorm = cl; } catch (_) {} }
+          if (targetNorm === lastPart) targetNorm = cleanDictationOutput(lastPart) || lastPart;
+        }
+        if (targetNorm && targetNorm !== targetRaw) {
+          const rawSp = targetRaw.replace(/\s+/g, ' ').trim();
+          const idx = out.lastIndexOf(rawSp);
+          if (idx >= 0) out = out.slice(0, idx) + targetNorm + out.slice(idx + rawSp.length);
+        }
+        setDictationValue(cur, out);
+      }
       try { cur.input.focus(); } catch (_) {}
-      toast('🎙 받아쓰기 반영' + (viaGemini ? ' · Gemini 한/영 보정' : ''), 2000);
+      if (songKind) {
+        const label = (viaDb || matchLabel) ? (matchLabel || norm) : norm;
+        setCaptionNow('🎙 받아쓰기 반영 · ' + label + '로 교정됨');
+        toast('🎙 ' + label + '로 교정됨', 2600);
+      } else {
+        toast('🎙 받아쓰기 반영' + (viaGemini ? ' · Gemini 한/영 보정' : ''), 2000);
+      }
     }
 
     // ───────── Gemini 하이브리드 도구 호출 응답 (정규식에 걸리지 않는 복합·자유 질문)
@@ -6366,8 +7394,10 @@
       const mem = memoryTexts();
       const memBlock = mem.length ? mem.map((m, i) => (i + 1) + '. ' + m).join('\n') : '없음';
       const screenBlock = buildScreenContextSummary();
-      const toolRule = '\n\n[도구 사용 규칙] 복합 질문·조건이 섞인 질문은 정규식 즉답 대신 아래 도구를 직접 호출해 실제 스틱스 ERP 데이터로 답하라. 도구: query_settlement(매출·정산·미수), query_students(수강생·수강권·미납·재등록·홀드·신규), query_deposits(입금 내역), query_practice_oneday(연습실 전용 고객·연습실/원데이 예약·원데이 기록), query_absence_hold(결석·보강·홀드), prepare_payment_confirm(현금/카드 완납 기록 확인 카드), prepare_sms(문자 초안 카드). 완납 기록·문자 초안은 반드시 prepare_ 도구로 확인 카드만 띄우고 사용자 확인 없이 실행됐다고 말하지 마라. 연습실 고객과 수강생은 합치지 마라. 도구 결과에 없는 사실은 지어내지 마라.';
-      const sys = GEMINI_SYS + toolRule + '\n\n[장기 기억 · 이현도 님이 기억해 두라고 한 규칙 — 반드시 지키고 답변에 반영하라]\n' + memBlock + '\n\n[현재 화면에 떠 있는 카드 · 화면 맥락 — \'이 중에서\', \'첫 번째 곡\', \'방금 뜬\' 같은 질문은 반드시 이 내용을 근거로 답하라]\n' + screenBlock + '\n\n[스틱스 ERP 실시간 참고 데이터]\n' + (ctx || '없음');
+      const toolRule = '\n\n[도구 사용 규칙] 복합 질문·조건이 섞인 질문은 정규식 즉답 대신 아래 도구를 직접 호출해 실제 스틱스 ERP 데이터로 답하라. 도구: query_settlement(매출·정산·미수), query_students(수강생·수강권·미납·재등록·홀드·신규), query_deposits(입금 내역), query_practice_oneday(연습실 전용 고객·연습실/원데이 예약·원데이 기록), query_absence_hold(결석·보강·홀드), query_or_edit_after(AFTER 일지 조회·수정 카드·다음 수업곡 배정), search_or_recommend_songs(곡 검색·추천·Spotify 검색), prepare_payment_confirm(현금/카드 완납 기록 확인 카드), prepare_sms(문자 초안 카드), prepare_calendar_action(캘린더 결석·휴강·보강·시간 이동 확인 카드). 완납 기록·문자 초안·캘린더 수정은 반드시 prepare_ 도구로 확인 카드만 띄우고 사용자 확인 없이 실행됐다고 말하지 마라. 연습실 고객과 수강생은 합치지 마라. 도구 결과에 없는 사실은 지어내지 마라. '
+        + '\n\n[대화체·화면 맥락 해석] 현재 화면 카드(screenContext)와 직전 학생(lastStudent)을 항상 함께 준다. "걔", "그 학생", "방금 그 학생", "얘" 같은 대명사나 이름을 줄인 말("유현이" → 이유현)은 화면·직전 학생으로 해석하라. 화면 카드의 주요 액션(에프터, 일지 수정, 완납 기록, 문자 열기, 결석 처리, 휴강 처리, 보강, 저장, 취소, 닫기)을 말로 요청하면 현재 화면 학생·카드 맥락으로 해당 도구를 호출하라.';
+      const lastBlock = lastStudent ? ('\n\n[직전 학생(lastStudent)] ' + lastStudent.name + ' (' + lastStudent.studentId + ') — 대명사·이름 없는 지시는 이 학생으로 해석하라.') : '\n\n[직전 학생(lastStudent)] 없음';
+      const sys = GEMINI_SYS + toolRule + lastBlock + '\n\n[장기 기억 · 이현도 님이 기억해 두라고 한 규칙 — 반드시 지키고 답변에 반영하라]\n' + memBlock + '\n\n[현재 화면에 떠 있는 카드 · 화면 맥락 — \'이 중에서\', \'첫 번째 곡\', \'방금 뜬\' 같은 질문은 반드시 이 내용을 근거로 답하라]\n' + screenBlock + '\n\n[스틱스 ERP 실시간 참고 데이터]\n' + (ctx || '없음');
       const baseContents = [];
       aiHistory.slice(-8).forEach((turn) => {
         baseContents.push({ role: turn.role === 'assistant' ? 'model' : 'user', parts: [{ text: turn.text }] });
@@ -6428,6 +7458,23 @@
     async function dispatch(text) {
       const c = text.toLowerCase().replace(/\s+/g, '');
 
+      // ── 5단계 캘린더 수정 확인 카드 대기 중: "실행해"·"처리해" / "취소"
+      if (pendingCalendar) {
+        if (Date.now() - pendingCalendar.at > 5 * 60 * 1000) {
+          pendingCalendar = null;
+        } else {
+          const calNo = /^(취소|취소해|취소해줘|아니|아니야|하지마|닫아|닫기|그만)$/.test(c);
+          const calYes = /^(응|어|네|예|그래|좋아|바로|그냥|캘린더)?(실행|실행해|실행해줘|실행해주세요|실행해요|처리|처리해|처리해줘|처리해주세요|처리해요|진행|진행해|진행해줘|적용|적용해|적용해줘|해|해줘|해주세요|해요)$/.test(c)
+            || /^(?:결석|휴강|보강|시간이동|옮기기)?(?:처리|실행|적용)(?:해|해줘|해주세요|해요)?$/.test(c);
+          if (calNo) { const r = cancelPendingCalendar(); return { reply: r.reply }; }
+          if (calYes) {
+            if (pendingCalendar.candidates && pendingCalendar.candidates.length) return { reply: '일정이 여러 건이라 카드의 후보 중 하나를 선택해 주세요.' };
+            const r = await runPendingCalendar(); return { reply: r.reply };
+          }
+          pendingCalendar = null;
+        }
+      }
+
       // ── 완납 기록 확인 카드 대기 중: "기록해" / "취소" / "현금으로" / "금액 30만원으로"
       if (pendingPayment) {
         if (Date.now() - pendingPayment.at > 10 * 60 * 1000) {
@@ -6439,7 +7486,9 @@
           const payMethodM = c.match(/(현금|카드|이체)/);
           const payMethodHit = payMethodM ? payMethodM[1] : '';
           const payYes = /^(응|어|네|예|그래|좋아|좋아요|맞아|바로|그냥|네요)$/.test(c)
-            || /^(?:(?:현금|카드|이체)(?:으로|로)?)?(?:기록|완납|처리|실행|등록|반영|확인)(?:해|해줘|해주세요|해요|해라|하자|할래)?$/.test(c);
+            || /^(?:(?:현금|카드|이체)(?:으로|로)?)?(?:기록|완납|처리|실행|등록|반영|확인)(?:해|해줘|해주세요|해요|해라|하자|할래)?$/.test(c)
+            || /^(?:(?:현금|카드|이체)(?:으로|로)?)?(?:완납|결제|납부|수납)기록(?:해|해줘|해주세요|해요)?$/.test(c)
+            || /^(?:완납|결제|납부|수납)(?:처리|실행)(?:해|해줘|해주세요|해요)?$/.test(c);
           if (payMethodHit && !/(기록|처리|완납해|반영)/.test(c)) {
             p.method = payMethodHit; p.at = Date.now();
             showPaymentConfirmCard();
@@ -6474,7 +7523,8 @@
         if (Date.now() - pendingAfter.at > 10 * 60 * 1000) {
           pendingAfter = null;
         } else {
-          const yes = /^(응|어|네|예|그래|좋아|당연|바로|그냥|erp에|erp|에)?(저장|수정저장)(해|해줘|해주세요|해요|해라|하기|할게|할래|버려|해버려|해줄래)?$/.test(c) || /^(저장|저장해|저장해줘|저장해주세요|저장해요|수정해|수정해줘|수정\s*저장|수정저장|반영해|반영)$/.test(c);
+          const yes = /^(응|어|네|예|그래|좋아|당연|바로|그냥|erp에|erp|에)?(저장|수정저장)(해|해줘|해주세요|해요|해라|하기|할게|할래|버려|해버려|해줄래)?$/.test(c) || /^(저장|저장해|저장해줘|저장해주세요|저장해요|수정해|수정해줘|수정\s*저장|수정저장|반영해|반영)$/.test(c)
+            || /^(?:일지|에프터|after|수업일지)?\s*(?:수정)?저장(?:해|해줘|해주세요|해요|해라)?$/.test(c);
           const no = /^(취소|취소해|취소해줘|아니|아니야|하지마|저장하지마|닫아|닫기|그만)$/.test(c);
           if (yes) {
             const r = await confirmAfterSave();
@@ -6503,18 +7553,43 @@
         }
       }
 
+      // ── 화면 카드가 열려 있을 때 카드 액션을 말로 실행 (닫기 · 문자 열기)
+      if (briefOpen()) {
+        if (/^(닫기|닫아|닫아줘|카드닫기|창닫기)$/.test(c)) {
+          closeBrief();
+          toast('카드를 닫았습니다');
+          return { reply: '카드를 닫았습니다.' };
+        }
+        const cc0 = currentCardContext();
+        if (cc0 && cc0.kind === 'sms_draft' && /^(문자|문자앱|sms)?(열기|열어|열어줘|보내기|보내|보내줘|전송)$/.test(c)) {
+          const link = $('#smsOpenLink');
+          const href = (cc0 && cc0.url) || (link && link.getAttribute ? link.getAttribute('href') : '') || '';
+          if (href) {
+            try { const w = window.open(href, '_self'); if (w) { try { w.opener = null; } catch (_) {} } } catch (_) {}
+            return { reply: '문자 앱을 열었습니다. 초안이 그대로 채워집니다.' };
+          }
+          return { reply: '문자 앱에 채울 초안 링크를 찾지 못했습니다. 카드에서 고친 뒤 "문자 앱 열기"를 눌러 주세요.' };
+        }
+      }
+
       // ── 정지
       if (/^(그만|그만해|멈춰|멈춰줘|정지|스톱|스탑|조용히|조용히해|쉿|취소)$/.test(c)) {
         if (metro) stopMetronome();
         return { reply: '네, 멈췄습니다.' };
       }
 
-      // ── 장기 기억 (JARVIS_MEMORY): 추가 / 목록 / 삭제
+      // ── 장기 기억 (JARVIS_MEMORY + 구글 시트 STICKS_JARVIS_MEMORY): 추가 / 목록 / 삭제
       const memCmd = detectMemoryCommand(text);
       if (memCmd) {
-        if (memCmd.op === 'list') return { reply: replyMemoryList() };
-        if (memCmd.op === 'delete') return { reply: replyMemoryDelete(memCmd.text) };
-        if (memCmd.op === 'add') return { reply: replyMemoryAdd(memCmd.text) };
+        if (memCmd.op === 'list') return { reply: await replyMemoryList() };
+        if (memCmd.op === 'delete') return { reply: await replyMemoryDelete(memCmd.text) };
+        if (memCmd.op === 'add') return { reply: await replyMemoryAdd(memCmd.text) };
+      }
+
+      // ── 5단계: 캘린더 수정(결석·휴강·보강·시간 이동) → CALENDAR CONFIRM 확인 카드 뒤에만 실행
+      if (isCalendarModifyIntent(text)) {
+        if (!ensureErp()) return { reply: SETUP_HINT };
+        return erpGuard(async () => ({ reply: await replyCalendarActionStart(text) }));
       }
 
       // ── 캘린더 ↔ 시트 동기화 실행(확인 카드) vs ERP 최신 데이터 새로고침
@@ -6543,7 +7618,7 @@
         }
 
         // (2) 문자 초안 · sms: 원터치 열기
-        if (smsWord && !/(기억|메모|설정|동기화|알림|채팅|일지|after|에프터)/.test(c) && /(보내|보낼|초안|창|열어|작성|만들|준비|문구|미리|쓰|보여)/.test(c)) {
+        if (smsWord && !/(기억|메모|설정|동기화|알림|채팅|일지|after|에프터)/.test(c) && /(보내|보낼|초안|창|열어|열기|작성|만들|준비|문구|미리|쓰|보여)/.test(c)) {
           if (!ensureErp()) return { reply: SETUP_HINT };
           return erpGuard(async () => ({ reply: await replySmsDraft(text) }));
         }
@@ -6627,6 +7702,11 @@
         return { reply: '앱에서 재생 중인 곡은 없어요. Spotify는 열린 탭에서 정지하거나 닫아 주세요.' };
       }
 
+      // ── 들어보기·틀기·Spotify: "스포티파이에서 ○○ 검색해 줘" → SONG SEARCH 카드 + Spotify 검색 버튼
+      if (isSpotifySearchIntent(text)) {
+        if (!ensureErp()) return { reply: SETUP_HINT };
+        return erpGuard(async () => ({ reply: await replySpotifySearchOpen(text) }));
+      }
       // ── 들어보기·틀기·Spotify: "들어 볼 수 있어?" / "틀어줘" / "2번 곡 들려줘" / "스포티파이로 틀어줘" → 모두 Spotify 바로 열기
       if (/스포티\s*파이|스포티|spotify/i.test(c) || isListenIntent(text)) {
         return { reply: (await replyPlayOpen(text)).reply };
@@ -6879,8 +7959,9 @@
         });
       }
 
-      // ── ERP: 진도·커리큘럼·수업내용·지난 수업 (이름 없으면 직전 학생)
-      if ((hasDocWord && queryVerb) || /(진도|커리큘럼|수업곡|추천곡|수업내용|내용|최근수업|지난수업|저번수업|어제수업|마지막수업|어땠|뭐배웠|다음곡|현재곡|숙제|이번수업)/.test(c)) {
+      // ── ERP: 진도·커리큘럼·수업내용·지난 수업 (이름 없으면 직전 학생) · "에프터 보여줘" / "일지 보여줘"
+      const afterViewAsk = /(에프터|애프터|after|수업\s*일지|일지)\s*(보여|알려|열어|확인|뭐|어때)/.test(String(text || '').toLowerCase()) || /(에프터|애프터|after)(보여|알려|열어|확인|뭐|어때)?$/.test(c);
+      if (afterViewAsk || (hasDocWord && queryVerb) || /(진도|커리큘럼|수업곡|추천곡|수업내용|내용|최근수업|지난수업|저번수업|어제수업|마지막수업|어땠|뭐배웠|다음곡|현재곡|숙제|이번수업)/.test(c)) {
         if (!ensureErp()) return { reply: SETUP_HINT };
         return erpGuard(async () => ({ reply: await replyProgress(text) }));
       }
@@ -6918,6 +7999,35 @@
           const d = new Date();
           const items = await refreshSchedule(d, 'today');
           return { reply: scheduleSpeech(items, d, '오늘 ' + dateLongKo(d)) };
+        });
+      }
+
+      // ── ERP: 학생·연습실 고객 이름 단독 발화("이유현", "유지성", "이유현 님") → 종합 브리핑 즉답
+      {
+        const rawName = String(text || '').trim();
+        if (/^[가-힣A-Za-z]{2,12}\s?(?:님|씨|이|가|은|는|요|아|야)?[?!.]?$/.test(rawName) && !/(설정|도움말|테마|반사|모드|메뉴|시작|정지|취소|그만|안녕|자비스|메트로놈|메트로|미납|매출|정산|입금|출석|원데이|연습실|기억|동기화|재등록|일지|에프터|애프터|이구|아니|네|응)/.test(rawName)) {
+          if (isConfigured()) {
+            let hit = null;
+            try { hit = await findNameOnlyStudent(rawName); } catch (_) { hit = null; }
+            if (hit && !hit.ambiguous) return { reply: await replyStudentInfoFor(hit) };
+          }
+        }
+      }
+
+      // ── ERP: "[학생이름] 정보/프로필/상태" · 이름만 있는 "[학생이름] 알려줘/보여줘" → 종합 브리핑 즉답
+      if (isStudentInfoQuery(text) && !/(곡|노래|매출|정산|미납|입금|문자|연습실|원데이|기억|캘린더|동기화|일지|숙제|출석|수강권|보강|휴강|결석)/.test(c)) {
+        if (!ensureErp()) return { reply: SETUP_HINT };
+        return erpGuard(async () => {
+          const ent = await getEnterprise();
+          const s = matchStudent(text, ent);
+          if (!s) {
+            if (/(정보|프로필|상태)/.test(c)) {
+              const ls = lastStudentCard(ent);
+              if (ls) return { reply: await replyStudentInfoFor(ls) };
+            }
+            return { reply: '어느 학생인지 이름을 함께 말해 주세요. 예: 유지성 정보' };
+          }
+          return { reply: await replyStudentInfoFor(s) };
         });
       }
 
@@ -7455,7 +8565,7 @@
     $('#metroStop').addEventListener('click', () => stopMetronome());
 
     // 브리핑 카드 닫기
-    $('#briefClose').addEventListener('click', () => { pendingAfter = null; pendingSync = null; pendingPayment = null; closeBrief(); try { if (dictation) abortDictation(); } catch (_) {} });
+    $('#briefClose').addEventListener('click', () => { pendingAfter = null; pendingSync = null; pendingPayment = null; pendingCalendar = null; closeBrief(); try { if (dictation) abortDictation(); } catch (_) {} });
 
     const CHIP_TEXT = {
       today: '오늘 수업 누구야',
@@ -7537,11 +8647,12 @@
       }
       if (key === 'Escape') {
         if (settingsOpen()) { ev.preventDefault(); closeSettings(); return; }
-        if (briefOpen() || pendingAfter || pendingSync || pendingPayment || state !== ST.STANDBY || recActive || metro) {
+        if (briefOpen() || pendingAfter || pendingSync || pendingPayment || pendingCalendar || state !== ST.STANDBY || recActive || metro) {
           ev.preventDefault();
           pendingAfter = null;
           pendingSync = null;
           pendingPayment = null;
+          pendingCalendar = null;
           closeBrief();
           cancelEverything();
           toast('중지했습니다');
@@ -7598,6 +8709,7 @@
       }
       renderDrafts();
       renderMemories();
+      if (isConfigured()) refreshSheetMemories().catch(() => null);
       last = performance.now();
       window.requestAnimationFrame(frame);
       if ('serviceWorker' in navigator) {
