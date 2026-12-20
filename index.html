@@ -3150,6 +3150,16 @@
       if (!c) return out;
       out.level = bestLabelMatch(raw, songLevelList());
       out.genre = bestLabelMatch(raw, songGenreList());
+      if (!out.genre) {
+        const gSub = songGenreList().slice().sort((a, b) => b.length - a.length);
+        for (let i = 0; i < gSub.length; i++) {
+          const gc = String(gSub[i]).toLowerCase().replace(/\s+/g, '');
+          if (gc && c.indexOf(gc) >= 0) { out.genre = gSub[i]; break; }
+        }
+      }
+      // 한국어 표기 록/락 변형은 같은 록 계열 장르로 묶어 찾습니다.
+      if (!out.genre && /록|락/.test(c)) out.genre = '록/락';
+      else if (out.genre === '록' || out.genre === '락') out.genre = '록/락';
       if (/드럼/.test(c)) out.instrument = '드럼';
       else if (/기타/.test(c)) out.instrument = '기타';
       const pls = songDb.playlists || {};
@@ -3183,14 +3193,18 @@
       }
       if (out.playlist) out.labels.push(playlistKeyLabel(out.playlist));
       if (out.level) out.labels.push(out.level);
-      if (out.genre) out.labels.push(out.genre);
+      if (out.genre) out.labels.push(out.genre === '록/락' ? '록' : out.genre);
       if (out.instrument && !out.playlist) out.labels.push(out.instrument);
       return out;
     }
     function songMatchesCategory(song, f) {
       if (!f) return true;
       if (f.level && String(song.level || '').indexOf(f.level) < 0) return false;
-      if (f.genre && String(song.genre || '').toLowerCase().indexOf(f.genre.toLowerCase()) < 0) return false;
+      if (f.genre) {
+        const sg = String(song.genre || '').toLowerCase();
+        if (f.genre === '록/락') { if (sg.indexOf('록') < 0 && sg.indexOf('락') < 0) return false; }
+        else if (sg.indexOf(f.genre.toLowerCase()) < 0) return false;
+      }
       if (f.playlist && String(song.playlist || '') !== f.playlist) return false;
       if (f.instrument && !(String(song.instrument || '') === f.instrument || String(song.playlist || '').indexOf(f.instrument === '드럼' ? 'drum_' : 'guitar_') === 0)) return false;
       return true;
@@ -3411,7 +3425,7 @@
       if (range) list = list.filter((s) => { const b = Number(s.bpm); return b > 0 && b >= range.min && b <= range.max; });
       const plOrder = (s) => /^lesson$/.test(s.playlist) ? 0 : /^drum_/.test(s.playlist) ? 1 : /^candidate$/.test(s.playlist) ? 2 : /^guitar_/.test(s.playlist) ? 3 : /^bgm$/.test(s.playlist) ? 4 : 5;
       list = list.slice().sort((a, b) => plOrder(a) - plOrder(b) || (Number(a.bpm) || 999) - (Number(b.bpm) || 999) || String(a.title).localeCompare(String(b.title)));
-      const label = [f.playlist ? playlistKeyLabel(f.playlist) : '', f.level, f.genre, !f.playlist ? f.instrument : '', range ? range.label : ''].filter(Boolean).join(' · ');
+      const label = [f.playlist ? playlistKeyLabel(f.playlist) : '', f.level, f.genre === '록/락' ? '록' : f.genre, !f.playlist ? f.instrument : '', range ? range.label : ''].filter(Boolean).join(' · ');
       const shown = list.slice(0, 12);
       if (!shown.length) return '곡 DB에 "' + label + '" 카테고리 곡이 아직 없어요.';
       const nodes = [];
