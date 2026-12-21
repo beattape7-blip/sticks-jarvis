@@ -1422,6 +1422,7 @@
       background: rgba(var(--acc-rgb), .06); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .cc-cal-menu button:active { background: rgba(var(--acc-rgb), .16); }
+    .cc-cal-menu[hidden] { display: none; }
 
     /* AFTER timeline cards */
     .cc-after-card, .cc-ticket-card, .cc-att-card {
@@ -10651,26 +10652,38 @@
       }
       // 0ms: 이미 받아 둔 정산 데이터가 있으면 즉시 렌더합니다.
       if (CC.settle) {
-        try { ccRenderSettle(CC.settle, CC.ent || (cache.enterprise && cache.enterprise.data), CC.deposits, CC.prepaySummaryCache, mk); } catch (_) {}
+        try { ccRenderSettle(CC.settle, CC.ent || (cache.enterprise && cache.enterprise.data), CC.depositsLoaded ? CC.deposits : undefined, CC.prepaySummaryCache, mk); } catch (_) {}
       }
       if (!o.force && CC.settle && CC.settleMonthShown === mk && CC.settleAt && (Date.now() - CC.settleAt < 45000)) return;
       const seq = ++CC.settleSeq;
-      let mc = null;
-      try { mc = await getMonthlyContext(mk); } catch (_) { mc = null; }
-      if (!mc || mc.ok === false || !mc.revenue) {
-        try { const rv = await apiCall('revenue', {}, null, 25000); mc = settlementFromRevenueFallback(rv, mk); } catch (_) { mc = null; }
-      }
+      const noteEl0 = $('#ccSettNote');
+      if (noteEl0 && !CC.settle) noteEl0.textContent = '정산 데이터를 불러오는 중…';
+      // 느린 ERP에서도 먼저 그릴 수 있는 미납자 목록은 기업 캐시가 도착하는 즉시 반영합니다.
+      const entP = ccWithTimeout(getEnterprise(), 15000);
+      entP.then((e) => {
+        if (seq !== CC.settleSeq || !e) return;
+        CC.ent = e;
+        try { ccRenderSettle(CC.settle, e, CC.depositsLoaded ? CC.deposits : undefined, CC.prepaySummaryCache, mk); } catch (_) {}
+      });
+      const monthP = ccWithTimeout(getMonthlyContext(mk), 20000).catch(() => null).then((mc0) => {
+        if (mc0 && mc0.ok !== false && mc0.revenue) return mc0;
+        return ccWithTimeout(apiCall('revenue', {}, null, 25000), 15000).catch(() => null).then((rv) => {
+          if (rv && (rv.totalExpected !== undefined || rv.paid !== undefined || rv.total !== undefined)) return settlementFromRevenueFallback(rv, mk);
+          return mc0 || null;
+        });
+      });
+      const prepayP = ccWithTimeout(getPrepaySummary(), 12000).catch(() => null);
+      const needDep = !CC.deposits || Date.now() - CC.depositsAt > 45000 || !CC.depositsLoaded;
+      const depP = needDep ? ccWithTimeout(apiCall('bank_deposit_log_list_ext', { status: 'ALL', limit: 30 }, null, 25000), 15000).catch(() => null) : Promise.resolve(CC.deposits);
+      const out = await Promise.all([monthP, entP, prepayP, depP]);
       if (seq !== CC.settleSeq) return;
+      const mc = out[0] || null;
+      const ent = out[1] || CC.ent;
+      const prepaySummary = out[2];
+      const dep = out[3] || CC.deposits;
+      if (ent) CC.ent = ent;
+      if (dep) { CC.deposits = dep; CC.depositsAt = Date.now(); CC.depositsLoaded = true; }
       CC.settle = mc;
-      let ent = CC.ent;
-      try { const e = await getEnterprise(); if (e) { ent = e; CC.ent = e; } } catch (_) {}
-      let prepaySummary = null;
-      try { prepaySummary = await getPrepaySummary(); } catch (_) {}
-      let dep = CC.deposits;
-      if (!CC.deposits || Date.now() - CC.depositsAt > 45000 || !CC.depositsLoaded) {
-        try { dep = await apiCall('bank_deposit_log_list_ext', { status: 'ALL', limit: 30 }, null, 25000); CC.deposits = dep; CC.depositsAt = Date.now(); CC.depositsLoaded = true; } catch (_) { dep = CC.deposits; }
-      }
-      if (seq !== CC.settleSeq) return;
       CC.settleAt = Date.now();
       CC.settleMonthShown = mk;
       CC.prepaySummaryCache = prepaySummary;
@@ -10692,6 +10705,8 @@
       const rsub = $('#ccSettReceivableSub'); if (rsub) rsub.textContent = (ct.monthUnpaid !== undefined ? ct.monthUnpaid + '명' : '') || '—';
       const note = $('#ccSettNote');
       if (note) {
+        if (!mc) { note.textContent = '정산 데이터를 불러오는 중…'; }
+        else {
         const bits = [];
         if (prepayUse.amount) bits.push('선입금 사용 ' + wonText(prepayUse.amount) + ' (' + (prepayUse.count || 0) + '건)');
         const pb = Number((prepaySummary && prepaySummary.totalBalance) || 0);
@@ -10700,6 +10715,7 @@
         if (rv && Number(rv.other || 0)) bits.push('기타 서비스 ' + wonText(rv.other));
         if (mc && mc._fallback) bits.push('월별 정산 API 대신 기본 매출 API로 조회했습니다.');
         note.textContent = bits.join(' · ');
+        }
       }
 
       // 미납자 목록
@@ -10731,7 +10747,8 @@
         });
       }
 
-      // 최근 입금 로그
+      // 최근 입금 로그 (dep === undefined 이면 아직 안 불러온 상태 → 기존 표시 유지)
+      if (dep === undefined) return;
       const depBox = $('#ccDepositList');
       const depMeta = $('#ccDepositMeta');
       let logs = (dep && dep.items) || [];
