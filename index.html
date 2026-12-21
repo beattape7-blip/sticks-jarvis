@@ -9781,7 +9781,7 @@
       todayItems: [], todayDone: {}, todaySeq: 0,
       studentId: '', detailOpen: false, studentSub: 'after', studentFilter: 'all', studentQuery: '',
       student: null,
-      after: {}, enroll: {}, att: {}, prepay: {}, seq: {}, loadedAt: {}, loading: {},
+      after: {}, enroll: {}, att: {}, prepay: {}, seq: {}, loadedAt: {}, loading: {}, timedOut: {},
       songDbReady: false, songQuery: '', songResults: [], songFilters: { level: '', genre: '', playlist: '', bpmBand: '' },
       settleMonth: ymd(new Date()).slice(0, 7), settle: null, settleSeq: 0,
       settleMonthShown: '', settleAt: 0, prepaySummaryCache: null,
@@ -9796,6 +9796,15 @@
       if (cls) n.className = cls;
       if (text !== undefined && text !== null) n.textContent = text;
       return n;
+    }
+    // 느린 ERP 응답이 화면 전체를 붙잡지 않도록 상한을 둡니다(초과 시 null → 나중에 도착해도 무시).
+    function ccWithTimeout(p, ms) {
+      return new Promise((resolve) => {
+        let done = false;
+        const t = setTimeout(() => { if (!done) { done = true; resolve(null); } }, ms || 8000);
+        Promise.resolve(p).then((v) => { if (!done) { done = true; clearTimeout(t); resolve(v); } })
+          .catch(() => { if (!done) { done = true; clearTimeout(t); resolve(null); } });
+      });
     }
     function ccMoneyWon(v) {
       const n = Math.round(Number(v) || 0);
@@ -9977,19 +9986,22 @@
       const todayStr = ymd(today);
       // 0ms: 지금 가진 캐시로 즉시 렌더 → 아래에서 백그라운드 최신화
       ccRenderTodayFromCache(!!o.renderList);
-      let ent = null, dayData = null;
-      try { ent = await getEnterprise(); } catch (_) { ent = null; }
-      try { dayData = await getDay(todayStr); } catch (_) { dayData = null; }
-      if (seq !== CC.todaySeq) return;
-      if (ent) { CC.ent = ent; CC.entAt = Date.now(); }
       const monthKey = todayStr.slice(0, 7);
-      let monthly = null;
-      if (CC.monthlyCache && CC.monthlyCache.month === monthKey && CC.monthlyCache.data && (Date.now() - CC.monthlyCache.at < 45000)) {
-        monthly = CC.monthlyCache.data;
-      } else {
-        try { monthly = await apiCall('monthly_business_context_safe_v1', { month: monthKey }, null, 30000); if (monthly) CC.monthlyCache = { month: monthKey, data: monthly, at: Date.now() }; } catch (_) { monthly = null; }
-      }
+      const monthlyFresh = CC.monthlyCache && CC.monthlyCache.month === monthKey && CC.monthlyCache.data && (Date.now() - CC.monthlyCache.at < 45000);
+      const entP = ccWithTimeout(getEnterprise(), 15000);
+      const dayP = ccWithTimeout(getDay(todayStr), 15000);
+      const monthP = monthlyFresh
+        ? Promise.resolve(CC.monthlyCache.data)
+        : ccWithTimeout(apiCall('monthly_business_context_safe_v1', { month: monthKey }, null, 30000), 15000).then((m) => {
+            if (m && m.revenue) CC.monthlyCache = { month: monthKey, data: m, at: Date.now() };
+            return m;
+          });
+      const first = await Promise.all([entP, dayP, monthP]);
       if (seq !== CC.todaySeq) return;
+      const ent = first[0];
+      let dayData = first[1];
+      const monthly = first[2];
+      if (ent) { CC.ent = ent; CC.entAt = Date.now(); }
       // 그 사이 백그라운드에서 오늘 일정이 갱신됐으면 가장 최신 캐시를 사용합니다.
       const dh = cache.day.get(todayStr);
       if (dh && dh.data) dayData = dh.data;
@@ -9998,24 +10010,26 @@
       if (o.renderList) {
         renderSchedulePanel('TODAY · 오늘 ' + dateShort(today), items.length + ' SESSIONS', items, '오늘 예정된 일정이 없습니다');
       }
+      const unpaid = ((ent && ent.lists && ent.lists.unpaid) || []).filter(Boolean);
+      const unpaidSum = unpaid.reduce((a, x) => a + Number(x.unpaidAmount || 0), 0);
+      // KPI 는 AFTER 응답을 기다리지 않고 먼저 그립니다 (느린 ERP에서도 체감 즉시).
+      ccRenderTodayKpis({ total: items.length, done: Object.keys(CC.todayDone).length, upcoming: Math.max(0, items.length - Object.keys(CC.todayDone).length) }, { count: unpaid.length, sum: unpaidSum }, monthly);
       // 오늘 수업 학생 + 최근 레슨 학생의 최신 AFTER 로 완료/예정과 최근 레슨 히스토리를 만듭니다.
       const cand = [], seen = {};
       items.forEach((it) => { const st = ccStudentForItem(it, ent); if (st && st.studentId && !seen[st.studentId]) { seen[st.studentId] = 1; cand.push(st); } });
       const recents = ((ent && ent.lists && ent.lists.students) || [])
         .filter((s) => s && s.studentId && s.recentLessonDate && !seen[s.studentId])
         .sort((a, b) => String(b.recentLessonDate).localeCompare(String(a.recentLessonDate)))
-        .slice(0, 4);
+        .slice(0, 3);
       recents.forEach((s) => { if (!seen[s.studentId]) { seen[s.studentId] = 1; cand.push(s); } });
       const lessons = await Promise.all(cand.slice(0, 8).map(async (s) => {
-        try { const L = await fetchLatestLesson(s.studentId); return { s: s, L: L || null }; } catch (_) { return { s: s, L: null }; }
+        try { const L = await ccWithTimeout(fetchLatestLesson(s.studentId), 7000); return { s: s, L: L || null }; } catch (_) { return { s: s, L: null }; }
       }));
       if (seq !== CC.todaySeq) return;
       CC.todayDone = {};
       lessons.forEach((x) => { if (x.L && x.L.date === todayStr) CC.todayDone[String(x.s.studentId)] = true; });
       ccAnnotateTodayList();
       const doneCount = items.filter((it) => { const st = ccStudentForItem(it, ent); return !!(st && CC.todayDone[String(st.studentId)]); }).length;
-      const unpaid = ((ent && ent.lists && ent.lists.unpaid) || []).filter(Boolean);
-      const unpaidSum = unpaid.reduce((a, x) => a + Number(x.unpaidAmount || 0), 0);
       ccRenderTodayKpis({ total: items.length, done: doneCount, upcoming: Math.max(0, items.length - doneCount) }, { count: unpaid.length, sum: unpaidSum }, monthly);
       const recentList = lessons.filter((x) => x.L && x.L.date)
         .sort((a, b) => String(b.L.date).localeCompare(String(a.L.date)))
@@ -10131,21 +10145,30 @@
       if (!sid || !isConfigured()) return;
       const mySeq = (CC.seq[sid] = (CC.seq[sid] || 0) + 1);
       CC.loading[sid] = true;
+      // 각 요청을 따로 완료되는 대로 반영하고, 느린 응답은 상한(12초)을 두어 화면이 멈추지 않게 합니다.
+      const applyOne = (i, val) => {
+        if (CC.seq[sid] !== mySeq) return;
+        if (val === null) { CC.timedOut[sid] = CC.timedOut[sid] || {}; CC.timedOut[sid][i] = true; }
+        else if (CC.timedOut[sid]) delete CC.timedOut[sid][i];
+        if (i === 0) CC.after[sid] = Array.isArray(val) ? val : (CC.after[sid] || undefined);
+        else if (i === 1) CC.enroll[sid] = val || CC.enroll[sid] || null;
+        else if (i === 2) CC.att[sid] = val || CC.att[sid] || null;
+        else CC.prepay[sid] = val || CC.prepay[sid] || null;
+        if (CC.studentId === sid && CC.detailOpen) { ccRenderDetailHead(); ccRenderDetailBody(); }
+      };
       const jobs = [
-        fetchLessonHistory(sid, 30, !!force).catch(() => CC.after[sid] || []),
-        apiCall('student_enrollments', { studentId: sid }, null, 30000).catch(() => CC.enroll[sid] || null),
-        apiCall('student_attendance_history', { studentId: sid, limit: 80 }, null, 25000).catch(() => CC.att[sid] || null),
-        apiCall('prepay_list', { studentId: sid }, null, 25000).catch(() => CC.prepay[sid] || null)
+        ccWithTimeout(fetchLessonHistory(sid, 30, !!force), 12000).then((v) => applyOne(0, v)),
+        ccWithTimeout(apiCall('student_enrollments', { studentId: sid }, null, 30000), 12000).then((v) => applyOne(1, v)),
+        ccWithTimeout(apiCall('student_attendance_history', { studentId: sid, limit: 80 }, null, 25000), 12000).then((v) => applyOne(2, v)),
+        ccWithTimeout(apiCall('prepay_list', { studentId: sid }, null, 25000), 12000).then((v) => applyOne(3, v))
       ];
-      const res = await Promise.all(jobs);
+      await Promise.all(jobs);
       if (CC.seq[sid] !== mySeq) return;
-      CC.after[sid] = Array.isArray(res[0]) ? res[0] : [];
-      CC.enroll[sid] = res[1] || null;
-      CC.att[sid] = res[2] || null;
-      CC.prepay[sid] = res[3] || null;
+      if (CC.after[sid] === undefined) CC.after[sid] = [];
       CC.loading[sid] = false;
       CC.loadedAt[sid] = Date.now();
       if (CC.studentId === sid && CC.detailOpen) { ccRenderDetailHead(); ccRenderDetailBody(); }
+      return;
     }
 
     function ccReloadStudentDetail(sid) {
@@ -10226,7 +10249,10 @@
       if (hist === undefined) { box.appendChild(ccEl('div', 'cc-card')).appendChild(ccEl('div', 'cc-empty', 'AFTER 기록을 불러오는 중…')); return; }
       if (!hist || !hist.length) {
         const c = ccEl('div', 'cc-card');
-        c.appendChild(ccEl('div', 'cc-empty', (s.displayName || s.name || '학생') + ' 님은 아직 AFTER 일지가 없습니다. 위의 “📝 일지 작성”으로 첫 일지를 남겨 보세요.'));
+        const timed = CC.timedOut[sid] && CC.timedOut[sid][0];
+        c.appendChild(ccEl('div', 'cc-empty', timed
+          ? 'AFTER 기록을 불러오지 못했습니다 (ERP 응답 지연). 잠시 후 학생을 다시 열어 주세요.'
+          : (s.displayName || s.name || '학생') + ' 님은 아직 AFTER 일지가 없습니다. 위의 “📝 일지 작성”으로 첫 일지를 남겨 보세요.'));
         box.appendChild(c);
         return;
       }
@@ -10313,7 +10339,8 @@
 
       if (!latest) {
         const c = ccEl('div', 'cc-card');
-        c.appendChild(ccEl('div', 'cc-empty', '수강권(ENROLLMENT) 기록이 없습니다.'));
+        const timedT = CC.timedOut[sid] && CC.timedOut[sid][1];
+        c.appendChild(ccEl('div', 'cc-empty', timedT ? '수강권 정보를 불러오지 못했습니다 (ERP 응답 지연). 잠시 후 다시 열어 주세요.' : '수강권(ENROLLMENT) 기록이 없습니다.'));
         if (prepayBal > 0) c.appendChild(ccEl('div', 'cc-kv'))
           ;
         box.appendChild(c);
@@ -10403,6 +10430,12 @@
       if (data === undefined) { const c = ccEl('div', 'cc-card'); c.appendChild(ccEl('div', 'cc-empty', '출결 기록을 불러오는 중…')); box.appendChild(c); return; }
       const counts = (data && data.counts) || {};
       const rows = (data && data.attendance) || [];
+      if (data === null && CC.timedOut[sid] && CC.timedOut[sid][2]) {
+        const c = ccEl('div', 'cc-card');
+        c.appendChild(ccEl('div', 'cc-empty', '출결 기록을 불러오지 못했습니다 (ERP 응답 지연). 잠시 후 다시 열어 주세요.'));
+        box.appendChild(c);
+        return;
+      }
       const summary = ccEl('div', 'cc-card');
       const sh = ccEl('div', 'cc-card-h');
       sh.appendChild(ccEl('div', 'cc-title', '출석 · 결석 · 휴강 · 보강'));
