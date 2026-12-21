@@ -6,9 +6,12 @@
   "start_url": "/sticks-jarvis/",
   "scope": "/sticks-jarvis/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
-  "background_color": "#020408",
-  "theme_color": "#020408",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#040810",
+  "theme_color": "#040810",
   "orientation": "portrait",
   "lang": "ko",
   "icons": [

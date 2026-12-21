@@ -20,34 +20,93 @@
        배경은 순수 칠흑(#020408) 한 색, HUD는 카드 없이 가장자리에 얹힌
        가는 선과 모노 숫자로만 존재한다.
        ──────────────────────────────────────────────────────────────── */
-    :root {
+    :root, html[data-theme="cyan"] {
       color-scheme: dark;
-      --bg: #020408;
-      --ink: #e8fbff;
-      --ink-2: #a9c9d1;
-      --ink-3: #6e929b;
-      --acc: #00e5ff;
-      --acc-rgb: 0, 229, 255;
-      --acc-hi-rgb: 190, 250, 255;
-      --line: rgba(0, 229, 255, .24);
-      --line-soft: rgba(0, 229, 255, .11);
+      /* 시안 자비스 — 딥 네이비-슬레이트 바탕 + 시안-틸 & 앰버 포인트 (기본) */
+      --bg: #07101a;
+      --bg-deep: #040810;
+      --bg-grad-1: rgba(34, 211, 238, .12);
+      --bg-grad-2: rgba(245, 165, 36, .08);
+      --ink: #eaf6fb;
+      --ink-2: #a6c1cd;
+      --ink-3: #6c8896;
+      --acc: #22d3ee;
+      --acc-rgb: 34, 211, 238;
+      --acc-hi-rgb: 186, 245, 255;
+      --acc-2: #f5a524;
+      --acc-2-rgb: 245, 165, 36;
+      --line: rgba(34, 211, 238, .28);
+      --line-soft: rgba(34, 211, 238, .12);
+      --glass: rgba(15, 28, 40, .66);
+      --glass-2: rgba(9, 18, 28, .80);
+      --glass-brd: rgba(140, 220, 240, .16);
+      --glass-hi: rgba(255, 255, 255, .065);
+      --warn: #ff9797;
+      --warn-rgb: 255, 151, 151;
+      --ok: #5fe6a8;
+      --ok-rgb: 95, 230, 168;
+      --shadow: 0 16px 38px rgba(0, 0, 0, .46);
+      --nav-bg: rgba(6, 13, 22, .88);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
     html[data-theme="gold"] {
-      --bg: #020408;
-      --ink: #fff6e0;
-      --ink-2: #e2cfa0;
-      --ink-3: #9a8656;
-      --acc: #ffb800;
-      --acc-rgb: 255, 184, 0;
+      /* 스튜디오 골드 — 딥 차콜/스튜디오 블랙 바탕 + 브라스 심벌 웜 골드/앰버 포인트 */
+      --bg: #0c0a07;
+      --bg-deep: #050403;
+      --bg-grad-1: rgba(242, 181, 68, .13);
+      --bg-grad-2: rgba(255, 138, 61, .07);
+      --ink: #fff4dc;
+      --ink-2: #d9c69b;
+      --ink-3: #98855d;
+      --acc: #f2b544;
+      --acc-rgb: 242, 181, 68;
       --acc-hi-rgb: 255, 236, 180;
-      --line: rgba(255, 184, 0, .28);
-      --line-soft: rgba(255, 184, 0, .12);
+      --acc-2: #ff8f4a;
+      --acc-2-rgb: 255, 143, 74;
+      --line: rgba(242, 181, 68, .30);
+      --line-soft: rgba(242, 181, 68, .13);
+      --glass: rgba(30, 25, 15, .68);
+      --glass-2: rgba(18, 14, 8, .82);
+      --glass-brd: rgba(242, 204, 130, .17);
+      --glass-hi: rgba(255, 240, 200, .07);
+      --warn: #ff9d8a;
+      --warn-rgb: 255, 157, 138;
+      --ok: #9fe08a;
+      --ok-rgb: 159, 224, 138;
+      --shadow: 0 16px 38px rgba(0, 0, 0, .52);
+      --nav-bg: rgba(12, 10, 6, .90);
+    }
+    html[data-theme="mono"] {
+      /* 모노 블랙 — 딥 블랙 모노크롬 + crisp 화이트 & 절제된 일렉트릭 민트/라임 포인트 */
+      --bg: #070808;
+      --bg-deep: #020303;
+      --bg-grad-1: rgba(109, 255, 176, .08);
+      --bg-grad-2: rgba(255, 255, 255, .045);
+      --ink: #f5faf7;
+      --ink-2: #b8c3bf;
+      --ink-3: #7c8884;
+      --acc: #f4fffb;
+      --acc-rgb: 244, 255, 251;
+      --acc-hi-rgb: 255, 255, 255;
+      --acc-2: #6dffb0;
+      --acc-2-rgb: 109, 255, 176;
+      --line: rgba(244, 255, 251, .24);
+      --line-soft: rgba(244, 255, 251, .10);
+      --glass: rgba(19, 21, 21, .72);
+      --glass-2: rgba(10, 11, 12, .86);
+      --glass-brd: rgba(255, 255, 255, .14);
+      --glass-hi: rgba(255, 255, 255, .07);
+      --warn: #ffb3a8;
+      --warn-rgb: 255, 179, 168;
+      --ok: #6dffb0;
+      --ok-rgb: 109, 255, 176;
+      --shadow: 0 16px 38px rgba(0, 0, 0, .6);
+      --nav-bg: rgba(7, 8, 9, .92);
     }
 
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; height: 100%; background: #020408; }
+    html, body { margin: 0; padding: 0; height: 100%; background: var(--bg-deep, #04070c); }
     html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
@@ -949,70 +1008,997 @@
       0%   { transform: translate(-50%, -50%) scale(.55); border-color: rgba(var(--acc-rgb), .85); }
       100% { transform: translate(-50%, -50%) scale(2.0); border-color: rgba(var(--acc-rgb), 0); }
     }
+
+    /* ════════════════════════════════════════════════════════════════════
+       COMMAND CENTER v6 — 모던 글래스모피즘 · 4탭 + 학생 상세 3단 탭
+       3개 프리미엄 테마(cyan / gold / mono) 모두 CSS 변수만으로 색이 바뀝니다.
+       ════════════════════════════════════════════════════════════════════ */
+    :root { --hdr-gap: 8px; }
+
+    body { background: var(--bg-deep, #04070c); }
+
+    .app {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(95% 52% at 10% 0%, var(--bg-grad-1, rgba(var(--acc-rgb), .10)), transparent 62%),
+        radial-gradient(85% 55% at 100% 100%, var(--bg-grad-2, rgba(var(--acc-2-rgb), .07)), transparent 64%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-deep, var(--bg)) 100%);
+      color: var(--ink);
+    }
+
+    /* ── slim glass header ── */
+    .topbar {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, auto) minmax(28px, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: calc(8px + var(--safe-top)) 12px 8px;
+      position: relative;
+      z-index: 30;
+      background: linear-gradient(180deg, rgba(4, 8, 12, .78), rgba(4, 8, 12, .28) 78%, transparent);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .topbar .brand { display: flex; align-items: center; gap: 6px; padding-top: 0; min-width: 0; }
+    .topbar .brand-name { font-size: 11.5px; letter-spacing: .16em; }
+    .topbar .brand-status { font-size: 9.5px; letter-spacing: .12em; }
+    .topbar .brand-sep { font-size: 10px; }
+    .cc-wave {
+      display: flex; align-items: center; justify-content: center; gap: 2.5px;
+      height: 30px; min-width: 0; overflow: hidden; pointer-events: none;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    }
+    .cc-wave i {
+      display: block; width: 2.5px; border-radius: 2px;
+      height: 30%;
+      background: linear-gradient(180deg, var(--acc-2), var(--acc));
+      opacity: .55;
+      transform-origin: 50% 50%;
+      animation: ccWave 1.8s ease-in-out infinite;
+      animation-delay: var(--d, 0s);
+    }
+    .cc-wave i:nth-child(3n) { background: linear-gradient(180deg, var(--acc), var(--acc-2)); }
+    html[data-state="LISTENING"] .cc-wave i { animation-duration: .62s; opacity: .95; }
+    html[data-state="THINKING"] .cc-wave i { animation-duration: .9s; opacity: .8; }
+    html[data-state="SPEAKING"] .cc-wave i { animation-duration: .7s; opacity: .95; }
+    @keyframes ccWave {
+      0%, 100% { transform: scaleY(.32); }
+      50% { transform: scaleY(1); }
+    }
+    .cc-hdr-right { display: flex; align-items: center; gap: 5px; }
+    .topbar .clock { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-right: 2px; }
+    .topbar .clk-time { font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+    .topbar .clk-date { display: none; font-size: 9.5px; }
+    .hbtn {
+      min-height: 32px; min-width: 32px; padding: 0 8px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-brd, var(--line-soft));
+      background: var(--glass, rgba(var(--acc-rgb), .06));
+      color: var(--ink-2);
+      font-size: 13px; font-weight: 600; line-height: 1;
+      white-space: nowrap; cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hbtn .tool-val { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 9.5px; letter-spacing: .04em; color: var(--acc); }
+    .hbtn[aria-pressed="true"] { color: var(--ink); border-color: var(--acc); background: rgba(var(--acc-rgb), .16); }
+    .hbtn:active { transform: scale(.96); }
+    .hbtn:focus-visible { outline: 1px solid var(--acc); outline-offset: 2px; }
+    #btnSync.spin { animation: ccSpin 1s linear infinite; }
+    @keyframes ccSpin { to { transform: rotate(360deg); } }
+
+    /* ── main scroll area & tab views ── */
+    .cc-main { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; z-index: 2; }
+    .cc-view {
+      position: absolute; inset: 0;
+      overflow-y: auto; overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 12px 18px;
+      display: none;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(var(--acc-rgb), .25) transparent;
+    }
+    .cc-view.active { display: block; }
+    .cc-inner { width: 100%; max-width: 860px; margin: 0 auto; }
+
+    /* ── KPI tiles ── */
+    .cc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .cc-kpis.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cc-kpi {
+      position: relative; overflow: hidden;
+      padding: 11px 10px 10px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-brd, var(--line-soft));
+      background: linear-gradient(155deg, var(--glass-hi, rgba(255,255,255,.06)), var(--glass, rgba(15,27,39,.66)));
+      box-shadow: var(--shadow, 0 12px 30px rgba(0,0,0,.4));
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      min-width: 0;
+    }
+    .cc-kpi::before {
+      content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+      background: linear-gradient(90deg, var(--k, var(--acc)), transparent 86%);
+      opacity: .95;
+    }
+    .cc-kpi.k-amber { --k: var(--acc-2); }
+    .cc-kpi.k-warn { --k: var(--warn, #ff8f8f); }
+    .cc-kpi.k-cyan { --k: var(--acc); }
+    .cc-kpi .lab {
+      font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+      color: var(--k, var(--acc)); margin-bottom: 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cc-kpi .val {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: clamp(16px, 4.6vw, 27px); font-weight: 700; line-height: 1.1;
+      color: var(--ink); letter-spacing: -.02em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+    .cc-kpi .val small { font-size: 11px; font-weight: 600; color: var(--ink-2); margin-left: 2px; }
+    .cc-kpi .val.money { font-size: clamp(12.5px, 3.5vw, 24px); }
+    .cc-kpi .sub {
+      margin-top: 4px; font-size: 10px; line-height: 1.3; color: var(--ink-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ── glass card ── */
+    .cc-card {
+      position: relative;
+      border-radius: 18px;
+      border: 1px solid var(--glass-brd, var(--line-soft));
+      background: linear-gradient(160deg, var(--glass-hi, rgba(255,255,255,.06)), var(--glass, rgba(15,27,39,.66)));
+      box-shadow: var(--shadow, 0 14px 32px rgba(0,0,0,.42));
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      padding: 12px;
+      margin-bottom: 10px;
+      min-width: 0;
+    }
+    .cc-card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .cc-card-h .cc-title { flex: 1 1 auto; min-width: 0; }
+    .cc-title { font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+    .cc-eyebrow {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px; font-weight: 600; letter-spacing: .14em; color: var(--acc);
+    }
+    .cc-meta { font-size: 11px; line-height: 1.45; color: var(--ink-3); }
+    .cc-meta b { color: var(--acc); font-weight: 700; }
+    .cc-link {
+      flex: 0 0 auto; background: var(--glass); border: 1px solid var(--line-soft);
+      color: var(--acc); font-size: 11.5px; font-weight: 600; line-height: 1;
+      padding: 7px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .cc-link:active { transform: scale(.96); }
+    .cc-empty { padding: 14px 4px; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); text-align: center; word-break: keep-all; }
+    .cc-pill {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 3px 8px; border-radius: 999px;
+      border: 1px solid var(--line-soft); background: rgba(var(--acc-rgb), .08);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 9.5px; font-weight: 600; letter-spacing: .03em; color: var(--acc);
+      white-space: nowrap;
+    }
+    .cc-pill.warn { border-color: rgba(var(--warn-rgb, 255,143,143), .5); background: rgba(var(--warn-rgb, 255,143,143), .13); color: var(--warn, #ffb3b3); }
+    .cc-pill.ok { border-color: rgba(var(--ok-rgb, 74,222,154), .45); background: rgba(var(--ok-rgb, 74,222,154), .12); color: var(--ok, #7ef0b0); }
+    .cc-pill.amber { border-color: rgba(var(--acc-2-rgb), .5); background: rgba(var(--acc-2-rgb), .12); color: var(--acc-2); }
+    .cc-pill.dim { color: var(--ink-2); border-color: var(--line-soft); background: rgba(var(--acc-rgb), .04); }
+
+    /* ── today: holo hero + today's class list ── */
+    .holo {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      grid-template-areas: "stage" "sched";
+      gap: 8px;
+      padding: 0;
+      margin: 0 0 10px;
+      min-height: 0;
+      flex: none;
+      transform-origin: 50% 50%;
+      transition: transform .55s cubic-bezier(.3, .8, .3, 1);
+      will-change: transform;
+    }
+    html[data-flip="on"] .holo { transform: scaleY(-1); }
+    .holo .stage {
+      grid-area: stage;
+      position: relative;
+      height: 214px;
+      min-height: 214px;
+      border-radius: 20px;
+      border: 1px solid var(--glass-brd, var(--line-soft));
+      background:
+        radial-gradient(58% 68% at 50% 48%, rgba(var(--acc-rgb), .10), transparent 72%),
+        linear-gradient(160deg, var(--glass-hi, rgba(255,255,255,.06)), var(--glass-2, rgba(10,19,28,.78)));
+      box-shadow: var(--shadow, 0 14px 32px rgba(0,0,0,.42));
+      overflow: hidden;
+    }
+    .holo .stage::before {
+      content: 'J.A.R.V.I.S. · 누르거나 Space로 말하기';
+      position: absolute; left: 12px; top: 10px; z-index: 3;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 9px; letter-spacing: .14em; color: var(--ink-3);
+      pointer-events: none;
+    }
+    .holo .schedule {
+      grid-area: sched;
+      align-self: stretch;
+      padding: 12px;
+      border-radius: 18px;
+      border: 1px solid var(--glass-brd, var(--line-soft));
+      background: linear-gradient(160deg, var(--glass-hi, rgba(255,255,255,.06)), var(--glass, rgba(15,27,39,.66)));
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow, 0 14px 32px rgba(0,0,0,.42));
+    }
+    .holo .telemetry { display: none; }
+
+    .holo .sched { display: grid; gap: 0; }
+    .holo .sched li {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 6px;
+      border-top: 1px solid var(--line-soft);
+      border-radius: 12px;
+      font-size: 13.5px; line-height: 1.35;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .holo .sched li:first-child { border-top: 0; }
+    .holo .sched li.empty { cursor: default; background: transparent; display: block; }
+    .holo .sched li:not(.empty):hover { background: rgba(var(--acc-rgb), .07); }
+    .holo .sched li.done { opacity: .72; }
+    .holo .sched .t {
+      flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(var(--acc-rgb), .10); border: 1px solid var(--line-soft);
+      font-size: 11px; color: var(--acc); letter-spacing: 0;
+    }
+    .holo .sched .n { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-weight: 600; color: var(--ink); }
+    .holo .sched .n em { font-style: normal; margin-left: 6px; font-size: 11px; font-weight: 500; color: var(--ink-3); }
+    .holo .sched .sched-badge {
+      flex: 0 0 auto;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 9.5px; font-weight: 600; padding: 3px 7px; border-radius: 999px;
+      border: 1px solid var(--line-soft); color: var(--ink-3);
+    }
+    .holo .sched .sched-badge:empty { display: none; }
+    .holo .sched li.done .sched-badge { color: var(--ok, #7ef0b0); border-color: rgba(var(--ok-rgb, 74,222,154), .4); background: rgba(var(--ok-rgb, 74,222,154), .10); }
+    .holo .sched li.upcoming .sched-badge { color: var(--acc-2); border-color: rgba(var(--acc-2-rgb), .42); background: rgba(var(--acc-2-rgb), .09); }
+
+    /* recent lesson history cards */
+    .cc-lesson-list { display: grid; gap: 8px; }
+    .cc-lesson {
+      display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 10px;
+      padding: 10px; border-radius: 16px;
+      border: 1px solid var(--glass-brd, var(--line-soft));
+      background: linear-gradient(160deg, var(--glass-hi, rgba(255,255,255,.06)), var(--glass, rgba(15,27,39,.66)));
+      box-shadow: 0 8px 20px rgba(0,0,0,.28);
+      cursor: pointer;
+      transition: border-color .15s ease, transform .08s ease;
+    }
+    .cc-lesson:active { transform: scale(.992); }
+    .cc-lesson-ico {
+      width: 42px; height: 42px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 35% 30%, rgba(var(--acc-rgb), .28), rgba(var(--acc-rgb), .08));
+      border: 1px solid var(--line-soft);
+      font-size: 18px;
+    }
+    .cc-lesson-body { min-width: 0; display: grid; gap: 4px; }
+    .cc-lesson-top { display: flex; align-items: center; gap: 6px; }
+    .cc-lesson-top b { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+    .cc-lesson-top .cc-pill { margin-left: auto; }
+    .cc-lesson-sub { font-size: 11.5px; color: var(--ink-3); }
+    .cc-lesson-tags { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+    .cc-tag {
+      display: inline-flex; align-items: center; max-width: 100%;
+      padding: 3px 8px; border-radius: 8px;
+      background: rgba(var(--acc-rgb), .09); border: 1px solid var(--line-soft);
+      font-size: 11.5px; font-weight: 600; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cc-tag.num { font-family: 'JetBrains Mono', ui-monospace, monospace; color: var(--acc); }
+    .cc-tag.amber { font-family: 'JetBrains Mono', ui-monospace, monospace; color: var(--acc-2); background: rgba(var(--acc-2-rgb), .10); border-color: rgba(var(--acc-2-rgb), .35); }
+    .cc-lesson-date { margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; color: var(--ink-3); white-space: nowrap; }
+    .cc-lesson-memo { font-size: 12px; line-height: 1.45; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+    /* quick command chips */
+    .cc-quick-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; margin-bottom: 4px; scrollbar-width: none; }
+    .cc-quick-chips::-webkit-scrollbar { display: none; }
+    .cc-quick-chips .chip {
+      flex: 0 0 auto; min-height: 38px; padding: 0 12px;
+      border-radius: 999px; white-space: nowrap; font-size: 12.5px;
+      background: var(--glass, rgba(var(--acc-rgb), .06));
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    }
+
+    /* ── search rows / filter chips ── */
+    .cc-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; align-items: stretch; margin-bottom: 8px; }
+    .cc-search-row .dict-field { min-width: 0; }
+    .cc-search-row input {
+      width: 100%; min-height: 42px; padding: 9px 12px;
+      border-radius: 12px; border: 1px solid var(--line); color: var(--ink);
+      background: var(--glass-2, rgba(10,19,28,.78));
+      font: inherit; font-size: 14px; outline: none;
+      -webkit-appearance: none; appearance: none;
+    }
+    .cc-search-row input::placeholder { color: var(--ink-3); }
+    .cc-search-row input:focus { border-color: var(--acc); box-shadow: 0 0 0 2px rgba(var(--acc-rgb), .14); }
+    .cc-search-row > button, .cc-search-row .cc-search-btn {
+      min-height: 42px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid rgba(var(--acc-rgb), .55); background: rgba(var(--acc-rgb), .16);
+      color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer;
+      touch-action: manipulation;
+    }
+    .cc-chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .cc-chip-row .fchip { min-height: 32px; padding: 0 11px; font-size: 12px; }
+
+    /* ── student list rows ── */
+    .cc-stu-list { display: grid; gap: 7px; }
+    .cc-stu {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 10px; border-radius: 14px;
+      border: 1px solid var(--glass-brd, var(--line-soft));
+      background: linear-gradient(160deg, var(--glass-hi, rgba(255,255,255,.05)), var(--glass, rgba(15,27,39,.6)));
+      cursor: pointer;
+      transition: border-color .15s ease, background .15s ease, transform .08s ease;
+    }
+    .cc-stu:hover { border-color: rgba(var(--acc-rgb), .45); background: rgba(var(--acc-rgb), .07); }
+    .cc-stu:active { transform: scale(.992); }
+    .cc-avatar {
+      flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 35% 30%, rgba(var(--acc-rgb), .30), rgba(var(--acc-rgb), .07));
+      border: 1px solid var(--line-soft);
+      font-size: 15px; font-weight: 800; color: var(--ink);
+    }
+    .cc-stu-main { flex: 1 1 auto; min-width: 0; display: grid; gap: 3px; }
+    .cc-stu-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .cc-stu-top b { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .cc-stu-sub { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cc-stu-right { flex: 0 0 auto; text-align: right; display: grid; gap: 2px; justify-items: end; }
+    .cc-stu-left { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; font-weight: 700; color: var(--acc); white-space: nowrap; }
+    .cc-stu-left.warn { color: var(--warn, #ffb3b3); }
+    .cc-stu-paid { font-size: 10.5px; color: var(--ink-3); white-space: nowrap; }
+
+    /* ── student detail ── */
+    .cc-detail-head { position: relative; overflow: hidden; }
+    .cc-detail-head::before {
+      content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+      background: linear-gradient(90deg, var(--acc), var(--acc-2), transparent);
+    }
+    .cc-detail-back {
+      display: inline-flex; align-items: center; gap: 4px;
+      min-height: 30px; padding: 0 10px; margin-bottom: 8px;
+      border-radius: 999px; border: 1px solid var(--line-soft);
+      background: rgba(var(--acc-rgb), .06); color: var(--ink-2);
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .cc-detail-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cc-detail-name b { font-size: 21px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+    .cc-detail-course { margin-top: 3px; font-size: 13px; color: var(--ink-2); }
+    .cc-detail-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .cc-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+    .cc-quick button {
+      min-height: 40px; padding: 6px 4px; border-radius: 12px;
+      border: 1px solid var(--line); background: rgba(var(--acc-rgb), .09);
+      color: var(--ink); font-size: 12px; font-weight: 700; line-height: 1.2;
+      cursor: pointer; touch-action: manipulation;
+      white-space: nowrap;
+    }
+    .cc-quick button:active { transform: scale(.97); background: rgba(var(--acc-rgb), .18); }
+    .cc-subtabs {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px; margin-top: 10px; padding: 4px;
+      border-radius: 14px; border: 1px solid var(--line-soft);
+      background: rgba(2, 6, 10, .45);
+    }
+    .cc-subtab {
+      min-height: 38px; border: 0; border-radius: 10px; background: transparent;
+      color: var(--ink-2); font-size: 12.5px; font-weight: 700; cursor: pointer;
+      touch-action: manipulation;
+      transition: background .15s ease, color .15s ease;
+    }
+    .cc-subtab.active {
+      background: linear-gradient(160deg, rgba(var(--acc-rgb), .30), rgba(var(--acc-rgb), .14));
+      color: var(--ink); box-shadow: 0 0 16px rgba(var(--acc-rgb), .18), inset 0 0 0 1px rgba(var(--acc-rgb), .45);
+    }
+    .cc-cal-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    .cc-cal-menu button {
+      min-height: 38px; border-radius: 10px; border: 1px solid var(--line-soft);
+      background: rgba(var(--acc-rgb), .06); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .cc-cal-menu button:active { background: rgba(var(--acc-rgb), .16); }
+
+    /* AFTER timeline cards */
+    .cc-after-card, .cc-ticket-card, .cc-att-card {
+      position: relative;
+      padding: 12px; margin-bottom: 8px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-brd, var(--line-soft));
+      background: linear-gradient(160deg, var(--glass-hi, rgba(255,255,255,.06)), var(--glass, rgba(15,27,39,.66)));
+      box-shadow: 0 8px 22px rgba(0,0,0,.30);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    }
+    .cc-after-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .cc-after-date { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+    .cc-after-edit {
+      margin-left: auto; min-height: 28px; padding: 0 10px; border-radius: 999px;
+      border: 1px solid rgba(var(--acc-rgb), .5); background: rgba(var(--acc-rgb), .12);
+      color: var(--acc); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .cc-after-two { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: baseline; }
+    .cc-after-song { font-size: 13.5px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+    .cc-after-bpm { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; font-weight: 700; color: var(--acc); white-space: nowrap; }
+    .cc-after-next { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+    .cc-after-next b { color: var(--acc-2); font-weight: 600; }
+    .cc-after-sec { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
+    .cc-after-sec h4 {
+      margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+      color: var(--ink-3); font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    .cc-after-sec ul { margin: 0; padding-left: 16px; display: grid; gap: 2px; }
+    .cc-after-sec li { font-size: 12.5px; line-height: 1.5; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+    .cc-after-text { font-size: 12.5px; line-height: 1.5; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+    .cc-after-memo { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: 12.5px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+    .cc-after-memo b { color: var(--ink-3); font-weight: 600; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: .04em; margin-right: 5px; }
+
+    /* ticket sub-tab */
+    .cc-ticket-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+    .cc-kv { padding: 8px 9px; border-radius: 11px; border: 1px solid var(--line-soft); background: rgba(var(--acc-rgb), .05); }
+    .cc-kv .k { font-size: 10px; font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .08em; color: var(--ink-3); }
+    .cc-kv .v { margin-top: 2px; font-size: 13.5px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+    .cc-kv .v.accent { color: var(--acc); font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .cc-kv .v.warn { color: var(--warn, #ffb3b3); }
+    .cc-ticket-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .cc-ticket-actions button, .cc-ticket-actions a {
+      min-height: 40px; border-radius: 11px; border: 1px solid rgba(var(--acc-rgb), .5);
+      background: rgba(var(--acc-rgb), .13); color: var(--ink);
+      font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cc-ticket-actions button.primary { background: rgba(var(--acc-rgb), .24); }
+    .cc-ticket-actions button:active { transform: scale(.98); }
+    .cc-enr-item, .cc-att-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 2px; border-top: 1px solid var(--line-soft);
+      font-size: 12.5px; color: var(--ink-2);
+    }
+    .cc-enr-item:first-child, .cc-att-item:first-child { border-top: 0; }
+    .cc-enr-main, .cc-att-main { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+    .cc-enr-main b, .cc-att-main b { font-size: 13px; color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+    .cc-enr-main span, .cc-att-main span { font-size: 11px; color: var(--ink-3); }
+    .cc-enr-amt { flex: 0 0 auto; text-align: right; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .cc-enr-amt.warn { color: var(--warn, #ffb3b3); }
+    .cc-att-date { flex: 0 0 88px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; color: var(--ink-2); white-space: nowrap; }
+    .cc-att-item .cc-pill { flex: 0 0 auto; }
+
+    /* ── songs tab ── */
+    .cc-song-row {
+      display: grid; gap: 6px; padding: 10px 10px; margin-bottom: 7px;
+      border-radius: 14px; border: 1px solid var(--glass-brd, var(--line-soft));
+      background: linear-gradient(160deg, var(--glass-hi, rgba(255,255,255,.05)), var(--glass, rgba(15,27,39,.6)));
+    }
+    .cc-song-top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+    .cc-song-top b { font-size: 14px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+    .cc-song-top .cc-song-bpm { margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; font-weight: 700; color: var(--acc); white-space: nowrap; }
+    .cc-song-sub { font-size: 11.5px; color: var(--ink-3); }
+    .cc-song-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .cc-song-actions a, .cc-song-actions button {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 32px; padding: 0 10px; border-radius: 9px;
+      border: 1px solid var(--line); background: rgba(var(--acc-rgb), .07);
+      color: var(--ink); font-size: 11.5px; font-weight: 700; line-height: 1;
+      text-decoration: none; white-space: nowrap; cursor: pointer; touch-action: manipulation;
+    }
+    .cc-song-actions .sp-open { border-color: rgba(var(--acc-rgb), .55); background: rgba(var(--acc-rgb), .15); }
+    .cc-song-actions .sp-search { border-color: rgba(var(--acc-2-rgb), .5); background: rgba(var(--acc-2-rgb), .10); color: var(--acc-2); }
+    .cc-song-actions .next-assign { border-color: var(--line); color: var(--ink-2); }
+    .cc-song-actions .metro-btn { color: var(--ink-2); }
+    .cc-song-actions :active { transform: scale(.97); }
+
+    .cc-metro-card { padding: 12px 12px 14px; }
+    .cc-metro-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+    .cc-metro-row button {
+      min-height: 44px; border-radius: 11px; border: 1px solid var(--line);
+      background: rgba(var(--acc-rgb), .06); color: var(--ink-2);
+      font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .cc-metro-row button:active { transform: scale(.96); background: rgba(var(--acc-rgb), .17); }
+    .cc-bpm-num {
+      display: flex; align-items: baseline; justify-content: center; gap: 4px;
+      min-height: 44px; border-radius: 11px;
+      border: 1px solid rgba(var(--acc-rgb), .5); background: rgba(var(--acc-rgb), .14);
+      color: var(--ink); font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 21px; font-weight: 800; line-height: 44px; letter-spacing: -.01em;
+      font-variant-numeric: tabular-nums;
+    }
+    .cc-bpm-num small { font-size: 9px; font-weight: 600; letter-spacing: .1em; color: var(--acc); }
+    .cc-bpm-range {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 28px; margin: 8px 0 4px; background: transparent; cursor: pointer;
+    }
+    .cc-bpm-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, rgba(var(--acc-rgb), .55), rgba(var(--acc-2-rgb), .5)); }
+    .cc-bpm-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -8px;
+      border-radius: 50%; background: var(--ink); border: 3px solid var(--acc);
+      box-shadow: 0 0 14px rgba(var(--acc-rgb), .5); cursor: pointer;
+    }
+    .cc-bpm-range::-moz-range-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, rgba(var(--acc-rgb), .55), rgba(var(--acc-2-rgb), .5)); }
+    .cc-bpm-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--ink); border: 3px solid var(--acc); }
+    .cc-metro-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6px; margin-top: 4px; }
+    .cc-metro-actions button {
+      min-height: 44px; border-radius: 12px; border: 1px solid var(--line);
+      background: rgba(var(--acc-rgb), .07); color: var(--ink-2);
+      font-size: 13px; font-weight: 700; cursor: pointer; touch-action: manipulation;
+    }
+    .cc-metro-actions button.primary { background: rgba(var(--acc-rgb), .2); border-color: rgba(var(--acc-rgb), .6); color: var(--ink); }
+    .cc-metro-actions button.running { background: rgba(var(--warn-rgb, 255,143,143), .14); border-color: rgba(var(--warn-rgb, 255,143,143), .5); color: var(--warn, #ffb3b3); }
+
+    /* ── settle tab ── */
+    .cc-month-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .cc-month-nav button {
+      width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--glass-brd, var(--line-soft));
+      background: var(--glass, rgba(var(--acc-rgb), .06)); color: var(--ink); font-size: 17px; font-weight: 700; cursor: pointer;
+    }
+    .cc-month-nav button:active { transform: scale(.95); }
+    .cc-month-label { font-size: 17px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+    .cc-month-label small { display: block; margin-top: 1px; font-size: 10px; font-weight: 600; letter-spacing: .12em; color: var(--acc); font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .cc-settle-note { font-size: 11px; line-height: 1.5; color: var(--ink-3); margin: -2px 2px 8px; word-break: keep-all; }
+    .cc-unpaid-item {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 10px 2px; border-top: 1px solid var(--line-soft);
+    }
+    .cc-unpaid-item:first-child { border-top: 0; }
+    .cc-unpaid-main { flex: 1 1 120px; min-width: 0; display: grid; gap: 2px; }
+    .cc-unpaid-main b { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .cc-unpaid-main span { font-size: 11px; color: var(--ink-3); overflow-wrap: anywhere; }
+    .cc-unpaid-amt { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; font-weight: 700; color: var(--warn, #ffb3b3); white-space: nowrap; }
+    .cc-unpaid-btns { display: flex; gap: 5px; flex: 0 0 auto; }
+    .cc-unpaid-btns button {
+      min-height: 32px; padding: 0 10px; border-radius: 9px;
+      border: 1px solid var(--line); background: rgba(var(--acc-rgb), .08);
+      color: var(--ink); font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .cc-unpaid-btns button.pay { border-color: rgba(var(--acc-rgb), .55); background: rgba(var(--acc-rgb), .16); color: var(--acc); }
+    .cc-unpaid-btns button.sms { color: var(--acc-2); border-color: rgba(var(--acc-2-rgb), .45); }
+    .cc-unpaid-btns button:active { transform: scale(.96); }
+    .cc-dep-item { display: flex; align-items: center; gap: 8px; padding: 8px 2px; border-top: 1px solid var(--line-soft); font-size: 12.5px; }
+    .cc-dep-item:first-child { border-top: 0; }
+    .cc-dep-main { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; }
+    .cc-dep-main b { font-size: 13px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+    .cc-dep-main span { font-size: 10.5px; color: var(--ink-3); font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .cc-dep-amt { flex: 0 0 auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; font-weight: 700; color: var(--ok, #7ef0b0); white-space: nowrap; }
+
+    /* ── dock: toast · metro bar · askbar ── */
+    .cc-dock {
+      position: relative; z-index: 24; flex: 0 0 auto;
+      display: grid; gap: 6px;
+      width: 100%; max-width: 760px; margin: 0 auto;
+      padding: 0 12px 6px;
+    }
+    .cc-dock .askbar { max-width: none; }
+    .cc-dock .metro-bar { max-width: none; }
+    .cc-dock .toast { bottom: calc(100% + 4px); }
+
+    /* ── bottom navigation ── */
+    .cc-nav {
+      position: relative; z-index: 26; flex: 0 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr 88px 1fr 1fr; align-items: end;
+      padding: 4px 4px calc(6px + var(--safe-bottom));
+      background: linear-gradient(180deg, transparent, var(--nav-bg, rgba(6,13,20,.86)) 42%, var(--nav-bg, rgba(6,13,20,.94)));
+      -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+      border-top: 1px solid var(--line-soft);
+    }
+    .cc-tab {
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      min-height: 52px; padding: 4px 2px 2px;
+      background: none; border: 0; border-radius: 14px;
+      color: var(--ink-3); font-size: 10.5px; font-weight: 700; letter-spacing: -.01em;
+      cursor: pointer; touch-action: manipulation;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cc-tab .cc-ico { font-size: 19px; line-height: 1; filter: grayscale(1) opacity(.62); transition: transform .15s ease, filter .15s ease; }
+    .cc-tab.active { color: var(--acc); }
+    .cc-tab.active .cc-ico { filter: none; transform: translateY(-1px); }
+    .cc-tab.active::after {
+      content: ''; width: 4px; height: 4px; border-radius: 50%;
+      background: var(--acc-2); box-shadow: 0 0 8px var(--acc-2);
+    }
+    .cc-tab:focus-visible { outline: 1px solid var(--acc); outline-offset: -2px; }
+    .cc-mic-slot { position: relative; height: 62px; display: flex; align-items: center; justify-content: center; }
+    .cc-mic {
+      position: relative;
+      width: 58px; height: 58px; border-radius: 50%;
+      margin-top: -22px;
+      border: 1px solid rgba(var(--acc-rgb), .6);
+      background:
+        radial-gradient(circle at 36% 30%, rgba(var(--acc-hi-rgb), .30), transparent 46%),
+        radial-gradient(circle at 50% 50%, rgba(var(--acc-rgb), .34), rgba(var(--acc-rgb), .08) 58%, rgba(4, 8, 12, .92) 100%);
+      box-shadow: 0 0 0 4px rgba(var(--acc-rgb), .08), 0 0 28px rgba(var(--acc-rgb), .42), 0 10px 22px rgba(0, 0, 0, .55), inset 0 0 14px rgba(var(--acc-hi-rgb), .22);
+      color: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cc-mic .cc-mic-ico { font-size: 24px; line-height: 1; pointer-events: none; }
+    .cc-mic[aria-pressed="true"] {
+      border-color: var(--acc-2);
+      box-shadow: 0 0 0 5px rgba(var(--acc-2-rgb), .14), 0 0 34px rgba(var(--acc-2-rgb), .58), 0 10px 22px rgba(0, 0, 0, .55), inset 0 0 16px rgba(var(--acc-2-rgb), .30);
+    }
+    .cc-mic:active { transform: scale(.96); }
+    .cc-kbd {
+      position: absolute; top: -6px; right: -4px; z-index: 2;
+      width: 30px; height: 30px; border-radius: 10px;
+      border: 1px solid var(--glass-brd, var(--line-soft));
+      background: var(--glass-2, rgba(10,19,28,.86));
+      color: var(--ink-2); font-size: 13px; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; touch-action: manipulation;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .4);
+    }
+    .cc-kbd[aria-pressed="true"] { color: var(--acc); border-color: var(--acc); }
+
+    /* ── settings: theme picker ── */
+    .cc-theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .cc-theme-opt {
+      display: grid; gap: 5px; justify-items: start;
+      padding: 9px 9px 8px; border-radius: 12px;
+      border: 1px solid var(--line-soft); background: rgba(var(--acc-rgb), .04);
+      color: var(--ink-2); text-align: left; cursor: pointer;
+      touch-action: manipulation;
+    }
+    .cc-theme-opt .sw { display: flex; gap: 3px; }
+    .cc-theme-opt .sw i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); }
+    .cc-theme-opt b { font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .cc-theme-opt small { font-size: 9.5px; color: var(--ink-3); white-space: nowrap; }
+    .cc-theme-opt[aria-pressed="true"] { border-color: var(--acc); background: rgba(var(--acc-rgb), .14); box-shadow: 0 0 14px rgba(var(--acc-rgb), .18); }
+    .cc-theme-opt:active { transform: scale(.97); }
+
+    /* telemetry (desktop wide) */
+    .tele dt { color: var(--ink-3); }
+    .tele dd { color: var(--ink-2); }
+
+    /* ── 완료/오류 배너 · 처리 중 표시 ── */
+    .cc-banner {
+      position: fixed; left: 50%; top: calc(10px + var(--safe-top));
+      transform: translate(-50%, -16px); opacity: 0; pointer-events: none;
+      z-index: 70; max-width: min(92vw, 540px);
+      padding: 11px 16px; border-radius: 14px;
+      border: 1px solid rgba(var(--ok-rgb, 95,230,168), .6);
+      background: linear-gradient(160deg, rgba(var(--ok-rgb, 95,230,168), .24), rgba(6, 14, 12, .94));
+      color: var(--ink); font-size: 14px; font-weight: 800; line-height: 1.35;
+      text-align: center; word-break: keep-all; overflow-wrap: anywhere;
+      box-shadow: 0 0 30px rgba(var(--ok-rgb, 95,230,168), .38), 0 14px 30px rgba(0, 0, 0, .55);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      transition: opacity .22s ease, transform .22s ease;
+    }
+    .cc-banner.show { opacity: 1; transform: translate(-50%, 0); }
+    .cc-banner.err {
+      border-color: rgba(var(--warn-rgb, 255,151,151), .65);
+      background: linear-gradient(160deg, rgba(var(--warn-rgb, 255,151,151), .26), rgba(20, 8, 8, .95));
+      box-shadow: 0 0 30px rgba(var(--warn-rgb, 255,151,151), .38), 0 14px 30px rgba(0, 0, 0, .55);
+    }
+    .cc-banner[hidden] { display: none; }
+    .brief-status.busy { color: var(--acc-2); animation: ccBusyPulse .9s ease-in-out infinite; }
+    @keyframes ccBusyPulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+    .brief-btn:disabled { opacity: .55; }
+
+    /* ── responsive ── */
+    @media (min-width: 560px) {
+      .topbar .clk-date { display: block; }
+      .cc-view { padding: 14px 16px 20px; }
+      .holo .stage { height: 240px; min-height: 240px; }
+    }
+    @media (min-width: 900px) {
+      .cc-view { padding: 16px 22px 26px; }
+      .holo {
+        grid-template-columns: minmax(190px, 260px) minmax(0, 1fr) minmax(160px, 210px);
+        grid-template-rows: minmax(240px, auto);
+        grid-template-areas: "sched stage tele";
+        gap: 12px;
+        align-items: stretch;
+      }
+      .holo .telemetry {
+        display: block; grid-area: tele; align-self: stretch;
+        padding: 12px; border-radius: 18px;
+        border: 1px solid var(--glass-brd, var(--line-soft));
+        background: linear-gradient(160deg, var(--glass-hi, rgba(255,255,255,.06)), var(--glass, rgba(15,27,39,.66)));
+        -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+      }
+      .holo .schedule { align-self: stretch; padding: 12px; }
+      .holo .stage, .holo .stage { height: auto; min-height: 260px; }
+      .cc-quick-chips { flex-wrap: wrap; overflow: visible; }
+      .cc-nav { max-width: 100%; grid-template-columns: 1fr 1fr 110px 1fr 1fr; }
+      .cc-mic { width: 62px; height: 62px; }
+    }
+    @media (max-width: 360px) {
+      .cc-tab { font-size: 9.5px; }
+      .cc-kpis { gap: 6px; }
+      .cc-kpi { padding: 9px 8px 8px; }
+      .topbar .brand-name { letter-spacing: .08em; font-size: 10.5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cc-wave i { animation: none; }
+      .holo { transition: none; }
+    }
+
   </style>
 </head>
 <body>
-  <div class="app" id="app">
+  <div class="app" id="app" data-tab="today">
 
-    <!-- flipped as a whole in 45° reflection mode -->
-    <div class="holo" id="holo">
+    <!-- 완료/오류 배너 (확인 카드 실행 · 저장 · 동기화 결과를 화면 상단에 선명하게) -->
+    <div class="cc-banner" id="ccBanner" role="status" aria-live="assertive" hidden></div>
 
-      <header class="topbar" data-hud>
-        <div class="brand">
-          <span class="live-dot" aria-hidden="true"></span>
-          <span class="brand-name">STICKS STUDIO</span>
-          <span class="brand-sep" aria-hidden="true">·</span>
-          <span class="brand-status" id="brandStatus">ONLINE</span>
-        </div>
+    <!-- ── slim glass header: STICKS STUDIO · ONLINE · 시계 · 라이브 웨이브폼 · 동기화/반사/설정 ── -->
+    <header class="topbar" data-hud>
+      <div class="brand">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span class="brand-name">STICKS STUDIO</span>
+        <span class="brand-sep" aria-hidden="true">·</span>
+        <span class="brand-status" id="brandStatus">ONLINE</span>
+      </div>
+      <div class="cc-wave" id="ccWave" aria-hidden="true">
+        <i style="--d:0s"></i><i style="--d:-.25s"></i><i style="--d:-.5s"></i><i style="--d:-.75s"></i>
+        <i style="--d:-1s"></i><i style="--d:-1.25s"></i><i style="--d:-1.5s"></i><i style="--d:-.1s"></i>
+        <i style="--d:-.35s"></i><i style="--d:-.6s"></i><i style="--d:-.85s"></i><i style="--d:-1.1s"></i>
+        <i style="--d:-1.35s"></i><i style="--d:-1.6s"></i><i style="--d:-.15s"></i><i style="--d:-.4s"></i>
+        <i style="--d:-.65s"></i><i style="--d:-.9s"></i>
+      </div>
+      <div class="cc-hdr-right">
         <div class="clock" aria-label="현재 시각">
           <span class="clk-time" id="clkTime">--:--:--</span>
           <span class="clk-date" id="clkDate">--.-- ---</span>
         </div>
-      </header>
+        <button class="hbtn" id="btnSync" type="button" aria-label="ERP 동기화" title="ERP 최신 데이터로 동기화 (🔄)">🔄</button>
+        <button class="hbtn" id="btnFlip" type="button" aria-pressed="false" title="45° 홀로그램 반사 모드" aria-label="반사 모드">
+          <span>반사</span><span class="tool-val" id="lblFlip">OFF</span>
+        </button>
+        <button class="hbtn" id="btnSettings" type="button" title="ERP 연결 · 테마 설정" aria-label="설정">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.7a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.3 9c.13.4.4.73.76.93.26.15.56.23.86.23H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.04Z"/></svg>
+        </button>
+      </div>
+    </header>
 
-      <main class="stage" id="stage">
-        <canvas id="cv" aria-hidden="true"></canvas>
+    <!-- ── 4개 탭 뷰 (스크롤 영역) ── -->
+    <main class="cc-main" id="ccMain">
 
-        <button id="coreHit" class="core-hit" type="button" aria-label="자비스 코어 — 누르고 있는 동안 말하고 손을 떼면 전송합니다 (스페이스바)" title="누르고 말하기 (Space)"></button>
+      <!-- ① 오늘 -->
+      <section class="cc-view active" id="view-today" data-view="today" role="tabpanel" aria-label="오늘">
+        <div class="cc-inner">
+          <div class="cc-kpis" id="ccTodayKpis">
+            <div class="cc-kpi k-amber">
+              <div class="lab">오늘 수업</div>
+              <div class="val" id="kpiTodayCount">—</div>
+              <div class="sub" id="kpiTodaySub">불러오는 중…</div>
+            </div>
+            <div class="cc-kpi k-warn">
+              <div class="lab">미납</div>
+              <div class="val" id="kpiUnpaidCount">—</div>
+              <div class="sub" id="kpiUnpaidSub">수강료 미입금</div>
+            </div>
+            <div class="cc-kpi k-cyan">
+              <div class="lab" id="kpiRevenueLabel">이번 달 매출</div>
+              <div class="val money" id="kpiRevenueVal">—</div>
+              <div class="sub" id="kpiRevenueSub">발생매출</div>
+            </div>
+          </div>
 
-        <div class="caption" id="caption" aria-hidden="true"><span id="captionText"></span></div>
-        <p class="sr-only" id="captionLive" aria-live="polite"></p>
+          <!-- flipped as a whole in 45° reflection mode (voice core + today's classes) -->
+          <div class="holo" id="holo">
+            <main class="stage" id="stage">
+              <canvas id="cv" aria-hidden="true"></canvas>
 
-        <div class="state" data-hud>
-          <span class="state-dot" id="stateDot" aria-hidden="true"></span>
-          <span id="stateLabel">STANDBY</span>
+              <button id="coreHit" class="core-hit" type="button" aria-label="자비스 코어 — 누르고 있는 동안 말하고 손을 떼면 전송합니다 (스페이스바)" title="누르고 말하기 (Space)"></button>
+
+              <div class="caption" id="caption" aria-hidden="true"><span id="captionText"></span></div>
+              <p class="sr-only" id="captionLive" aria-live="polite"></p>
+
+              <div class="state" data-hud>
+                <span class="state-dot" id="stateDot" aria-hidden="true"></span>
+                <span id="stateLabel">STANDBY</span>
+              </div>
+            </main>
+
+            <aside class="panel schedule" data-hud aria-label="오늘 수업">
+              <div class="panel-head">
+                <span class="panel-eyebrow" id="schedTitle">TODAY · 오늘</span>
+                <span class="panel-count" id="schedCount">—</span>
+              </div>
+              <ol class="sched" id="schedList">
+                <li class="empty">수업 일정을 불러오는 중…</li>
+              </ol>
+            </aside>
+
+            <aside class="panel telemetry" data-hud aria-label="시스템 상태">
+              <div class="panel-head">
+                <span class="panel-eyebrow">SYSTEM</span>
+                <span class="panel-count">J.A.R.V.I.S.</span>
+              </div>
+              <dl class="tele">
+                <div><dt>STATE</dt><dd id="telState">STANDBY</dd></div>
+                <div><dt>THEME</dt><dd id="telTheme">CYAN</dd></div>
+                <div><dt>REFLECT</dt><dd id="telFlip">OFF</dd></div>
+                <div><dt>HUD</dt><dd id="telHud">SHOWN</dd></div>
+                <div><dt>VOICE</dt><dd id="telVoice">ON</dd></div>
+                <div><dt>ERP</dt><dd id="telErp">OFF</dd></div>
+                <div><dt>AI</dt><dd id="telAi">OFF</dd></div>
+              </dl>
+            </aside>
+          </div>
+
+          <div class="cc-card" id="ccRecentCard">
+            <div class="cc-card-h">
+              <div class="cc-title">최근 레슨 히스토리</div>
+              <button class="cc-link" id="ccRecentAll" type="button">전체 보기</button>
+            </div>
+            <div class="cc-lesson-list" id="ccRecentLessons">
+              <div class="cc-empty">최근 수업 일지를 불러오는 중…</div>
+            </div>
+          </div>
+
+          <div class="chips cc-quick-chips" role="group" aria-label="빠른 명령">
+            <button class="chip" type="button" data-cmd="today">오늘 수업</button>
+            <button class="chip" type="button" data-cmd="tomorrow">내일 수업</button>
+            <button class="chip" type="button" data-cmd="unpaid">미납 확인</button>
+            <button class="chip" type="button" data-cmd="metro">메트로놈 120</button>
+            <button class="chip" type="button" id="btnSongSearch" data-cmd="songsearch">🔍 곡 검색</button>
+          </div>
         </div>
-      </main>
+      </section>
 
-      <aside class="panel schedule" data-hud aria-label="수업 일정">
-        <div class="panel-head">
-          <span class="panel-eyebrow" id="schedTitle">TODAY · 오늘</span>
-          <span class="panel-count" id="schedCount">—</span>
+      <!-- ② 학생·일지 -->
+      <section class="cc-view" id="view-students" data-view="students" role="tabpanel" aria-label="학생·일지">
+        <div class="cc-inner">
+          <div id="ccStudentListPane">
+            <div class="cc-card">
+              <div class="cc-card-h">
+                <div class="cc-title">학생·일지</div>
+                <span class="cc-meta" id="ccStudentCount"></span>
+              </div>
+              <div class="cc-search-row">
+                <div class="dict-field">
+                  <input id="ccStudentSearch" type="search" placeholder="이름·과정 검색 (예: 이유현 / 미납)" autocomplete="off" autocapitalize="off" spellcheck="false">
+                </div>
+              </div>
+              <div class="cc-chip-row" id="ccStudentFilters" role="group" aria-label="학생 필터">
+                <button class="fchip active" type="button" data-sfilter="all">전체</button>
+                <button class="fchip" type="button" data-sfilter="active">진행중</button>
+                <button class="fchip" type="button" data-sfilter="unpaid">미납</button>
+                <button class="fchip" type="button" data-sfilter="hold">홀드</button>
+                <button class="fchip" type="button" data-sfilter="practice">연습실</button>
+              </div>
+              <div class="cc-stu-list" id="ccStudentList">
+                <div class="cc-empty">학생 목록을 불러오는 중…</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="ccStudentDetail" hidden>
+            <div class="cc-card cc-detail-head" id="ccDetailHead">
+              <button class="cc-detail-back" id="ccDetailBack" type="button">← 학생 목록</button>
+              <div class="cc-detail-name" id="ccDetailName"></div>
+              <div class="cc-detail-course" id="ccDetailCourse"></div>
+              <div class="cc-detail-badges" id="ccDetailBadges"></div>
+              <div class="cc-quick" id="ccQuickActions">
+                <button type="button" data-qa="journal">📝 일지 작성</button>
+                <button type="button" data-qa="sms">💬 문자</button>
+                <button type="button" data-qa="calendar">📅 일정 변경</button>
+              </div>
+              <div class="cc-cal-menu" id="ccCalMenu" hidden>
+                <button type="button" data-cal="absent">오늘 결석 처리</button>
+                <button type="button" data-cal="cancel">오늘 휴강 처리</button>
+                <button type="button" data-cal="makeup">보강 잡기</button>
+                <button type="button" data-cal="reschedule">수업 시간 이동</button>
+              </div>
+              <div class="cc-subtabs" id="ccSubtabs" role="tablist" aria-label="학생 상세 탭">
+                <button class="cc-subtab active" type="button" data-sub="after" role="tab">AFTER 기록</button>
+                <button class="cc-subtab" type="button" data-sub="ticket" role="tab">수강권</button>
+                <button class="cc-subtab" type="button" data-sub="attendance" role="tab">출석</button>
+              </div>
+            </div>
+            <div id="ccDetailBody">
+              <div class="cc-card"><div class="cc-empty">불러오는 중…</div></div>
+            </div>
+          </div>
         </div>
-        <ol class="sched" id="schedList">
-          <li class="empty">수업 일정을 불러오는 중…</li>
-        </ol>
-      </aside>
+      </section>
 
-      <aside class="panel telemetry" data-hud aria-label="시스템 상태">
-        <div class="panel-head">
-          <span class="panel-eyebrow">SYSTEM</span>
-          <span class="panel-count">J.A.R.V.I.S.</span>
+      <!-- ③ 곡·메트로놈 -->
+      <section class="cc-view" id="view-songs" data-view="songs" role="tabpanel" aria-label="곡·메트로놈">
+        <div class="cc-inner">
+          <div class="cc-card" id="ccMetroCard">
+            <div class="cc-card-h">
+              <span class="cc-eyebrow">METRONOME · 레슨실</span>
+              <span class="cc-meta" id="ccMetroState">STOPPED</span>
+            </div>
+            <div class="cc-metro-row">
+              <button type="button" id="ccBpmMinus5" aria-label="5 느리게">−5</button>
+              <button type="button" id="ccBpmMinus1" aria-label="1 느리게">−1</button>
+              <output class="cc-bpm-num" id="ccBpmValue" aria-live="polite"><span id="ccBpmNum">120</span><small>BPM</small></output>
+              <button type="button" id="ccBpmPlus1" aria-label="1 빠르게">+1</button>
+              <button type="button" id="ccBpmPlus5" aria-label="5 빠르게">+5</button>
+            </div>
+            <input class="cc-bpm-range" id="ccBpmRange" type="range" min="40" max="240" step="1" value="120" aria-label="BPM 조절">
+            <div class="cc-metro-actions">
+              <button type="button" id="ccTap">TAP</button>
+              <button type="button" id="ccMetroToggle" class="primary">▶ 시작</button>
+            </div>
+          </div>
+
+          <div class="cc-card">
+            <div class="cc-card-h">
+              <div class="cc-title">곡 검색</div>
+              <span class="cc-meta" id="ccSongDbInfo"></span>
+            </div>
+            <div class="cc-search-row">
+              <div class="dict-field">
+                <input id="ccSongInput" type="search" placeholder="곡명·아티스트·BPM… (예: Superstition / 100 / 초급 / 록)" autocomplete="off" autocapitalize="off" spellcheck="false">
+              </div>
+              <button type="button" id="ccSongSearchBtn" class="cc-search-btn">검색</button>
+            </div>
+            <div id="ccSongFilters"></div>
+            <div class="cc-meta" id="ccSongMeta"></div>
+            <div id="ccSongResults" class="cc-song-list" style="margin-top:8px"></div>
+          </div>
         </div>
-        <dl class="tele">
-          <div><dt>STATE</dt><dd id="telState">STANDBY</dd></div>
-          <div><dt>THEME</dt><dd id="telTheme">CYAN</dd></div>
-          <div><dt>REFLECT</dt><dd id="telFlip">OFF</dd></div>
-          <div><dt>HUD</dt><dd id="telHud">SHOWN</dd></div>
-          <div><dt>VOICE</dt><dd id="telVoice">ON</dd></div>
-          <div><dt>ERP</dt><dd id="telErp">OFF</dd></div>
-          <div><dt>AI</dt><dd id="telAi">OFF</dd></div>
-        </dl>
-      </aside>
+      </section>
 
-    </div>
+      <!-- ④ 정산 -->
+      <section class="cc-view" id="view-settle" data-view="settle" role="tabpanel" aria-label="정산">
+        <div class="cc-inner">
+          <div class="cc-month-nav">
+            <button type="button" id="ccMonthPrev" aria-label="이전 달">‹</button>
+            <div class="cc-month-label" id="ccMonthLabel">—<small>SETTLEMENT</small></div>
+            <button type="button" id="ccMonthNext" aria-label="다음 달">›</button>
+          </div>
+          <div class="cc-kpis six" id="ccSettleKpis">
+            <div class="cc-kpi k-cyan"><div class="lab">발생매출</div><div class="val money" id="ccSettTotal">—</div><div class="sub">이번 달 전체</div></div>
+            <div class="cc-kpi k-amber"><div class="lab">실제수납</div><div class="val money" id="ccSettCollected">—</div><div class="sub">그 달 몫 기준</div></div>
+            <div class="cc-kpi k-warn"><div class="lab">남은 미납</div><div class="val money" id="ccSettReceivable">—</div><div class="sub" id="ccSettReceivableSub">—</div></div>
+            <div class="cc-kpi k-cyan"><div class="lab">정규수업</div><div class="val money" id="ccSettRegular">—</div><div class="sub">드럼 레슨</div></div>
+            <div class="cc-kpi k-amber"><div class="lab">연습실</div><div class="val money" id="ccSettRoom">—</div><div class="sub">대관</div></div>
+            <div class="cc-kpi k-amber"><div class="lab">원데이</div><div class="val money" id="ccSettOneday">—</div><div class="sub">체험 레슨</div></div>
+          </div>
+          <div class="cc-settle-note" id="ccSettNote"></div>
 
-    <footer class="controls">
+          <div class="cc-card">
+            <div class="cc-card-h">
+              <div class="cc-title">미납자</div>
+              <span class="cc-meta" id="ccUnpaidCount"></span>
+            </div>
+            <div id="ccUnpaidList"><div class="cc-empty">불러오는 중…</div></div>
+          </div>
+
+          <div class="cc-card">
+            <div class="cc-card-h">
+              <div class="cc-title">최근 입금 로그</div>
+              <span class="cc-meta" id="ccDepositMeta"></span>
+            </div>
+            <div id="ccDepositList"><div class="cc-empty">불러오는 중…</div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ── dock: toast · metro bar · askbar (nav 바로 위) ── -->
+    <div class="cc-dock" id="ccDock">
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
       <div class="metro-bar" id="metroBar" hidden role="group" aria-label="메트로놈 조절">
@@ -1029,49 +2015,29 @@
         <input id="askInput" type="text" inputmode="text" enterkeyhint="send" placeholder="예: 오늘 수업 누구야? / 재등록 대상 / 김정연 수업내용" aria-label="텍스트 명령 입력" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button class="ask-send" type="submit">전송</button>
       </form>
+    </div>
 
-      <div class="chips" role="group" aria-label="빠른 명령">
-        <button class="chip" type="button" data-cmd="today">오늘 수업</button>
-        <button class="chip" type="button" data-cmd="tomorrow">내일 수업</button>
-        <button class="chip" type="button" data-cmd="unpaid">미납 확인</button>
-        <button class="chip" type="button" data-cmd="metro">메트로놈 120</button>
-        <button class="chip" type="button" id="btnSongSearch" data-cmd="songsearch">🔍 곡 검색</button>
-      </div>
-
-      <div class="toolbar" role="group" aria-label="홀로그램 설정">
-        <button class="tool" id="btnFlip" type="button" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 12 4l8 5.5H4Z"/><path d="M4 14.5 12 20l8-5.5H4Z"/></svg>
-          <span>반사</span><span class="tool-val" id="lblFlip">OFF</span>
-        </button>
-        <button class="tool" id="btnTheme" type="button" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none"/></svg>
-          <span>테마</span><span class="tool-val" id="lblTheme">시안</span>
-        </button>
-        <button class="tool" id="btnHud" type="button" aria-pressed="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-          <span>HUD</span><span class="tool-val" id="lblHud">ON</span>
-        </button>
-        <button class="tool" id="btnVoice" type="button" aria-pressed="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3V7l-4 3H4Z"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a8 8 0 0 1 0 10.8"/></svg>
-          <span>음성</span><span class="tool-val" id="lblVoice">ON</span>
+    <!-- ── 하단 고정 내비게이션: 오늘 | 학생·일지 | 🎙️ (글로우 PTT) | 곡·메트로놈 | 정산 (+ ⌨️) ── -->
+    <nav class="cc-nav" id="ccNav" aria-label="주요 화면">
+      <button class="cc-tab active" type="button" data-tab="today" aria-current="page">
+        <span class="cc-ico" aria-hidden="true">📅</span><span>오늘</span>
+      </button>
+      <button class="cc-tab" type="button" data-tab="students">
+        <span class="cc-ico" aria-hidden="true">👥</span><span>학생·일지</span>
+      </button>
+      <div class="cc-mic-slot">
+        <button class="cc-kbd" id="btnInput" type="button" aria-pressed="false" aria-label="텍스트 입력 토글" title="텍스트 입력 (⌨️)">⌨️</button>
+        <button class="cc-mic" id="btnTalk" type="button" aria-pressed="false" title="말하기 (Space) — 누르고 있는 동안 말하고 떼면 전송" aria-label="말하기 — 누르고 있는 동안 말합니다">
+          <span class="cc-mic-ico" aria-hidden="true">🎙️</span><span class="sr-only" id="lblTalk">말하기</span>
         </button>
       </div>
-
-      <div class="toolbar" role="group" aria-label="음성·입력·설정">
-        <button class="tool talk wide" id="btnTalk" type="button" aria-pressed="false" title="말하기 (Space) — 누르고 있는 동안 말하고 떼면 전송" aria-label="말하기 — 누르고 있는 동안 말합니다">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
-          <span id="lblTalk">말하기</span>
-        </button>
-        <button class="tool" id="btnInput" type="button" aria-pressed="false" title="텍스트 입력">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg>
-          <span>입력</span>
-        </button>
-        <button class="tool" id="btnSettings" type="button" title="ERP 연결 설정">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.7a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.3 9c.13.4.4.73.76.93.26.15.56.23.86.23H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.04Z"/></svg>
-          <span>설정</span>
-        </button>
-      </div>
-    </footer>
+      <button class="cc-tab" type="button" data-tab="songs">
+        <span class="cc-ico" aria-hidden="true">🎵</span><span>곡·메트로놈</span>
+      </button>
+      <button class="cc-tab" type="button" data-tab="settle">
+        <span class="cc-ico" aria-hidden="true">₩</span><span>정산</span>
+      </button>
+    </nav>
 
   </div>
 
@@ -1091,6 +2057,37 @@
       <div class="sheet-head">
         <span class="panel-eyebrow" id="settingsTitle">SETTINGS · ERP · GEMINI</span>
         <button class="icon-x" id="btnCloseSettings" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="sheet-sub" style="margin-top:0;padding-top:0;border-top:0">
+        <div class="panel-head">
+          <span class="panel-eyebrow">테마 · THEME</span>
+          <span class="panel-count" id="themeNowLabel">시안 자비스</span>
+        </div>
+        <div class="cc-theme-grid" id="ccThemeGrid" style="margin-top:8px" role="group" aria-label="테마 선택">
+          <button class="cc-theme-opt" type="button" data-theme-opt="cyan" aria-pressed="true">
+            <span class="sw" aria-hidden="true"><i style="background:#07101a"></i><i style="background:#22d3ee"></i><i style="background:#f5a524"></i></span>
+            <b>시안 자비스</b><small>네이비 · 시안/앰버</small>
+          </button>
+          <button class="cc-theme-opt" type="button" data-theme-opt="gold" aria-pressed="false">
+            <span class="sw" aria-hidden="true"><i style="background:#0c0a07"></i><i style="background:#f2b544"></i><i style="background:#ff8f4a"></i></span>
+            <b>스튜디오 골드</b><small>차콜 · 브라스 골드</small>
+          </button>
+          <button class="cc-theme-opt" type="button" data-theme-opt="mono" aria-pressed="false">
+            <span class="sw" aria-hidden="true"><i style="background:#070808"></i><i style="background:#f4fffb"></i><i style="background:#6dffb0"></i></span>
+            <b>모노 블랙</b><small>블랙 · 화이트/민트</small>
+          </button>
+        </div>
+        <div class="toolbar" style="margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))" role="group" aria-label="테마·화면·음성">
+          <button class="tool" id="btnTheme" type="button" aria-pressed="false" title="테마 한 번씩 전환">
+            <span>테마</span><span class="tool-val" id="lblTheme">시안</span>
+          </button>
+          <button class="tool" id="btnHud" type="button" aria-pressed="true" title="HUD 표시/숨김">
+            <span>HUD</span><span class="tool-val" id="lblHud">ON</span>
+          </button>
+          <button class="tool" id="btnVoice" type="button" aria-pressed="true" title="음성 안내">
+            <span>음성</span><span class="tool-val" id="lblVoice">ON</span>
+          </button>
+        </div>
       </div>
       <label class="field" for="inpUrl"><span>APPS SCRIPT URL</span>
         <input id="inpUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -1164,6 +2161,14 @@
       set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
       del(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
     };
+    // 프리미엄 테마 3종 — cyan(시안 자비스·기본) / gold(스튜디오 골드) / mono(모노 블랙)
+    const THEMES = ['cyan', 'gold', 'mono'];
+    const THEME_LABELS = { cyan: '시안 자비스', gold: '스튜디오 골드', mono: '모노 블랙' };
+    const THEME_BADGE = { cyan: '시안', gold: '골드', mono: '모노' };
+    const THEME_TEL = { cyan: 'CYAN', gold: 'GOLD', mono: 'MONO' };
+    const THEME_META = { cyan: '#040810', gold: '#050403', mono: '#020303' };
+    function normTheme(v) { const t = String(v || '').trim().toLowerCase(); return THEMES.indexOf(t) >= 0 ? t : ''; }
+    function nextTheme(after) { const i = THEMES.indexOf(normTheme(after) || 'cyan'); return THEMES[(i + 1) % THEMES.length]; }
     let theme = 'cyan';
     let flipOn = false;
     let hudOn = true;
@@ -1171,7 +2176,7 @@
     let bpm = 120;
     const voiceSupported = ('speechSynthesis' in window) && (typeof window.SpeechSynthesisUtterance === 'function');
     (() => {
-      const t = store.get('jarvis.theme'); if (t === 'gold' || t === 'cyan') theme = t;
+      const t = normTheme(store.get('jarvis.theme')); if (t) theme = t;
       const f = store.get('jarvis.flip'); if (f === '1' || f === '0') flipOn = f === '1';
       const h = store.get('jarvis.hud'); if (h === '1' || h === '0') hudOn = h === '1';
       const v = store.get('jarvis.voice'); if (v === '1' || v === '0') voiceOn = v === '1';
@@ -1180,15 +2185,29 @@
     })();
 
     // ───────────────────────── palette (read from CSS custom properties)
-    const COL = { bg: '#020408', acc: '0, 229, 255', hi: '190, 250, 255' };
+    const COL = { bg: '#07101a', acc: '34, 211, 238', hi: '186, 245, 255', acc2: '245, 165, 36' };
     function readColors() {
       try {
         const cs = getComputedStyle(root);
         const g = (n, fb) => (cs.getPropertyValue(n) || '').trim() || fb;
-        COL.bg = g('--bg', '#020408');
-        COL.acc = g('--acc-rgb', '0, 229, 255');
-        COL.hi = g('--acc-hi-rgb', '190, 250, 255');
+        COL.bg = g('--bg-deep', g('--bg', '#07101a'));
+        COL.acc = g('--acc-rgb', '34, 211, 238');
+        COL.hi = g('--acc-hi-rgb', '186, 245, 255');
+        COL.acc2 = g('--acc-2-rgb', '245, 165, 36');
       } catch (e) {}
+    }
+
+    function applyTheme(next) {
+      const t = normTheme(next) || 'cyan';
+      theme = t;
+      root.dataset.theme = t;
+      store.set('jarvis.theme', t);
+      applyFlags();
+      try {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', THEME_META[t] || '#040810');
+      } catch (_) {}
+      return THEME_LABELS[t] || t;
     }
 
     function applyFlags() {
@@ -1198,22 +2217,28 @@
       readColors();
 
       const bFlip = $('#btnFlip'), bTheme = $('#btnTheme'), bHud = $('#btnHud'), bVoice = $('#btnVoice');
-      bFlip.setAttribute('aria-pressed', flipOn ? 'true' : 'false');
-      bTheme.setAttribute('aria-pressed', theme === 'gold' ? 'true' : 'false');
-      bHud.setAttribute('aria-pressed', hudOn ? 'true' : 'false');
-      bVoice.setAttribute('aria-pressed', voiceOn ? 'true' : 'false');
+      if (bFlip) bFlip.setAttribute('aria-pressed', flipOn ? 'true' : 'false');
+      if (bTheme) bTheme.setAttribute('aria-pressed', theme !== 'cyan' ? 'true' : 'false');
+      if (bHud) bHud.setAttribute('aria-pressed', hudOn ? 'true' : 'false');
+      if (bVoice) bVoice.setAttribute('aria-pressed', voiceOn ? 'true' : 'false');
 
-      $('#lblFlip').textContent = flipOn ? 'ON' : 'OFF';
-      $('#lblTheme').textContent = theme === 'gold' ? '골드' : '시안';
-      $('#lblHud').textContent = hudOn ? 'ON' : 'OFF';
-      $('#lblVoice').textContent = voiceOn ? 'ON' : 'OFF';
-      bVoice.disabled = !voiceSupported;
-      bVoice.title = voiceSupported ? '' : '이 브라우저는 음성 합성을 지원하지 않습니다';
-
-      $('#telTheme').textContent = theme === 'gold' ? 'GOLD' : 'CYAN';
-      $('#telFlip').textContent = flipOn ? 'ON · 45°' : 'OFF';
-      $('#telHud').textContent = hudOn ? 'SHOWN' : 'HIDDEN';
-      $('#telVoice').textContent = voiceSupported ? (voiceOn ? 'ON' : 'OFF') : 'N/A';
+      const lf = $('#lblFlip'); if (lf) lf.textContent = flipOn ? 'ON' : 'OFF';
+      const lt = $('#lblTheme'); if (lt) lt.textContent = THEME_BADGE[theme] || '시안';
+      const lh = $('#lblHud'); if (lh) lh.textContent = hudOn ? 'ON' : 'OFF';
+      const lv = $('#lblVoice'); if (lv) lv.textContent = voiceOn ? 'ON' : 'OFF';
+      if (bVoice) {
+        bVoice.disabled = !voiceSupported;
+        bVoice.title = voiceSupported ? '' : '이 브라우저는 음성 합성을 지원하지 않습니다';
+      }
+      const tn = $('#themeNowLabel'); if (tn) tn.textContent = THEME_LABELS[theme] || theme;
+      document.querySelectorAll('#ccThemeGrid [data-theme-opt]').forEach((b) => {
+        const on = b.dataset.themeOpt === theme;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const telE = $('#telTheme'); if (telE) telE.textContent = THEME_TEL[theme] || 'CYAN';
+      const telF = $('#telFlip'); if (telF) telF.textContent = flipOn ? 'ON · 45°' : 'OFF';
+      const telH = $('#telHud'); if (telH) telH.textContent = hudOn ? 'SHOWN' : 'HIDDEN';
+      const telV = $('#telVoice'); if (telV) telV.textContent = voiceSupported ? (voiceOn ? 'ON' : 'OFF') : 'N/A';
     }
 
     // ───────────────────────── toast
@@ -1255,6 +2280,7 @@
       state = s;
       stateSince = performance.now();
       const name = STATE_NAMES[s];
+      try { root.dataset.state = name; } catch (_) {}
       if (stateLabel) stateLabel.textContent = (s === ST.METRONOME) ? ('METRONOME · ' + bpm + ' BPM') : name;
       const telState = $('#telState');
       if (telState) telState.textContent = name;
@@ -1433,6 +2459,7 @@
         if (stateLabel) stateLabel.textContent = 'METRONOME · ' + bpm + ' BPM';
         if (capText) capText.textContent = bpm + ' BPM · 4/4';
       }
+      try { ccSyncMetroUi(); } catch (_) {}
       return bpm;
     }
 
@@ -1489,6 +2516,7 @@
       if (capLive) capLive.textContent = '메트로놈 ' + bpm + ' 비피엠, 정지할 때까지 계속 울립니다.';
       if (capText) capText.textContent = bpm + ' BPM · 4/4';
       cap.classList.add('show');
+      try { ccSyncMetroUi(true); } catch (_) {}
     }
 
     function stopMetronome(silent) {
@@ -1503,6 +2531,7 @@
         }
       }, 260);
       if (was && !silent) toast('메트로놈 정지');
+      try { ccSyncMetroUi(true); } catch (_) {}
       return was;
     }
 
@@ -1536,6 +2565,8 @@
       setMetroBpm(nb);
       store.set('jarvis.bpm', String(nb));
       if (!metro) startMetronome(nb);
+      const ccTap = $('#ccTap');
+      if (ccTap) { ccTap.classList.add('flash'); setTimeout(() => ccTap.classList.remove('flash'), 140); }
     }
 
     // ───────────────────────── dates · text helpers
@@ -1829,11 +2860,11 @@
       // 캘린더 규칙: 제목이 "[x]"로 시작하는 줄은 취소·제외된 일정이라 목록에서 뺍니다.
       const active = (x) => x && (x.name || x.title) && !/^\s*\[x\]/i.test(String(x.title || ''));
       const cal = (t.calendarItems || []).filter(active).map((x) => ({
-        name: x.name || x.title, subject: x.subject || '', cycle: x.cycle || '', level: x.level || '', kind: x.kind || '수업', title: x.title || ''
+        name: x.name || x.title, studentId: x.studentId || '', subject: x.subject || '', cycle: x.cycle || '', level: x.level || '', kind: x.kind || '수업', title: x.title || '', token: x.token || ''
       }));
       if (cal.length) return cal;
       return (t.erpItems || []).filter(active).map((x) => ({
-        name: x.name || x.studentName, subject: x.subject || '', cycle: x.cycle || '', level: x.level || '', kind: x.kind || '수업', title: x.calendarTitle || ''
+        name: x.name || x.studentName, studentId: x.studentId || '', subject: x.subject || '', cycle: x.cycle || '', level: x.level || '', kind: x.kind || '수업', title: x.calendarTitle || '', token: x.token || ''
       }));
     }
 
@@ -1852,13 +2883,19 @@
       }
       items.slice(0, 6).forEach((it, idx) => {
         const li = document.createElement('li');
-        if (idx === 0) li.className = 'hi';
+        li.className = (idx === 0 ? 'hi ' : '') + 'cc-class-row';
+        li.dataset.name = it.name || '';
+        if (it.studentId) li.dataset.studentId = it.studentId;
+        li.dataset.kind = it.kind || '수업';
+        li.title = '눌러서 학생 상세 보기';
         const t = document.createElement('span'); t.className = 't'; t.textContent = pad2(idx + 1);
         const n = document.createElement('span'); n.className = 'n'; n.textContent = it.name || '이름 없음';
         const tag = [it.kind !== '수업' ? it.kind : '', it.subject, it.level].filter(Boolean).join(' · ');
         if (tag) { const em = document.createElement('em'); em.textContent = tag; n.appendChild(em); }
-        li.appendChild(t); li.appendChild(n); ol.appendChild(li);
+        const sd = document.createElement('span'); sd.className = 'sched-badge'; sd.textContent = '';
+        li.appendChild(t); li.appendChild(n); li.appendChild(sd); ol.appendChild(li);
       });
+      try { ccAnnotateTodayList(); } catch (_) {}
     }
 
     async function refreshSchedule(date, mode) {
@@ -1944,6 +2981,8 @@
       updateBrand();
       const unpaid = ((ent && ent.lists && ent.lists.unpaid) || []).length;
       toast('스틱스 ERP 최신 데이터로 동기화' + (results[2] ? ' · ' + new Date().toLocaleTimeString('ko-KR', { hour12: false }) : ''));
+      try { ccShowBanner('✅ 스틱스 ERP 동기화 완료 · 오늘 수업 ' + items.length + '건 · 미납 ' + unpaid + '명', 'ok'); } catch (_) {}
+      try { if (ent) { CC.ent = ent; CC.entAt = Date.now(); } CC.monthlyCache = { month: '', data: null, at: 0 }; CC.settleAt = 0; ccRefreshActiveView(true); } catch (_) {}
       return { reply: '스틱스 ERP 최신 데이터로 동기화했습니다. 오늘 수업 ' + items.length + '건, 미납 ' + unpaid + '명입니다.' };
     }
 
@@ -2025,6 +3064,7 @@
     // "[학생이름] 정보" 종합 브리핑: 수강권·잔여회차·미납 + 최근 AFTER 일지·다음 곡
     async function replyStudentInfoFor(s) {
       setLastStudent(s);
+      try { ccOpenStudent(s); } catch (_) {}
       const name = s.displayName || s.name || '학생';
       let L = null;
       try { L = await fetchLatestLesson(s.studentId); } catch (_) {}
@@ -2440,7 +3480,7 @@
       save.type = 'button'; save.id = 'briefSaveAfter';
       save.addEventListener('click', async () => {
         const r = await confirmAfterSave();
-        if (r && r.reply) speakResponse(r.reply);
+        ccAfterConfirmResult(r);
       });
       const cancel = mkEl('button', 'brief-btn', '취소');
       cancel.type = 'button'; cancel.id = 'briefCancelAfter';
@@ -2544,6 +3584,18 @@
       showAfterConfirmCard();
       return '확인 카드에 반영했어요. ' + parts.join(', ') + '. 확인 후 "저장해"라고 말하거나 카드의 저장 버튼을 눌러 주세요.';
     }
+    // 특정 AFTER 일지(과거 타임라인 항목 포함)를 수정 카드로 엽니다.
+    function openAfterEditForLesson(s, L) {
+      const name = (s && (s.displayName || s.name)) || '학생';
+      if (s) setLastStudent(s);
+      pendingAfter = {
+        at: Date.now(), draftAt: 0, studentId: (s && s.studentId) || '', name: name, subject: (s && s.subject) || (L && L.subject) || '',
+        lessonDate: (L && L.date) || ymd(new Date()), lessonId: (L && (L.lessonId || L.afterId)) || '', mode: 'edit',
+        fields: afterFieldsFromLesson(L || {}), content: (L && L.teacherMemo) || ''
+      };
+      showAfterConfirmCard();
+      return { reply: name + ' 님의 ' + pendingAfter.lessonDate + ' AFTER 일지를 불러왔어요. 어떤 항목을 바꿀까요? 예: 다음 곡을 ~로 바꿔줘. 카드를 터치해서 직접 고쳐도 됩니다.' };
+    }
     async function startAfterEdit(s) {
       const name = s.displayName || s.name || '학생';
       setLastStudent(s);
@@ -2551,14 +3603,18 @@
       if (!hist.length) {
         return { reply: name + ' 님은 아직 AFTER 일지가 없어서 수정할 일지가 없어요. 새로 기록하려면 "' + name + ' 오늘 일지 기록해 줘: ..."라고 말해 주세요.' };
       }
-      const L = hist[0];
+      return openAfterEditForLesson(s, hist[0]);
+    }
+    // 새 AFTER 일지(빈 초안) 카드를 학생 상세의 '일지 작성' 버튼으로 엽니다.
+    function openNewAfterCard(s) {
+      const name = (s && (s.displayName || s.name)) || '학생';
+      if (s) setLastStudent(s);
       pendingAfter = {
-        at: Date.now(), draftAt: 0, studentId: s.studentId, name: name, subject: s.subject || L.subject || '',
-        lessonDate: L.date || ymd(new Date()), lessonId: L.lessonId || L.afterId || '', mode: 'edit',
-        fields: afterFieldsFromLesson(L), content: L.teacherMemo || ''
+        at: Date.now(), draftAt: 0, studentId: (s && s.studentId) || '', name: name, subject: (s && s.subject) || '',
+        lessonDate: ymd(new Date()), lessonId: '', mode: 'new', fields: { teacherMemo: '' }, content: ''
       };
       showAfterConfirmCard();
-      return { reply: name + ' 님의 ' + pendingAfter.lessonDate + ' AFTER 일지를 불러왔어요. 어떤 항목을 바꿀까요? 예: 다음 곡을 ~로 바꿔줘. 카드를 터치해서 직접 고쳐도 됩니다.' };
+      return { reply: name + ' 님 오늘 일지 작성 카드를 열었습니다. 카드에 입력하거나 🎙(Ctrl+M)으로 받아쓰기한 뒤 저장해 주세요.' };
     }
     async function replyAfterEditStart(text) {
       const ent = await getEnterprise();
@@ -2612,10 +3668,16 @@
         }
         afterCache.delete(String(p.studentId));
         pendingAfter = null;
+        try { ccAfterJournalSaved(p); } catch (_) {}
         if (status) { status.textContent = (p.mode === 'assign' ? '다음 수업곡을 저장했습니다' : (p.mode === 'edit' ? 'ERP AFTER 일지를 수정 저장했습니다' : 'ERP AFTER 일지에 저장했습니다')) + (lessonId ? ' · ' + lessonId : '') + '.'; status.className = 'brief-status ok'; }
         if (btn) btn.hidden = true;
         const cb = $('#briefCancelAfter'); if (cb) cb.textContent = '닫기';
-        toast(p.mode === 'assign' ? '다음 수업곡을 저장했습니다' : (p.mode === 'edit' ? 'ERP 일지를 수정했습니다' : 'ERP에 저장했습니다'));
+        const doneTxt = p.mode === 'assign'
+          ? (p.name + ' 님 다음 수업곡 배정 완료!')
+          : (p.name + ' 님 ' + p.lessonDate + ' AFTER 일지 ' + (p.mode === 'edit' ? '수정 저장' : '저장') + ' 완료!');
+        if (state === ST.THINKING) setState(ST.STANDBY);
+        ccShowBanner('✅ ' + doneTxt, 'ok');
+        toast('✅ ' + doneTxt, 3200);
         if (p.mode === 'assign') return { ok: true, reply: p.name + ' 님 다음 수업곡을 ' + clip(p.fields.nextSong, 60) + '(으)로 저장했습니다.' };
         return { ok: true, reply: p.name + ' 님 일지를 스틱스 ERP에 ' + (p.mode === 'edit' ? '수정 저장' : '저장') + '했습니다.' };
       } catch (e) {
@@ -2623,6 +3685,7 @@
         if (status) { status.textContent = '저장 실패: ' + msg + (p.draftAt ? ' — 로컬 초안은 그대로 남아 있습니다.' : ''); status.className = 'brief-status err'; }
         if (btn) { btn.disabled = false; btn.textContent = p.mode === 'assign' ? '곡 배정 저장' : (p.mode === 'edit' ? 'ERP에 수정 저장' : 'ERP에 저장'); }
         toast('ERP 저장 실패', 2600);
+        ccShowBanner('❌ ' + p.name + ' 님 일지 저장 실패 — ' + msg, 'err');
         return { ok: false, reply: 'ERP 저장에 실패했습니다. ' + msg };
       } finally {
         afterSaving = false;
@@ -4572,7 +5635,7 @@
       const actions = mkEl('div', 'brief-actions');
       const go = mkEl('button', 'brief-btn primary', '동기화 실행');
       go.type = 'button'; go.id = 'briefRunSync';
-      go.addEventListener('click', async () => { const r = await runPendingSync(); if (r && r.reply) speakResponse(r.reply); });
+      go.addEventListener('click', async () => { const r = await runPendingSync(); ccAfterConfirmResult(r); });
       const cancel = mkEl('button', 'brief-btn', '취소');
       cancel.type = 'button'; cancel.id = 'briefCancelSync';
       cancel.addEventListener('click', () => { const r = cancelPendingSync(); if (r && r.reply) speakResponse(r.reply); });
@@ -4615,18 +5678,15 @@
         const dup = results.filter((r) => r && r.duplicate).length;
         const skipped = results.filter((r) => r && r.skipped && !r.ok).length;
         const review = results.filter((r) => r && r.review).length;
-        clearErpCaches();
-        try {
-          const todayKey = ymd(new Date());
-          await Promise.all([fetchEnterpriseFresh(), fetchDayFresh(todayKey)]);
-          if (p.date !== todayKey) { try { await fetchDayFresh(p.date); } catch (_) {} }
-          const tItems = dayItemsFrom(cache.day.get(todayKey) && cache.day.get(todayKey).data);
-          renderSchedulePanel('TODAY · 오늘 ' + dateShort(new Date()), tItems.length + ' SESSIONS', tItems, '오늘 예정된 일정이 없습니다');
-        } catch (_) {}
+        // 체감 속도: 전체 시트를 순차 재조회(await)하지 않고, 부분 무효화 + 백그라운드 갱신만 겁니다.
+        try { ccAfterSyncSaved(p); } catch (_) { try { clearErpCaches(); } catch (_) {} }
         if (status) { status.textContent = '캘린더 동기화 완료 · 캘린더 이벤트 ' + events + '건'; status.className = 'brief-status ok'; }
         if (btn) btn.hidden = true;
         const cb = $('#briefCancelSync'); if (cb) cb.textContent = '닫기';
-        toast('캘린더 동기화 완료');
+        const doneTxt = (p.scope === 'student' ? p.name + ' 님 ' + p.date + ' ' : p.date + ' ') + '캘린더 동기화 완료! · 이벤트 ' + events + '건';
+        if (state === ST.THINKING) setState(ST.STANDBY);
+        ccShowBanner('✅ ' + doneTxt, 'ok');
+        toast('✅ ' + doneTxt, 3200);
         let reply = (p.scope === 'student' ? p.name + ' 님 ' + p.date + ' 캘린더 동기화를 실행했습니다.' : p.date + ' 캘린더 동기화를 실행했습니다.') + ' 캘린더 이벤트 ' + events + '건';
         const bits = [];
         if (applied) bits.push('반영 ' + applied + '건');
@@ -4641,6 +5701,7 @@
         if (status) { status.textContent = '동기화 실패: ' + msg; status.className = 'brief-status err'; }
         if (btn) { btn.disabled = false; btn.textContent = '동기화 실행'; }
         toast('동기화 실패', 2600);
+        ccShowBanner('❌ ' + (p.scope === 'student' ? p.name + ' 님 ' : '') + '캘린더 동기화 실패 — ' + msg, 'err');
         return { ok: false, reply: '캘린더 동기화에 실패했습니다. ' + msg };
       } finally { syncing = false; }
     }
@@ -4917,7 +5978,7 @@
             pendingCalendar.candidates = [];
             pendingCalendar.at = Date.now();
             const r = await runPendingCalendar();
-            if (r && r.reply) speakResponse(r.reply);
+            ccAfterConfirmResult(r);
           });
           item.appendChild(pick);
           return item;
@@ -4927,7 +5988,7 @@
       const actions = mkEl('div', 'brief-actions');
       const go = mkEl('button', 'brief-btn primary', '실행');
       go.type = 'button'; go.id = 'briefRunCal';
-      go.addEventListener('click', async () => { const r = await runPendingCalendar(); if (r && r.reply) speakResponse(r.reply); });
+      go.addEventListener('click', async () => { const r = await runPendingCalendar(); ccAfterConfirmResult(r); });
       if (p.noMatch) { go.disabled = true; go.hidden = true; }
       else if (p.candidates && p.candidates.length) { go.disabled = true; }
       const cancel = mkEl('button', 'brief-btn', p.noMatch ? '닫기' : '취소');
@@ -4986,6 +6047,7 @@
             const st = $('#briefCalStatus');
             if (st) { st.textContent = msg; st.className = 'brief-status err'; }
             toast('일정이 여러 건이라 후보를 골라야 합니다', 2600);
+            ccShowBanner('⚠️ ' + p.name + ' 님 ' + calActionShort(p.action) + ' — 일정이 여러 건입니다. 카드에서 일정을 골라 주세요.', 'err');
             return { ok: false, reply: msg + ' 카드에서 실행할 일정을 골라 주세요.' };
           }
           if (code === 'NO_MATCH') {
@@ -4996,16 +6058,18 @@
             const st2 = $('#briefCalStatus');
             if (st2) { st2.textContent = msg; st2.className = 'brief-status err'; }
             toast('일치하는 일정이 없습니다', 2600);
+            ccShowBanner('❌ ' + p.name + ' 님 ' + calActionShort(p.action) + ' 실패 — ' + msg, 'err');
             return { ok: false, reply: msg };
           }
           pendingCalendar.at = Date.now();
           if (status) { status.textContent = '실행 실패: ' + msg; status.className = 'brief-status err'; }
           if (btn) { btn.disabled = false; btn.textContent = '실행'; }
           toast('캘린더 수정 실패', 2600);
+          ccShowBanner('❌ ' + p.name + ' 님 ' + calActionShort(p.action) + ' 실패 — ' + msg, 'err');
           return { ok: false, reply: '캘린더 수정에 실패했습니다. ' + msg };
         }
-        clearErpCaches();
-        try { erp4Reset(); } catch (_) {}
+        // 체감 속도: 전체 캐시 clear 대신 영향 날짜만 부분 무효화 + 백그라운드 갱신(응답을 기다리지 않음)
+        try { ccInvalidateForCalendar(p); } catch (_) { try { clearErpCaches(); erp4Reset(); } catch (_) {} }
         pendingCalendar = null;
         const after = (res && res.after) || {};
         const syncInfo = res && res.sync ? res.sync : (res && Array.isArray(res.syncs) && res.syncs.length ? res.syncs[res.syncs.length - 1] : null);
@@ -5016,7 +6080,10 @@
         }
         if (btn) btn.hidden = true;
         const cb = $('#briefCancelCal'); if (cb) cb.textContent = '닫기';
-        toast('캘린더 수정 완료');
+        const doneTxt = ccCalDoneText(p, after);
+        if (state === ST.THINKING) setState(ST.STANDBY);
+        ccShowBanner((syncFailed ? '⚠️ ' : '✅ ') + doneTxt + (syncFailed ? ' · ERP 동기화 확인 필요' : ''), syncFailed ? 'err' : 'ok');
+        toast((syncFailed ? '⚠️ ' : '✅ ') + doneTxt, 3200);
         const reply = (res && res.message ? res.message : p.name + ' 님 캘린더를 수정했습니다.')
           + (after && after.title ? ' 일정: ' + after.title : '')
           + (syncInfo ? (syncFailed ? ' — ERP 동기화는 실패했습니다.' : ' — ERP 동기화까지 완료했습니다.') : '');
@@ -5026,6 +6093,7 @@
         if (status) { status.textContent = '실행 실패: ' + msg; status.className = 'brief-status err'; }
         if (btn) { btn.disabled = false; btn.textContent = '실행'; }
         toast('캘린더 수정 실패', 2600);
+        ccShowBanner('❌ ' + p.name + ' 님 ' + calActionShort(p.action) + ' 실패 — ' + msg, 'err');
         return { ok: false, reply: '캘린더 수정에 실패했습니다. ' + msg };
       } finally { calSavingNow = false; }
     }
@@ -5574,7 +6642,7 @@
         }
       }
       const name = (card && (card.displayName || card.name)) || idOrName;
-      if (card) setLastStudent(card);
+      if (card) { setLastStudent(card); try { ccOpenStudent(card); } catch (_) {} }
       const L = hist[0] || null;
       let prepay = 0;
       if (card) {
@@ -6433,7 +7501,7 @@
       const actions = mkEl('div', 'brief-actions');
       const go = mkEl('button', 'brief-btn primary', p.method + ' 완납 기록');
       go.type = 'button'; go.id = 'briefPayConfirm';
-      go.addEventListener('click', async () => { const r = await runPendingPayment(); if (r && r.reply) speakResponse(r.reply); });
+      go.addEventListener('click', async () => { const r = await runPendingPayment(); ccAfterConfirmResult(r); });
       const cancel = mkEl('button', 'brief-btn', '취소');
       cancel.type = 'button'; cancel.id = 'briefPayCancel';
       cancel.addEventListener('click', () => { const r = cancelPendingPayment(); if (r && r.reply) speakResponse(r.reply); });
@@ -6469,8 +7537,7 @@
         const res = await apiCall(p.legacy ? 'manual_legacy_payment' : 'manual_payment', payload, null, 35000);
         const st = (res && res.summary && res.summary.status) || (res && res.status) || (res && res.paymentStatus) || (res && res.alreadyPaid ? '이미 반영됨' : '완납');
         const pid = (res && (res.paymentId || (res.payment && res.payment.paymentId))) || '';
-        clearErpCaches();
-        erp4Reset();
+        try { ccAfterPaymentSaved(p); } catch (_) { try { clearErpCaches(); erp4Reset(); } catch (_) {} }
         pendingPayment = null;
         if (status) {
           status.textContent = (res && res.duplicate ? '이미 반영된 기록입니다 · ' : '완납 기록 완료 · ') + '결제 상태 ' + st + (pid ? ' · ' + pid : '');
@@ -6478,13 +7545,17 @@
         }
         if (btn) btn.hidden = true;
         const cb = $('#briefPayCancel'); if (cb) cb.textContent = '닫기';
-        toast(p.name + ' ' + p.method + ' ' + wonText(p.amount) + ' 완납 기록 완료');
+        const doneTxt = p.name + ' 님 ' + p.method + ' ' + wonText(p.amount) + ' 완납 기록 완료!';
+        if (state === ST.THINKING) setState(ST.STANDBY);
+        ccShowBanner('✅ ' + doneTxt, 'ok');
+        toast('✅ ' + doneTxt, 3200);
         return { ok: true, reply: p.name + ' 님 ' + p.method + ' ' + wonText(p.amount) + '원 완납 기록을 ERP에 반영했습니다. 결제 상태는 ' + st + '입니다.' };
       } catch (e) {
         const msg = (e && e.message) ? e.message : '기록하지 못했습니다.';
         if (status) { status.textContent = '기록 실패: ' + msg; status.className = 'brief-status err'; }
         if (btn) { btn.disabled = false; btn.textContent = p.method + ' 완납 기록'; }
         toast('완납 기록 실패', 2600);
+        ccShowBanner('❌ ' + p.name + ' 님 ' + p.method + ' 완납 기록 실패 — ' + msg, 'err');
         return { ok: false, reply: '완납 기록에 실패했습니다. ' + msg };
       } finally {
         payingNow = false;
@@ -7467,6 +8538,8 @@
 
     async function dispatch(text) {
       const c = text.toLowerCase().replace(/\s+/g, '');
+      // ── v6 커맨드센터: 음성/텍스트 명령을 해당 탭·학생 상세 화면과 연결 (카드·응답 로직은 그대로 진행)
+      try { ccVoiceRoute(text); } catch (_) {}
 
       // ── 5단계 캘린더 수정 확인 카드 대기 중: "실행해"·"처리해" / "취소"
       if (pendingCalendar) {
@@ -7879,16 +8952,16 @@
         return { reply: HELP };
       }
 
-      // ── 테마
-      if (/테마|색깔|색상|골드|금색|시안|블루|파랑/.test(c)) {
-        let nextTheme;
-        if (/골드|금색/.test(c)) nextTheme = 'gold';
-        else if (/시안|블루|파랑|청록/.test(c)) nextTheme = 'cyan';
-        else nextTheme = (theme === 'cyan') ? 'gold' : 'cyan';
-        theme = nextTheme;
-        store.set('jarvis.theme', theme);
-        applyFlags();
-        return { reply: theme === 'gold' ? '스틱스 골드 테마로 바꿨습니다.' : '시안 블루 테마로 바꿨습니다.' };
+      // ── 테마 (시안 자비스 · 스튜디오 골드 · 모노 블랙)
+      if (/테마|색깔|색상|골드|금색|시안|블루|파랑|청록|모노|민트|라임|블랙|흑백/.test(c)) {
+        let next;
+        if (/골드|금색|웜골드|브라스/.test(c)) next = 'gold';
+        else if (/시안|블루|파랑|청록/.test(c)) next = 'cyan';
+        else if (/모노|민트|라임|블랙|흑백/.test(c)) next = 'mono';
+        else next = nextTheme(theme);
+        const label = applyTheme(next);
+        const msg = { cyan: '시안 자비스 테마로 바꿨습니다.', gold: '스튜디오 골드 테마로 바꿨습니다.', mono: '모노 블랙 테마로 바꿨습니다.' };
+        return { reply: msg[theme] || (label + ' 테마로 바꿨습니다.') };
       }
 
       // ── 반사
@@ -8083,6 +9156,8 @@
       if (!metroCmd) abortMetro();
       if (recActive) stopRecognitionQuietly();
       setCaptionNow((source === 'voice' ? '🎙 ' : '💬 ') + text);
+      // 확인 카드 대기 중 "실행해·저장해·기록해" 등은 220ms 대기 전에 카드를 바로 '처리 중'으로 표시합니다.
+      try { ccMarkPendingBusy(text); } catch (_) {}
       // 메트로놈이 재생 중이고 메트로놈 조절 명령이면 METRONOME 상태를 그대로 유지합니다.
       if (!(metroCmd && metro)) setState(ST.THINKING);
       await wait(220);
@@ -8094,15 +9169,19 @@
         out = { reply: erpErrorReply(err) };
       }
       if (serial !== cmdSerial) return;
-      if (!out) return;
-      if (out.reply === null || out.reply === undefined) return;
+      if (!out || out.reply === null || out.reply === undefined) {
+        // 응답 문자열이 없어도 THINKING에 머물지 않도록 즉시 해제합니다.
+        if (state === ST.THINKING) setState(ST.STANDBY);
+        return;
+      }
       speakResponse(out.reply);
     }
 
     // ───────────────────────── mode presets
     const PRESETS = [
-      { theme: 'cyan', flip: false, hud: true,  name: '기본 · 시안 홀로그램' },
-      { theme: 'gold', flip: false, hud: true,  name: '스틱스 골드' },
+      { theme: 'cyan', flip: false, hud: true,  name: '기본 · 시안 자비스' },
+      { theme: 'gold', flip: false, hud: true,  name: '스튜디오 골드' },
+      { theme: 'mono', flip: false, hud: true,  name: '모노 블랙' },
       { theme: 'cyan', flip: true,  hud: true,  name: '45° 홀로그램 반사' },
       { theme: 'cyan', flip: false, hud: false, name: '순수 코어 · 아크릴 투사' }
     ];
@@ -8611,10 +9690,8 @@
     });
 
     $('#btnTheme').addEventListener('click', () => {
-      theme = (theme === 'cyan') ? 'gold' : 'cyan';
-      store.set('jarvis.theme', theme);
-      applyFlags();
-      toast(theme === 'gold' ? '스틱스 골드 테마' : '시안 블루 테마');
+      applyTheme(nextTheme(theme));
+      toast(THEME_LABELS[theme] + ' 테마');
     });
 
     $('#btnHud').addEventListener('click', () => {
@@ -8694,6 +9771,1423 @@
       if (spaceHeld) { spaceHeld = false; pttRelease('space', null); }
     });
 
+    // ═════════════════════════════════════════════════════════════════════
+    // COMMAND CENTER v6 — 4탭(오늘 · 학생·일지 · 곡·메트로놈 · 정산) + 학생 상세 3단 탭
+    // 읽기 전용 ERP 조회만 하며, 쓰기(완납 기록·일정 변경·문자)는 기존 확인 카드를 거칩니다.
+    // ═════════════════════════════════════════════════════════════════════
+    const CC = {
+      tab: 'today',
+      ent: null, entAt: 0,
+      todayItems: [], todayDone: {}, todaySeq: 0,
+      studentId: '', detailOpen: false, studentSub: 'after', studentFilter: 'all', studentQuery: '',
+      student: null,
+      after: {}, enroll: {}, att: {}, prepay: {}, seq: {}, loadedAt: {}, loading: {},
+      songDbReady: false, songQuery: '', songResults: [], songFilters: { level: '', genre: '', playlist: '', bpmBand: '' },
+      settleMonth: ymd(new Date()).slice(0, 7), settle: null, settleSeq: 0,
+      settleMonthShown: '', settleAt: 0, prepaySummaryCache: null,
+      deposits: null, depositsAt: 0, depositSeq: 0, depositsLoaded: false,
+      unpaidList: [],
+      monthlyCache: { month: '', data: null, at: 0 },
+      recentCache: null
+    };
+
+    function ccEl(tag, cls, text) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined && text !== null) n.textContent = text;
+      return n;
+    }
+    function ccMoneyWon(v) {
+      const n = Math.round(Number(v) || 0);
+      return '₩' + n.toLocaleString('ko-KR');
+    }
+    function ccStudentForItem(it, ent) {
+      if (!it) return null;
+      const students = ((ent && ent.lists && ent.lists.students) || []);
+      if (it.studentId) { const hit = findStudentById(ent, it.studentId); if (hit) return hit; }
+      const name = String(it.name || '').trim();
+      if (!name) return null;
+      for (let i = 0; i < students.length; i++) {
+        const s = students[i];
+        if (!s) continue;
+        const keys = [s.displayName, s.name, s.calendarName, s.nameAlias].filter(Boolean);
+        for (let k = 0; k < keys.length; k++) if (String(keys[k]) === name) return s;
+      }
+      return null;
+    }
+    function ccFindStudentByName(name, ent) {
+      return ccStudentForItem({ name: name }, ent || CC.ent || (cache.enterprise && cache.enterprise.data));
+    }
+    function ccFindSongBpm(text) {
+      const t = normSongText(text);
+      if (!t || !songDb.items || !songDb.items.length) return '';
+      for (let i = 0; i < songDb.items.length; i++) {
+        const s = songDb.items[i];
+        if (!s || !s.bpm) continue;
+        const title = normSongText(s.title);
+        if (title.length >= 2 && t.indexOf(title) >= 0) return String(s.bpm);
+      }
+      return '';
+    }
+    function ccSplitList(v) {
+      return String(v || '').split(/\n+|;\s*|\s*[•·]\s*/).map((x) => x.replace(/^[\s\-–—*]+/, '').trim()).filter(Boolean);
+    }
+    function ccSubFromText(text) {
+      const c = String(text || '').toLowerCase().replace(/\s+/g, '');
+      if (/출석|출결/.test(c)) return 'attendance';
+      if (/수강권|수강증|등록정보|등록내역|수강정보|결제|완납/.test(c)) return 'ticket';
+      return 'after';
+    }
+
+    // ── 탭 전환 ──
+    function ccSetTab(tab, opts) {
+      const o = opts || {};
+      if (['today', 'students', 'songs', 'settle'].indexOf(tab) < 0) tab = 'today';
+      const changed = CC.tab !== tab;
+      CC.tab = tab;
+      const app = $('#app'); if (app) app.dataset.tab = tab;
+      document.querySelectorAll('.cc-view').forEach((v) => v.classList.toggle('active', v.dataset.view === tab));
+      document.querySelectorAll('#ccNav .cc-tab').forEach((b) => {
+        const on = b.dataset.tab === tab;
+        b.classList.toggle('active', on);
+        if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      });
+      if (o.silent) return;
+      if (!o.keepScroll) { const v = $('#view-' + tab); if (v) v.scrollTop = 0; }
+      if (tab === 'today') ccLoadToday({ renderList: !o.initial });
+      if (tab === 'students') {
+        if (!CC.detailOpen) ccShowDetailPane(false);
+        ccRenderStudents();
+        ccEnsureEnterprise();
+      }
+      if (tab === 'songs') {
+        if (songDb.items && songDb.items.length) CC.songDbReady = true;
+        ccRenderSongs();
+        if (!o.noSongLoad) ccEnsureSongDb();
+      }
+      if (tab === 'settle') ccLoadSettle(CC.settleMonth);
+      try { resize(); fitBriefCard(); } catch (_) {}
+    }
+
+    // ── 오늘 탭 ──
+    function ccAnnotateTodayList() {
+      const ol = $('#schedList'); if (!ol) return;
+      const rows = Array.from(ol.querySelectorAll('li.cc-class-row'));
+      if (!rows.length) return;
+      const ent = CC.ent || (cache.enterprise && cache.enterprise.data);
+      rows.forEach((li, idx) => {
+        const it = CC.todayItems && CC.todayItems[idx] ? CC.todayItems[idx] : { name: li.dataset.name, studentId: li.dataset.studentId, kind: li.dataset.kind };
+        const st = ccStudentForItem(it, ent);
+        if (st && st.studentId) li.dataset.studentId = st.studentId;
+        const done = !!(st && CC.todayDone[String(st.studentId)]);
+        li.classList.toggle('done', done);
+        li.classList.toggle('upcoming', !done);
+        const badge = li.querySelector('.sched-badge');
+        if (badge) badge.textContent = done ? '완료' : '예정';
+      });
+    }
+
+    function ccRenderTodayKpis(today, unpaid, monthly) {
+      const kToday = $('#kpiTodayCount'), kTodaySub = $('#kpiTodaySub');
+      const kUnp = $('#kpiUnpaidCount'), kUnpSub = $('#kpiUnpaidSub');
+      const kRevLab = $('#kpiRevenueLabel'), kRevVal = $('#kpiRevenueVal'), kRevSub = $('#kpiRevenueSub');
+      if (today) {
+        if (kToday) kToday.textContent = String(today.total);
+        if (kTodaySub) kTodaySub.textContent = today.total ? ('완료 ' + today.done + ' · 예정 ' + today.upcoming) : '오늘 잡힌 수업이 없습니다';
+      } else {
+        if (kToday) kToday.textContent = '—';
+        if (kTodaySub) kTodaySub.textContent = isConfigured() ? '수업 일정을 불러오는 중' : 'ERP 키를 입력하면 표시됩니다';
+      }
+      if (unpaid) {
+        if (kUnp) { kUnp.textContent = ''; kUnp.appendChild(document.createTextNode(String(unpaid.count))); const sm = ccEl('small', '', '건'); kUnp.appendChild(sm); }
+        if (kUnpSub) kUnpSub.textContent = unpaid.sum > 0 ? ('합계 ' + wonText(unpaid.sum)) : '수강료 미입금 없음';
+      } else if (kUnp) { kUnp.textContent = '—'; }
+      const month = ymd(new Date()).slice(0, 7);
+      const rv = monthly && monthly.revenue ? monthly.revenue : null;
+      if (kRevLab) kRevLab.textContent = Number(month.slice(5, 7)) + '월 매출';
+      if (rv) {
+        if (kRevVal) kRevVal.textContent = ccMoneyWon(rv.total);
+        if (kRevSub) kRevSub.textContent = '실제수납 ' + wonText(rv.attributedCollected || 0);
+      } else {
+        if (kRevVal) kRevVal.textContent = '—';
+        if (kRevSub) kRevSub.textContent = '발생매출';
+      }
+    }
+
+    function ccRenderRecentLessons(list) {
+      const box = $('#ccRecentLessons'); if (!box) return;
+      box.innerHTML = '';
+      if (!list || !list.length) {
+        box.appendChild(ccEl('div', 'cc-empty', '최근 레슨 일지가 없습니다. 학생을 열어 일지를 작성하면 여기에 쌓입니다.'));
+        return;
+      }
+      list.forEach((x) => {
+        const s = x.s || {}, L = x.L || {};
+        const card = ccEl('div', 'cc-lesson');
+        card.dataset.studentId = s.studentId || '';
+        card.appendChild(ccEl('div', 'cc-lesson-ico', '🎵'));
+        const body = ccEl('div', 'cc-lesson-body');
+        const top = ccEl('div', 'cc-lesson-top');
+        top.appendChild(ccEl('b', '', s.displayName || s.name || '학생'));
+        top.appendChild(ccEl('span', 'cc-pill ok', '완료'));
+        body.appendChild(top);
+        const meta = [s.subject, s.level, s.cycle].filter(Boolean).join(' · ');
+        if (meta) body.appendChild(ccEl('div', 'cc-lesson-sub', meta));
+        if (L.currentSong) {
+          const tags = ccEl('div', 'cc-lesson-tags');
+          const songTag = ccEl('span', 'cc-tag', L.currentSong); songTag.title = L.currentSong; tags.appendChild(songTag);
+          const bpm = ccFindSongBpm(L.currentSong);
+          if (bpm) tags.appendChild(ccEl('span', 'cc-tag num', 'BPM ' + bpm));
+          else if (L.difficulty) tags.appendChild(ccEl('span', 'cc-tag amber', L.difficulty));
+          tags.appendChild(ccEl('span', 'cc-lesson-date', L.date || ''));
+          body.appendChild(tags);
+        }
+        const memo = L.homework || L.improve || L.teacherMemo || L.nextSuggestion || '';
+        if (memo) body.appendChild(ccEl('div', 'cc-lesson-memo', memo));
+        card.appendChild(body);
+        box.appendChild(card);
+      });
+    }
+
+    // 캐시에 있는 데이터로 오늘 탭(KPI·오늘 수업 뱃지·최근 레슨)을 0ms에 먼저 그립니다.
+    function ccRenderTodayFromCache(renderList) {
+      const today = new Date();
+      const todayStr = ymd(today);
+      const ent = CC.ent || (cache.enterprise && cache.enterprise.data);
+      const dh = cache.day.get(todayStr);
+      if (!ent && !(dh && dh.data)) return false;
+      const items = dayItemsFrom(dh && dh.data);
+      CC.todayItems = items;
+      if (renderList && dh && dh.data) renderSchedulePanel('TODAY · 오늘 ' + dateShort(today), items.length + ' SESSIONS', items, '오늘 예정된 일정이 없습니다');
+      ccAnnotateTodayList();
+      const doneCount = items.filter((it) => { const st = ccStudentForItem(it, ent); return !!(st && CC.todayDone[String(st.studentId)]); }).length;
+      const unpaid = ((ent && ent.lists && ent.lists.unpaid) || []).filter(Boolean);
+      const unpaidSum = unpaid.reduce((a, x) => a + Number(x.unpaidAmount || 0), 0);
+      const month = todayStr.slice(0, 7);
+      const monthly = (CC.monthlyCache && CC.monthlyCache.month === month) ? CC.monthlyCache.data : null;
+      ccRenderTodayKpis({ total: items.length, done: doneCount, upcoming: Math.max(0, items.length - doneCount) }, { count: unpaid.length, sum: unpaidSum }, monthly);
+      if (CC.recentCache) ccRenderRecentLessons(CC.recentCache);
+      return true;
+    }
+    async function ccLoadToday(opts) {
+      const o = opts || {};
+      if (!isConfigured()) { ccRenderTodayKpis(null, null, null); return; }
+      const seq = ++CC.todaySeq;
+      const today = new Date();
+      const todayStr = ymd(today);
+      // 0ms: 지금 가진 캐시로 즉시 렌더 → 아래에서 백그라운드 최신화
+      ccRenderTodayFromCache(!!o.renderList);
+      let ent = null, dayData = null;
+      try { ent = await getEnterprise(); } catch (_) { ent = null; }
+      try { dayData = await getDay(todayStr); } catch (_) { dayData = null; }
+      if (seq !== CC.todaySeq) return;
+      if (ent) { CC.ent = ent; CC.entAt = Date.now(); }
+      const monthKey = todayStr.slice(0, 7);
+      let monthly = null;
+      if (CC.monthlyCache && CC.monthlyCache.month === monthKey && CC.monthlyCache.data && (Date.now() - CC.monthlyCache.at < 45000)) {
+        monthly = CC.monthlyCache.data;
+      } else {
+        try { monthly = await apiCall('monthly_business_context_safe_v1', { month: monthKey }, null, 30000); if (monthly) CC.monthlyCache = { month: monthKey, data: monthly, at: Date.now() }; } catch (_) { monthly = null; }
+      }
+      if (seq !== CC.todaySeq) return;
+      // 그 사이 백그라운드에서 오늘 일정이 갱신됐으면 가장 최신 캐시를 사용합니다.
+      const dh = cache.day.get(todayStr);
+      if (dh && dh.data) dayData = dh.data;
+      const items = dayItemsFrom(dayData || {});
+      CC.todayItems = items;
+      if (o.renderList) {
+        renderSchedulePanel('TODAY · 오늘 ' + dateShort(today), items.length + ' SESSIONS', items, '오늘 예정된 일정이 없습니다');
+      }
+      // 오늘 수업 학생 + 최근 레슨 학생의 최신 AFTER 로 완료/예정과 최근 레슨 히스토리를 만듭니다.
+      const cand = [], seen = {};
+      items.forEach((it) => { const st = ccStudentForItem(it, ent); if (st && st.studentId && !seen[st.studentId]) { seen[st.studentId] = 1; cand.push(st); } });
+      const recents = ((ent && ent.lists && ent.lists.students) || [])
+        .filter((s) => s && s.studentId && s.recentLessonDate && !seen[s.studentId])
+        .sort((a, b) => String(b.recentLessonDate).localeCompare(String(a.recentLessonDate)))
+        .slice(0, 4);
+      recents.forEach((s) => { if (!seen[s.studentId]) { seen[s.studentId] = 1; cand.push(s); } });
+      const lessons = await Promise.all(cand.slice(0, 8).map(async (s) => {
+        try { const L = await fetchLatestLesson(s.studentId); return { s: s, L: L || null }; } catch (_) { return { s: s, L: null }; }
+      }));
+      if (seq !== CC.todaySeq) return;
+      CC.todayDone = {};
+      lessons.forEach((x) => { if (x.L && x.L.date === todayStr) CC.todayDone[String(x.s.studentId)] = true; });
+      ccAnnotateTodayList();
+      const doneCount = items.filter((it) => { const st = ccStudentForItem(it, ent); return !!(st && CC.todayDone[String(st.studentId)]); }).length;
+      const unpaid = ((ent && ent.lists && ent.lists.unpaid) || []).filter(Boolean);
+      const unpaidSum = unpaid.reduce((a, x) => a + Number(x.unpaidAmount || 0), 0);
+      ccRenderTodayKpis({ total: items.length, done: doneCount, upcoming: Math.max(0, items.length - doneCount) }, { count: unpaid.length, sum: unpaidSum }, monthly);
+      const recentList = lessons.filter((x) => x.L && x.L.date)
+        .sort((a, b) => String(b.L.date).localeCompare(String(a.L.date)))
+        .slice(0, 5);
+      CC.recentCache = recentList;
+      ccRenderRecentLessons(recentList);
+    }
+
+    function ccEnsureEnterprise() {
+      if (!isConfigured()) { ccRenderStudents(); return Promise.resolve(null); }
+      const cached = CC.ent || (cache.enterprise && cache.enterprise.data);
+      if (cached && CC.tab === 'students' && !CC.listRendered) ccRenderStudents();
+      return getEnterprise().then((ent) => { if (ent) { CC.ent = ent; CC.entAt = Date.now(); } if (CC.tab === 'students') ccRenderStudents(); return ent; }).catch(() => null);
+    }
+
+    // ── 학생 목록 ──
+    function ccRenderStudents() {
+      const wrap = $('#ccStudentList'); if (!wrap) return;
+      CC.listRendered = true;
+      const ent = CC.ent || (cache.enterprise && cache.enterprise.data);
+      const students = ((ent && ent.lists && ent.lists.students) || []).filter((s) => s && !isHiddenStudent(s));
+      const practice = ((ent && ent.lists && ent.lists.practiceRoomCustomers) || []).filter(Boolean);
+      const f = CC.studentFilter;
+      let list = students;
+      if (f === 'practice') list = practice;
+      else if (f === 'active') list = students.filter((s) => String(s.status || '') === '진행중');
+      else if (f === 'unpaid') list = students.filter((s) => isBadPay(s) || Number(s.unpaidAmount || 0) > 0);
+      else if (f === 'hold') list = students.filter((s) => /홀드|보류/.test(String(s.status || '')));
+      const q = normSongText(CC.studentQuery);
+      if (q) {
+        list = list.filter((s) => {
+          const hay = normSongText([s.displayName, s.name, s.calendarName, s.nameAlias, s.subject, s.level, s.cycle, s.paymentStatus, s.status, s.phone, s.parentPhone].join(' '));
+          return hay.indexOf(q) >= 0;
+        });
+      }
+      const cnt = $('#ccStudentCount'); if (cnt) cnt.textContent = ent ? (list.length + '명') : '';
+      wrap.innerHTML = '';
+      if (!ent) {
+        wrap.appendChild(ccEl('div', 'cc-empty', isConfigured() ? '학생 목록을 불러오는 중…' : '설정에서 ERP 관리자 키를 입력하면 학생 목록이 표시됩니다'));
+        return;
+      }
+      if (!list.length) {
+        wrap.appendChild(ccEl('div', 'cc-empty', f === 'practice' ? '연습실 고객이 없습니다' : (q ? '검색 결과가 없습니다' : '조건에 맞는 학생이 없습니다')));
+        return;
+      }
+      list.forEach((s) => {
+        const row = ccEl('div', 'cc-stu');
+        row.dataset.studentId = String(s.studentId || '');
+        row.setAttribute('role', 'button');
+        row.tabIndex = 0;
+        const name = s.displayName || s.name || '이름 없음';
+        row.appendChild(ccEl('div', 'cc-avatar', name.slice(0, 1)));
+        const main = ccEl('div', 'cc-stu-main');
+        const top = ccEl('div', 'cc-stu-top');
+        top.appendChild(ccEl('b', '', name));
+        if (isBadPay(s) || Number(s.unpaidAmount || 0) > 0) top.appendChild(ccEl('span', 'cc-pill warn', s.paymentStatus || '미납'));
+        else if (s.paymentStatus === '완납') top.appendChild(ccEl('span', 'cc-pill ok', '완납'));
+        if (s.status && s.status !== '진행중') top.appendChild(ccEl('span', 'cc-pill dim', s.status));
+        if (s.practiceRoomOnly) top.appendChild(ccEl('span', 'cc-pill dim', '연습실'));
+        main.appendChild(top);
+        const subBits = [s.subject, s.cycle, s.level].filter(Boolean).join(' · ') || (s.practiceRoomOnly ? '연습실 고객' : '과정 정보 없음');
+        const sub = ccEl('div', 'cc-stu-sub', subBits);
+        main.appendChild(sub);
+        row.appendChild(main);
+        const right = ccEl('div', 'cc-stu-right');
+        if (typeof s.left === 'number' && s.total) {
+          right.appendChild(ccEl('span', 'cc-stu-left' + (s.left <= 1 ? ' warn' : ''), s.left + ' / ' + s.total + '회'));
+        }
+        if (Number(s.unpaidAmount || 0) > 0) right.appendChild(ccEl('span', 'cc-stu-paid', '미납 ' + wonText(s.unpaidAmount)));
+        else if (s.paymentStatus && !(typeof s.left === 'number' && s.total)) right.appendChild(ccEl('span', 'cc-stu-paid', s.paymentStatus));
+        row.appendChild(right);
+        wrap.appendChild(row);
+      });
+    }
+
+    // ── 학생 상세 ──
+    function ccShowDetailPane(on) {
+      const list = $('#ccStudentListPane'), det = $('#ccStudentDetail');
+      if (list) list.hidden = !!on;
+      if (det) det.hidden = !on;
+    }
+
+    function ccOpenStudent(s, sub) {
+      if (!s) return;
+      let sid = String(s.studentId || '');
+      if (!sid && lastStudent) sid = String(lastStudent.studentId || '');
+      if (!sid) return;
+      const ent = CC.ent || (cache.enterprise && cache.enterprise.data);
+      const full = ent ? findStudentById(ent, sid) : null;
+      const merged = Object.assign({}, (CC.student && String(CC.student.studentId) === sid) ? CC.student : {}, full || {}, s, {
+        studentId: sid, displayName: (s.displayName || (full && full.displayName) || s.name || s.displayName || '') || ''
+      });
+      const same = CC.studentId === sid;
+      CC.student = merged;
+      CC.studentId = sid;
+      CC.detailOpen = true;
+      if (sub) CC.studentSub = sub;
+      else if (!same) CC.studentSub = 'after';
+      CC.listRendered = false;
+      try { setLastStudent(merged); } catch (_) {}
+      ccSetTab('students', { silent: true });
+      ccShowDetailPane(true);
+      ccRenderDetailHead();
+      ccRenderDetailBody();
+      const fresh = CC.loadedAt[sid] && (Date.now() - CC.loadedAt[sid] < 30000);
+      if (!fresh && !CC.loading[sid]) ccLoadStudentDetail(sid);
+      else if (!CC.loading[sid] && !same) ccLoadStudentDetail(sid);
+      const v = $('#view-students'); if (v) v.scrollTop = 0;
+    }
+
+    async function ccLoadStudentDetail(sid, force) {
+      sid = String(sid || '');
+      if (!sid || !isConfigured()) return;
+      const mySeq = (CC.seq[sid] = (CC.seq[sid] || 0) + 1);
+      CC.loading[sid] = true;
+      const jobs = [
+        fetchLessonHistory(sid, 30, !!force).catch(() => CC.after[sid] || []),
+        apiCall('student_enrollments', { studentId: sid }, null, 30000).catch(() => CC.enroll[sid] || null),
+        apiCall('student_attendance_history', { studentId: sid, limit: 80 }, null, 25000).catch(() => CC.att[sid] || null),
+        apiCall('prepay_list', { studentId: sid }, null, 25000).catch(() => CC.prepay[sid] || null)
+      ];
+      const res = await Promise.all(jobs);
+      if (CC.seq[sid] !== mySeq) return;
+      CC.after[sid] = Array.isArray(res[0]) ? res[0] : [];
+      CC.enroll[sid] = res[1] || null;
+      CC.att[sid] = res[2] || null;
+      CC.prepay[sid] = res[3] || null;
+      CC.loading[sid] = false;
+      CC.loadedAt[sid] = Date.now();
+      if (CC.studentId === sid && CC.detailOpen) { ccRenderDetailHead(); ccRenderDetailBody(); }
+    }
+
+    function ccReloadStudentDetail(sid) {
+      const id = String(sid || '');
+      if (!id) return;
+      afterCache.delete(id);
+      CC.loadedAt[id] = 0;
+      if (CC.studentId === id && CC.detailOpen) ccLoadStudentDetail(id, true);
+    }
+
+    function ccDetailUnpaid(s, enr) {
+      const hist = (enr && enr.enrollmentHistory) || [];
+      const legacy = (enr && enr.historicalEnrollmentHistory) || [];
+      const cur = hist.find((e) => /진행중|홀드|보류/.test(String(e.status || '')));
+      const latest = cur || hist[0] || legacy[0] || null;
+      const unpaid = Number((latest && latest.unpaidAmount) || (s && s.unpaidAmount) || 0);
+      const prepayBal = Number((CC.prepay[CC.studentId] && CC.prepay[CC.studentId].balance) || 0);
+      return { hist: hist, legacy: legacy, latest: latest, unpaid: unpaid, prepayBal: prepayBal };
+    }
+
+    function ccRenderDetailHead() {
+      const s = CC.student; if (!s) return;
+      const nameEl = $('#ccDetailName'), courseEl = $('#ccDetailCourse'), badgeEl = $('#ccDetailBadges');
+      const sid = CC.studentId;
+      const enr = CC.enroll[sid];
+      const info = ccDetailUnpaid(s, enr);
+      const name = s.displayName || s.name || '학생';
+      if (nameEl) {
+        nameEl.innerHTML = '';
+        nameEl.appendChild(ccEl('b', '', name));
+        if (s.status === '홀드' || s.status === '보류') nameEl.appendChild(ccEl('span', 'cc-pill amber', s.status));
+        else if (s.status === '완료') nameEl.appendChild(ccEl('span', 'cc-pill dim', '회차 완료'));
+        else if (s.status === '진행중') nameEl.appendChild(ccEl('span', 'cc-pill ok', '진행중'));
+        if (s.practiceRoomOnly) nameEl.appendChild(ccEl('span', 'cc-pill dim', '연습실 고객'));
+      }
+      if (courseEl) {
+        const course = [s.subject, s.cycle, s.level].filter(Boolean).join(' · ');
+        let line = course || (s.practiceRoomOnly ? '연습실 고객' : '등록 정보 없음');
+        if (info.latest && info.latest.startDate) line += ' · 시작 ' + info.latest.startDate;
+        else if (s.registrationDate) line += ' · 등록 ' + s.registrationDate;
+        courseEl.textContent = line;
+      }
+      if (badgeEl) {
+        badgeEl.innerHTML = '';
+        const left = (s.left !== undefined && s.left !== null) ? s.left : (info.latest ? info.latest.remaining : undefined);
+        const total = s.total || (info.latest ? info.latest.total : 0);
+        if (left !== undefined && left !== null && total) badgeEl.appendChild(ccEl('span', 'cc-pill' + (Number(left) <= 1 ? ' amber' : ''), '잔여 ' + left + ' / ' + total + '회'));
+        if (info.unpaid > 0) badgeEl.appendChild(ccEl('span', 'cc-pill warn', '미납 ' + wonText(info.unpaid)));
+        else if (s.paymentStatus === '완납') badgeEl.appendChild(ccEl('span', 'cc-pill ok', '완납'));
+        if (info.prepayBal > 0) badgeEl.appendChild(ccEl('span', 'cc-pill amber', '선입금 ' + wonText(info.prepayBal)));
+        if (s.recentLessonDate) badgeEl.appendChild(ccEl('span', 'cc-pill dim', '최근 수업 ' + s.recentLessonDate));
+      }
+      document.querySelectorAll('#ccSubtabs .cc-subtab').forEach((b) => {
+        const on = b.dataset.sub === CC.studentSub;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+
+    function ccRenderDetailBody() {
+      const box = $('#ccDetailBody'); if (!box) return;
+      const s = CC.student; if (!s) return;
+      const sid = CC.studentId;
+      box.innerHTML = '';
+      if (!isConfigured()) {
+        const c = ccEl('div', 'cc-card');
+        c.appendChild(ccEl('div', 'cc-empty', 'ERP 설정에서 관리자 키를 입력하면 AFTER 기록·수강권·출석 이력이 표시됩니다.'));
+        box.appendChild(c);
+        return;
+      }
+      if (CC.studentSub === 'after') { ccRenderAfterTab(box, s, sid); return; }
+      if (CC.studentSub === 'ticket') { ccRenderTicketTab(box, s, sid); return; }
+      ccRenderAttendanceTab(box, s, sid);
+    }
+
+    function ccRenderAfterTab(box, s, sid) {
+      const hist = CC.after[sid];
+      if (hist === undefined) { box.appendChild(ccEl('div', 'cc-card')).appendChild(ccEl('div', 'cc-empty', 'AFTER 기록을 불러오는 중…')); return; }
+      if (!hist || !hist.length) {
+        const c = ccEl('div', 'cc-card');
+        c.appendChild(ccEl('div', 'cc-empty', (s.displayName || s.name || '학생') + ' 님은 아직 AFTER 일지가 없습니다. 위의 “📝 일지 작성”으로 첫 일지를 남겨 보세요.'));
+        box.appendChild(c);
+        return;
+      }
+      const shown = hist.slice(0, 30);
+      const head = ccEl('div', 'cc-meta');
+      head.style.margin = '2px 4px 8px';
+      const b = ccEl('b', '', String(shown.length)); head.appendChild(b);
+      head.appendChild(document.createTextNode('건의 AFTER 기록 · 최신순' + (hist.length > 30 ? (' · 전체 ' + hist.length + '건 중 최신 30건') : '')));
+      box.appendChild(head);
+      shown.forEach((L, idx) => box.appendChild(ccAfterCard(L, idx)));
+    }
+
+    function ccAfterCard(L, idx) {
+      const card = ccEl('article', 'cc-after-card');
+      const top = ccEl('div', 'cc-after-top');
+      const d = new Date(String(L.date || '') + 'T00:00:00');
+      const dateTxt = (L.date && !isNaN(d.getTime()))
+        ? ((d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD_KO[d.getDay()] + ')')
+        : (L.date || '날짜 없음');
+      top.appendChild(ccEl('span', 'cc-after-date', dateTxt));
+      if (L.difficulty) top.appendChild(ccEl('span', 'cc-pill amber', L.difficulty));
+      top.appendChild(ccEl('span', 'cc-pill ok', 'AFTER 기록'));
+      const edit = ccEl('button', 'cc-after-edit', '수정');
+      edit.type = 'button'; edit.dataset.afterEdit = String(idx);
+      top.appendChild(edit);
+      card.appendChild(top);
+
+      const two = ccEl('div', 'cc-after-two');
+      two.appendChild(ccEl('div', 'cc-after-song', '🎵 ' + (L.currentSong || '현재 곡 기록 없음')));
+      const bpm = ccFindSongBpm(L.currentSong);
+      if (bpm) two.appendChild(ccEl('span', 'cc-after-bpm', bpm + ' BPM'));
+      card.appendChild(two);
+      if (L.nextSong) {
+        const nx = ccEl('div', 'cc-after-next');
+        nx.appendChild(document.createTextNode('다음 곡 → '));
+        nx.appendChild(ccEl('b', '', L.nextSong));
+        card.appendChild(nx);
+      }
+      const blocks = [
+        ['숙제', ccSplitList(L.homework)],
+        ['보완점', ccSplitList(L.improve)],
+        ['강점', ccSplitList(L.strength)],
+        ['수업 범위', ccSplitList(L.lessonScope)],
+        ['다음 수업 제안', ccSplitList(L.nextSuggestion)],
+        ['수업 방법', ccSplitList([L.lessonMethod, L.effectiveMethod].filter(Boolean).join(' · '))]
+      ].filter((b) => b[1].length);
+      if (blocks.length) {
+        const sec = ccEl('div', 'cc-after-sec');
+        sec.appendChild(ccEl('h4', '', '피드백 & 과제'));
+        const ul = ccEl('ul', '');
+        blocks.forEach((bl) => {
+          bl[1].forEach((line, i) => {
+            const li = document.createElement('li');
+            const lab = ccEl('b', '', (i === 0 ? bl[0] + ' · ' : ''));
+            lab.style.color = 'var(--ink-3)'; lab.style.fontWeight = '600';
+            if (i === 0) li.appendChild(lab);
+            li.appendChild(document.createTextNode(line));
+            ul.appendChild(li);
+          });
+        });
+        sec.appendChild(ul);
+        card.appendChild(sec);
+      }
+      if (L.teacherMemo) {
+        const memo = ccEl('div', 'cc-after-memo');
+        memo.appendChild(ccEl('b', '', '강사 메모'));
+        memo.appendChild(document.createTextNode(L.teacherMemo));
+        card.appendChild(memo);
+      }
+      return card;
+    }
+
+    function ccRenderTicketTab(box, s, sid) {
+      const enr = CC.enroll[sid];
+      const pl = CC.prepay[sid];
+      if (enr === undefined && pl === undefined) { const c = ccEl('div', 'cc-card'); c.appendChild(ccEl('div', 'cc-empty', '수강권 정보를 불러오는 중…')); box.appendChild(c); return; }
+      const hist = (enr && enr.enrollmentHistory) || [];
+      const legacy = (enr && enr.historicalEnrollmentHistory) || [];
+      const cur = hist.find((e) => /진행중|홀드|보류/.test(String(e.status || '')));
+      const latest = cur || hist[0] || legacy[0] || null;
+      const prepayBal = Number((pl && pl.balance) || 0);
+      const ledger = (pl && pl.items) || [];
+      const unpaid = Number((latest && latest.unpaidAmount) || s.unpaidAmount || 0);
+
+      if (!latest) {
+        const c = ccEl('div', 'cc-card');
+        c.appendChild(ccEl('div', 'cc-empty', '수강권(ENROLLMENT) 기록이 없습니다.'));
+        if (prepayBal > 0) c.appendChild(ccEl('div', 'cc-kv'))
+          ;
+        box.appendChild(c);
+      } else {
+        const card = ccEl('div', 'cc-card');
+        const ch = ccEl('div', 'cc-card-h');
+        ch.appendChild(ccEl('div', 'cc-title', [latest.subject, latest.cycle, latest.level].filter(Boolean).join(' ') || '수강권'));
+        ch.appendChild(ccEl('span', 'cc-pill ' + (/미납|부분납/.test(String(latest.paymentStatus || '')) ? 'warn' : (/완납/.test(String(latest.paymentStatus || '')) ? 'ok' : 'dim')), latest.paymentStatus || latest.status || ''));
+        card.appendChild(ch);
+        const grid = ccEl('div', 'cc-ticket-grid');
+        const kv = (k, v, cls) => { const d = ccEl('div', 'cc-kv'); d.appendChild(ccEl('div', 'k', k)); d.appendChild(ccEl('div', 'v' + (cls ? ' ' + cls : ''), v)); grid.appendChild(d); };
+        kv('회차', (Number(latest.used) || 0) + ' / ' + (Number(latest.total) || 0) + '회 · 잔여 ' + (Number(latest.remaining) || 0) + '회', 'accent');
+        kv('상태', latest.status || '—');
+        kv('시작일', latest.startDate || '—');
+        kv('청구금액', wonText(latest.expectedAmount || latest.billed || 0));
+        kv('납부금액', wonText(latest.paid || 0));
+        kv('미납금액', wonText(unpaid) + (latest.paymentStatus ? ' · ' + latest.paymentStatus : ''), unpaid > 0 ? 'warn' : '');
+        if (latest.paymentMethod || latest.paymentPaidAt) kv('최근 결제', [latest.paymentMethod, latest.paymentPaidAt].filter(Boolean).join(' · '));
+        kv('선입금 잔액', wonText(prepayBal), prepayBal > 0 ? 'accent' : '');
+        card.appendChild(grid);
+        const acts = ccEl('div', 'cc-ticket-actions');
+        if (unpaid > 0) {
+          const pay = ccEl('button', 'primary', '완납 기록');
+          pay.type = 'button'; pay.dataset.ticketPay = '1';
+          acts.appendChild(pay);
+        }
+        const sms = ccEl('button', '', '문자 초안');
+        sms.type = 'button'; sms.dataset.ticketSms = '1';
+        acts.appendChild(sms);
+        card.appendChild(acts);
+        if (unpaid > 0) card.appendChild(ccEl('div', 'cc-meta', '완납 기록은 확인 카드를 띄우고, 카드에서 기록/“기록해”를 눌러야 ERP에 반영됩니다.'));
+        box.appendChild(card);
+      }
+
+      if (hist.length || legacy.length) {
+        const all = hist.concat(legacy);
+        const listCard = ccEl('div', 'cc-card');
+        const h = ccEl('div', 'cc-card-h');
+        h.appendChild(ccEl('div', 'cc-title', '전체 수강권 이력'));
+        h.appendChild(ccEl('span', 'cc-meta', all.length + '건'));
+        listCard.appendChild(h);
+        all.slice(0, 12).forEach((e) => {
+          const row = ccEl('div', 'cc-enr-item');
+          const main = ccEl('div', 'cc-enr-main');
+          main.appendChild(ccEl('b', '', (e.startDate || '-') + ' · ' + ([e.subject, e.cycle, e.level].filter(Boolean).join(' ') || '수강권')));
+          main.appendChild(ccEl('span', '', ['총 ' + (Number(e.total) || 0) + '회 · 잔여 ' + (Number(e.remaining) || 0) + '회', e.status || '', e.legacy ? '과거 원장' : ''].filter(Boolean).join(' · ')));
+          row.appendChild(main);
+          const amt = ccEl('div', 'cc-enr-amt' + (Number(e.unpaidAmount || 0) > 0 ? ' warn' : ''), Number(e.unpaidAmount || 0) > 0 ? ('미납 ' + wonText(e.unpaidAmount)) : (e.paymentStatus || payStateKo(e.paymentState) || ''));
+          row.appendChild(amt);
+          listCard.appendChild(row);
+        });
+        box.appendChild(listCard);
+      }
+
+      if (ledger.length) {
+        const ledCard = ccEl('div', 'cc-card');
+        const h = ccEl('div', 'cc-card-h');
+        h.appendChild(ccEl('div', 'cc-title', '선입금 원장'));
+        h.appendChild(ccEl('span', 'cc-meta', '잔액 ' + wonText(prepayBal)));
+        ledCard.appendChild(h);
+        ledger.slice(0, 8).forEach((it) => {
+          const row = ccEl('div', 'cc-enr-item');
+          const main = ccEl('div', 'cc-enr-main');
+          main.appendChild(ccEl('b', '', it.txnDate || '-'));
+          main.appendChild(ccEl('span', '', [it.memo || '', '잔액 ' + wonText(it.balanceAfter || 0)].filter(Boolean).join(' · ')));
+          row.appendChild(main);
+          const neg = Number(it.amount) < 0;
+          row.appendChild(ccEl('div', 'cc-enr-amt' + (neg ? ' warn' : ''), (neg ? '' : '+') + wonText(Math.abs(Number(it.amount) || 0))));
+          ledCard.appendChild(row);
+        });
+        box.appendChild(ledCard);
+      }
+    }
+
+    function ccAttKind(r) {
+      const k = String((r && r.kind) || '');
+      if (/결석/.test(k)) return { text: '결석', cls: 'warn' };
+      if (/보강/.test(k)) return { text: '보강', cls: 'amber' };
+      if (/휴강/.test(k)) return { text: '휴강', cls: 'dim' };
+      if (/수업/.test(k)) return { text: '출석' + (r && r.value ? ' ' + r.value : ''), cls: 'ok' };
+      const st = attendanceStatusOf(r);
+      return { text: st.text, cls: st.cls || 'dim' };
+    }
+
+    function ccRenderAttendanceTab(box, s, sid) {
+      const data = CC.att[sid];
+      if (data === undefined) { const c = ccEl('div', 'cc-card'); c.appendChild(ccEl('div', 'cc-empty', '출결 기록을 불러오는 중…')); box.appendChild(c); return; }
+      const counts = (data && data.counts) || {};
+      const rows = (data && data.attendance) || [];
+      const summary = ccEl('div', 'cc-card');
+      const sh = ccEl('div', 'cc-card-h');
+      sh.appendChild(ccEl('div', 'cc-title', '출석 · 결석 · 휴강 · 보강'));
+      sh.appendChild(ccEl('span', 'cc-meta', rows.length + '건'));
+      summary.appendChild(sh);
+      const chips = ccEl('div', 'cc-chip-row');
+      chips.style.marginBottom = '0';
+      chips.appendChild(ccEl('span', 'cc-pill ok', '수업 출석 ' + (counts.lesson || 0) + '회'));
+      chips.appendChild(ccEl('span', 'cc-pill amber', '보강 ' + (counts.makeup || 0) + '회'));
+      chips.appendChild(ccEl('span', 'cc-pill warn', '결석 ' + (counts.absent || 0) + '회'));
+      chips.appendChild(ccEl('span', 'cc-pill dim', '휴강 ' + (counts.holiday || 0) + '회'));
+      summary.appendChild(chips);
+      box.appendChild(summary);
+      if (!rows.length) {
+        const c = ccEl('div', 'cc-card');
+        c.appendChild(ccEl('div', 'cc-empty', '출결 기록이 없습니다.'));
+        box.appendChild(c);
+        return;
+      }
+      const card = ccEl('div', 'cc-card');
+      card.appendChild(ccEl('div', 'cc-card-h')).appendChild(ccEl('span', 'cc-eyebrow', 'ATTENDANCE TIMELINE'));
+      rows.slice(0, 60).forEach((r) => {
+        const st = ccAttKind(r);
+        const row = ccEl('div', 'cc-att-item');
+        row.appendChild(ccEl('span', 'cc-att-date', r.date || '-'));
+        const main = ccEl('div', 'cc-att-main');
+        const meta = [r.subject, r.cycle, r.level].filter(Boolean).join(' · ') || '수업';
+        main.appendChild(ccEl('b', '', meta));
+        if (r.value && String(r.value) !== st.text && !/^출석/.test(st.text)) main.appendChild(ccEl('span', '', '기록 ' + r.value));
+        row.appendChild(main);
+        row.appendChild(ccEl('span', 'cc-pill ' + st.cls, st.text));
+        card.appendChild(row);
+      });
+      box.appendChild(card);
+    }
+
+    // ── 곡·메트로놈 탭 ──
+    function ccSyncMetroUi() {
+      const num = $('#ccBpmNum'); if (num) num.textContent = String(bpm);
+      const rng = $('#ccBpmRange'); if (rng) { try { rng.value = String(bpm); } catch (_) {} }
+      const st = $('#ccMetroState'); if (st) st.textContent = (metro ? 'RUNNING · ' : 'STOPPED · ') + bpm + ' BPM · 4/4';
+      const tg = $('#ccMetroToggle');
+      if (tg) { tg.textContent = metro ? '■ 정지' : '▶ 시작'; tg.classList.toggle('running', !!metro); }
+    }
+
+    function ccEnsureSongDb() {
+      if (!isConfigured() && !(songDb.items && songDb.items.length)) { ccRenderSongs(); return; }
+      if (CC.songDbReady) { ccRenderSongs(); return; }
+      getSongDb(false).then(() => { CC.songDbReady = true; if (!CC.songFilterBuilt && songDb.items && songDb.items.length) { CC.songFilterBuilt = true; ccBuildSongFilters(); } ccRunSongFilter(); }).catch(() => { CC.songDbReady = true; ccRenderSongs(); });
+    }
+
+    function ccBuildSongFilters() {
+      const wrap = $('#ccSongFilters'); if (!wrap) return;
+      wrap.innerHTML = '';
+      const box = ccEl('div', 'song-filters'); box.id = 'ccSongFilterPanel';
+      const group = (title) => {
+        const g = ccEl('div', 'song-filter-group');
+        g.appendChild(ccEl('span', 'song-filter-label', title));
+        const row = ccEl('div', 'song-filter-chips');
+        g.appendChild(row); box.appendChild(g); return row;
+      };
+      const chip = (row, label, key, value) => {
+        const b = ccEl('button', 'fchip', label);
+        b.type = 'button'; b.dataset.filterKey = key; b.dataset.value = value;
+        row.appendChild(b);
+      };
+      let row = group('난이도');
+      chip(row, '전체', 'level', '');
+      FILTER_LEVELS.forEach((l) => chip(row, l, 'level', l));
+      row = group('장르 · 플레이리스트');
+      chip(row, '전체', 'genreAll', '');
+      songGenreTokens().slice(0, 12).forEach((t) => chip(row, t.name, 'genre', t.name));
+      Object.keys(songDb.playlists || {}).forEach((k) => chip(row, String(songDb.playlists[k] || k).replace(/^STICKS\s*/, ''), 'playlist', k));
+      row = group('BPM');
+      BPM_BANDS.forEach((b) => chip(row, b.label, 'bpmBand', b.key));
+      wrap.appendChild(box);
+      ccUpdateSongFilterChips();
+    }
+
+    function ccUpdateSongFilterChips() {
+      const panel = $('#ccSongFilterPanel'); if (!panel) return;
+      const f = CC.songFilters;
+      const anyGp = !!(f.genre || f.playlist);
+      Array.from(panel.querySelectorAll('.fchip')).forEach((b) => {
+        const key = b.dataset.filterKey, val = b.dataset.value || '';
+        let on = false;
+        if (key === 'genreAll') on = !anyGp;
+        else if (key === 'genre') on = !!f.genre && f.genre === val;
+        else if (key === 'playlist') on = !!f.playlist && f.playlist === val;
+        else if (key === 'level' || key === 'bpmBand') on = (f[key] || '') === val;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function ccRenderSongs() {
+      const info = $('#ccSongDbInfo'); if (info) info.textContent = (songDb.items && songDb.items.length) ? ('곡 DB ' + songDb.items.length + '곡') : '곡 DB 불러오는 중…';
+      if (!CC.songFilterBuilt && songDb.items && songDb.items.length) { CC.songFilterBuilt = true; ccBuildSongFilters(); }
+      const box = $('#ccSongResults'); if (!box) return;
+      const meta = $('#ccSongMeta');
+      const q = String(CC.songQuery || '').trim();
+      const f = CC.songFilters;
+      const anyF = !!(f.level || f.genre || f.playlist || f.bpmBand);
+      box.innerHTML = '';
+      if (!q && !anyF) {
+        if (meta) meta.textContent = '검색어를 입력하거나 난이도·장르·BPM 필터 칩을 눌러 보세요.';
+        box.appendChild(ccEl('div', 'cc-empty', '곡 DB ' + ((songDb.items && songDb.items.length) || 0) + '곡에서 바로 찾아드립니다.'));
+        return;
+      }
+      const shown = CC.songResults || [];
+      if (meta) {
+        meta.textContent = '';
+        const b = ccEl('b', '', String(shown.length)); meta.appendChild(b);
+        meta.appendChild(document.createTextNode('곡 · Spotify 열기 / Spotify 검색 / 다음 수업곡 지정을 바로 누를 수 있어요.'));
+      }
+      if (!shown.length) { box.appendChild(ccEl('div', 'cc-empty', '검색 결과가 없습니다. 다른 곡명이나 필터로 찾아보세요.')); return; }
+      shown.forEach((song, idx) => {
+        const row = ccEl('div', 'cc-song-row');
+        row.dataset.songTitle = song.title || '';
+        const top = ccEl('div', 'cc-song-top');
+        top.appendChild(ccEl('b', '', song.title || '제목 없음'));
+        top.appendChild(ccEl('span', 'cc-song-bpm', song.bpm ? (song.bpm + ' BPM') : 'BPM 미등록'));
+        row.appendChild(top);
+        const subBits = [song.artist, song.level, song.genre, songPlaylistName(song)].filter(Boolean).join(' · ');
+        row.appendChild(ccEl('div', 'cc-song-sub', subBits || '—'));
+        const acts = ccEl('div', 'cc-song-actions');
+        const open = ccEl('a', 'sp-open', 'Spotify 열기');
+        open.href = songSpotifyUrl(song); open.target = '_blank'; open.rel = 'noopener';
+        acts.appendChild(open);
+        const search = ccEl('a', 'sp-search', 'Spotify 검색');
+        search.href = spotifySearchHref([song.artist, song.title].filter(Boolean).join(' ')); search.target = '_blank'; search.rel = 'noopener';
+        acts.appendChild(search);
+        const nextBtn = ccEl('button', 'next-assign', '📝 다음 수업곡 지정');
+        nextBtn.type = 'button'; nextBtn.dataset.songAssign = String(idx);
+        acts.appendChild(nextBtn);
+        if (song.bpm) {
+          const mb = ccEl('button', 'metro-btn', '🥁 메트로놈');
+          mb.type = 'button'; mb.dataset.songMetro = String(idx);
+          acts.appendChild(mb);
+        }
+        row.appendChild(acts);
+        box.appendChild(row);
+      });
+    }
+
+    function ccFilterSongs(limit) {
+      const q = String(CC.songQuery || '').trim();
+      const f = CC.songFilters;
+      const anyF = !!(f.level || f.genre || f.playlist || f.bpmBand);
+      if (!q && !anyF) return [];
+      return filterSongsByQuery(q, limit || 40, f);
+    }
+
+    function ccRunSongFilter(silent) {
+      CC.songResults = ccFilterSongs(40);
+      CC.songVia = '';
+      if (!silent) ccRenderSongs();
+    }
+
+    async function ccRunSongSearch() {
+      const inp = $('#ccSongInput');
+      const q = inp ? String(inp.value || '').trim() : CC.songQuery;
+      CC.songQuery = q;
+      const meta = $('#ccSongMeta');
+      if (meta && q) meta.textContent = '검색 중…';
+      await getSongDb(false).catch(() => null);
+      CC.songDbReady = true;
+      if (!CC.songFilterBuilt && songDb.items && songDb.items.length) { CC.songFilterBuilt = true; ccBuildSongFilters(); }
+      let results = ccFilterSongs(40);
+      const via = 'db';
+      if (q && /[가-힣]/.test(q)) {
+        try {
+          const res = await resolveSongQuery(q);
+          if (res && res.hits && res.hits.length) {
+            const seen = {};
+            const merged = [];
+            const keyOf = (s) => s.songId || ((s.title || '') + '|' + (s.artist || ''));
+            res.hits.forEach((h) => { const k = keyOf(h.song); if (!seen[k] && songFilterMatch(h.song, CC.songFilters)) { seen[k] = 1; merged.push(Object.assign({}, h.song)); } });
+            results.forEach((s) => { const k = keyOf(s); if (!seen[k]) { seen[k] = 1; merged.push(s); } });
+            results = merged;
+          } else {
+            const phon = searchSongByPhonetic(q);
+            if (phon.length) phon.slice(0, 10).forEach((h) => { const s = Object.assign({}, h.song); if (results.indexOf(s) < 0) results.unshift(s); });
+          }
+        } catch (_) {}
+      }
+      CC.songResults = results.slice(0, 40);
+      CC.songVia = via;
+      ccRenderSongs();
+    }
+
+    // ── 정산 탭 ──
+    function ccMonthLabelText(mk) {
+      const parts = String(mk || '').split('-');
+      return (parts[0] || '') + '년 ' + Number(parts[1] || 0) + '월';
+    }
+    function ccShiftMonth(mk, delta) {
+      const parts = String(mk || ymd(new Date()).slice(0, 7)).split('-').map(Number);
+      const d = new Date(parts[0] || 2026, (parts[1] || 1) - 1 + delta, 1);
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+    }
+
+    async function ccLoadSettle(month, opts) {
+      const o = opts || {};
+      const mk = month || CC.settleMonth;
+      CC.settleMonth = mk;
+      const lab = $('#ccMonthLabel');
+      if (lab) {
+        lab.innerHTML = '';
+        lab.appendChild(document.createTextNode(ccMonthLabelText(mk)));
+        lab.appendChild(ccEl('small', '', 'SETTLEMENT'));
+        const st = $('#ccSettNote'); if (st && o.force) st.textContent = '최신 데이터로 갱신 중…';
+      }
+      // 0ms: 이미 받아 둔 정산 데이터가 있으면 즉시 렌더합니다.
+      if (CC.settle) {
+        try { ccRenderSettle(CC.settle, CC.ent || (cache.enterprise && cache.enterprise.data), CC.deposits, CC.prepaySummaryCache, mk); } catch (_) {}
+      }
+      if (!o.force && CC.settle && CC.settleMonthShown === mk && CC.settleAt && (Date.now() - CC.settleAt < 45000)) return;
+      const seq = ++CC.settleSeq;
+      let mc = null;
+      try { mc = await getMonthlyContext(mk); } catch (_) { mc = null; }
+      if (!mc || mc.ok === false || !mc.revenue) {
+        try { const rv = await apiCall('revenue', {}, null, 25000); mc = settlementFromRevenueFallback(rv, mk); } catch (_) { mc = null; }
+      }
+      if (seq !== CC.settleSeq) return;
+      CC.settle = mc;
+      let ent = CC.ent;
+      try { const e = await getEnterprise(); if (e) { ent = e; CC.ent = e; } } catch (_) {}
+      let prepaySummary = null;
+      try { prepaySummary = await getPrepaySummary(); } catch (_) {}
+      let dep = CC.deposits;
+      if (!CC.deposits || Date.now() - CC.depositsAt > 45000 || !CC.depositsLoaded) {
+        try { dep = await apiCall('bank_deposit_log_list_ext', { status: 'ALL', limit: 30 }, null, 25000); CC.deposits = dep; CC.depositsAt = Date.now(); CC.depositsLoaded = true; } catch (_) { dep = CC.deposits; }
+      }
+      if (seq !== CC.settleSeq) return;
+      CC.settleAt = Date.now();
+      CC.settleMonthShown = mk;
+      CC.prepaySummaryCache = prepaySummary;
+      ccRenderSettle(mc, ent, dep, prepaySummary, mk);
+    }
+
+    function ccRenderSettle(mc, ent, dep, prepaySummary, mk) {
+      const rv = (mc && mc.revenue) || null;
+      const ct = (mc && mc.counts) || {};
+      const pmm = (mc && mc.paymentMethods) || {};
+      const prepayUse = pmm.prepay || { count: 0, amount: 0 };
+      const setVal = (id, v) => { const el = $('#' + id); if (el) el.textContent = v; };
+      setVal('ccSettTotal', rv ? ccMoneyWon(rv.total) : '—');
+      setVal('ccSettCollected', rv ? ccMoneyWon(rv.attributedCollected || 0) : '—');
+      setVal('ccSettReceivable', rv ? ccMoneyWon(rv.remainingReceivable || 0) : '—');
+      setVal('ccSettRegular', rv ? ccMoneyWon(rv.regular || 0) : '—');
+      setVal('ccSettRoom', rv ? ccMoneyWon(rv.roomRental || 0) : '—');
+      setVal('ccSettOneday', rv ? ccMoneyWon(rv.oneDay || 0) : '—');
+      const rsub = $('#ccSettReceivableSub'); if (rsub) rsub.textContent = (ct.monthUnpaid !== undefined ? ct.monthUnpaid + '명' : '') || '—';
+      const note = $('#ccSettNote');
+      if (note) {
+        const bits = [];
+        if (prepayUse.amount) bits.push('선입금 사용 ' + wonText(prepayUse.amount) + ' (' + (prepayUse.count || 0) + '건)');
+        const pb = Number((prepaySummary && prepaySummary.totalBalance) || 0);
+        if (pb) bits.push('선입금 잔액 ' + wonText(pb));
+        if (rv) bits.push('전체 미수 ' + wonText(rv.currentOutstanding || 0) + (ct.unpaid !== undefined ? ' · ' + (ct.unpaid || 0) + '명' : ''));
+        if (rv && Number(rv.other || 0)) bits.push('기타 서비스 ' + wonText(rv.other));
+        if (mc && mc._fallback) bits.push('월별 정산 API 대신 기본 매출 API로 조회했습니다.');
+        note.textContent = bits.join(' · ');
+      }
+
+      // 미납자 목록
+      const unpaidBox = $('#ccUnpaidList');
+      let unpaid = ((ent && ent.lists && ent.lists.unpaid) || []).filter(Boolean);
+      if (!unpaid.length && mc && mc.lists && mc.lists.monthUnpaid) {
+        unpaid = (mc.lists.monthUnpaid || []).map((it) => ({ name: it.studentName, displayName: it.studentName, unpaidAmount: it.unpaidAmount, startDate: it.startDate, paymentStatus: it.paymentStatus, cycle: it.cycle, level: it.level }));
+      }
+      CC.unpaidList = unpaid.slice();
+      const ucnt = $('#ccUnpaidCount');
+      if (ucnt) ucnt.textContent = unpaid.length ? (unpaid.length + '명 · 합계 ' + wonText(unpaid.reduce((a, x) => a + Number(x.unpaidAmount || 0), 0))) : '';
+      if (unpaidBox) {
+        unpaidBox.innerHTML = '';
+        if (!unpaid.length) unpaidBox.appendChild(ccEl('div', 'cc-empty', '미납자가 없습니다.'));
+        unpaid.slice(0, 20).forEach((s, idx) => {
+          const row = ccEl('div', 'cc-unpaid-item');
+          const main = ccEl('div', 'cc-unpaid-main');
+          main.appendChild(ccEl('b', '', s.displayName || s.name || s.studentName || '학생'));
+          const sub = [s.subject, s.cycle, s.level, s.startDate ? '등록 ' + s.startDate : '', s.paymentStatus || ''].filter(Boolean).join(' · ') || '수강료 미입금';
+          main.appendChild(ccEl('span', '', sub));
+          row.appendChild(main);
+          row.appendChild(ccEl('span', 'cc-unpaid-amt', wonText(s.unpaidAmount || 0)));
+          const btns = ccEl('div', 'cc-unpaid-btns');
+          const pay = ccEl('button', 'pay', '완납 확인'); pay.type = 'button'; pay.dataset.unpaidPay = String(idx);
+          const sms = ccEl('button', 'sms', '문자 초안'); sms.type = 'button'; sms.dataset.unpaidSms = String(idx);
+          btns.appendChild(pay); btns.appendChild(sms);
+          row.appendChild(btns);
+          unpaidBox.appendChild(row);
+        });
+      }
+
+      // 최근 입금 로그
+      const depBox = $('#ccDepositList');
+      const depMeta = $('#ccDepositMeta');
+      let logs = (dep && dep.items) || [];
+      let rows = [];
+      if (logs.length) {
+        rows = logs.slice(0, 12).map((x) => {
+          const st = String(x.matchStatus || 'PENDING').toUpperCase();
+          const stTxt = st === 'MATCHED' ? '매칭 완료' : (st === 'IGNORED' ? '무시' : (st === 'CANCELLED' ? '취소' : '확인 대기'));
+          return { title: x.payerName || x.title || '입금', sub: [x.receivedAt || '', x.bankAccountHint || ''].filter(Boolean).join(' · '), amount: x.amount, badge: stTxt, warn: st === 'PENDING' };
+        });
+      } else {
+        const cashIn = ((mc && mc.lists && mc.lists.cashIn) || []).slice();
+        rows = cashIn.slice(0, 12).map((p) => ({ title: p.studentName || '학생', sub: [p.paidAt || '', p.method || '이체', p.source === 'PREPAY' ? '선입금 사용' : ''].filter(Boolean).join(' · '), amount: p.amount, badge: p.method || '입금', warn: false }));
+      }
+      if (depMeta) depMeta.textContent = rows.length ? (rows.length + '건') : '';
+      if (depBox) {
+        depBox.innerHTML = '';
+        if (!rows.length) depBox.appendChild(ccEl('div', 'cc-empty', '최근 입금 로그가 없습니다.'));
+        rows.forEach((r) => {
+          const row = ccEl('div', 'cc-dep-item');
+          const main = ccEl('div', 'cc-dep-main');
+          main.appendChild(ccEl('b', '', r.title));
+          main.appendChild(ccEl('span', '', r.sub));
+          row.appendChild(main);
+          row.appendChild(ccEl('span', 'cc-pill ' + (r.warn ? 'amber' : 'dim'), r.badge));
+          row.appendChild(ccEl('span', 'cc-dep-amt', wonText(r.amount || 0)));
+          depBox.appendChild(row);
+        });
+      }
+    }
+
+    function ccRefreshActiveView(force) {
+      if (CC.tab === 'today') return ccLoadToday({ renderList: true });
+      if (CC.tab === 'students') { ccRenderStudents(); return Promise.resolve(); }
+      if (CC.tab === 'songs') { ccRenderSongs(); return Promise.resolve(); }
+      if (CC.tab === 'settle') { CC.depositsLoaded = false; return ccLoadSettle(CC.settleMonth, { force: true }); }
+      return Promise.resolve();
+    }
+
+    // ── 음성/텍스트 명령 → 탭·학생 상세 전환 ──
+    function ccVoiceRoute(text) {
+      const raw = String(text || '').trim();
+      if (!raw) return;
+      const c = raw.toLowerCase().replace(/\s+/g, '');
+      if (/테마|색깔|색상|골드|금색|시안|블루|파랑|모노|민트|라임|흑백/.test(c) && c.length <= 14) return;
+      if (/설정|관리자키|도움말|반사|홀로그램|hud|기억|메모리/.test(c)) return;
+      const ent = CC.ent || (cache.enterprise && cache.enterprise.data);
+      const s = ent ? matchStudent(raw, ent) : null;
+      if (s) {
+        if (/(에프터|애프터|after|일지|기록|진도|커리큘럼|수업내용|내용|정보|프로필|상태|출석|출결|수강권|수강증|남은|회차|수강)/.test(c)) {
+          ccOpenStudent(s, ccSubFromText(raw));
+          return;
+        }
+        const stripped = raw.replace(/[?!.,~]+$/g, '').replace(/\s*(님|씨)$/, '').trim();
+        if (/^[가-힣A-Za-z]{2,10}$/.test(stripped)) { ccOpenStudent(s, 'after'); return; }
+      }
+      if (/(에프터|애프터|after|일지)/.test(c) && /(보여|알려|열어|확인|뭐|어때|조회)/.test(c)) {
+        const ls = lastStudent ? (findStudentById(ent, lastStudent.studentId) || lastStudentCard(ent)) : null;
+        if (ls && ls.studentId) { ccOpenStudent(ls, 'after'); return; }
+      }
+      const explicitSong = /(곡검색|노래검색|곡찾기|노래찾기|곡찾아|노래찾아|플레이리스트|추천곡)/.test(c);
+      const nextSongAssign = /다음(?:수업)?곡/.test(c) && /(검색|찾아|넣어|지정|설정|매칭)/.test(c);
+      const metroOrBpm = /(메트로놈|메트로|비피엠|bpm|박자기|템포)/.test(c);
+      if (explicitSong || nextSongAssign || metroOrBpm) { ccSetTab('songs', { noSongLoad: !(explicitSong || nextSongAssign) }); return; }
+      if (/(정산|매출|수입|미수|미납|완납|입금|연습실|원데이|선입금|수강권|신규등록|재등록)/.test(c)) { ccSetTab('settle'); return; }
+      if (/(학생|수강생|명단|목록|출석|출결|일지)/.test(c)) { ccSetTab('students'); return; }
+      if (/(오늘수업|오늘일정|오늘|금일|다음수업|내일수업|모레수업)/.test(c)) { ccSetTab('today'); return; }
+    }
+
+    // ── 완료/오류 배너 · 확인 카드 즉시 '처리 중' · 부분 캐시 갱신 (체감 속도) ──
+    let ccBannerTimer = 0;
+    function ccShowBanner(msg, kind, ms) {
+      const el = $('#ccBanner'); if (!el) return;
+      el.textContent = String(msg || '');
+      el.hidden = false;
+      el.className = 'cc-banner ' + (kind === 'err' ? 'err' : 'ok');
+      void el.offsetWidth;
+      el.classList.add('show');
+      clearTimeout(ccBannerTimer);
+      ccBannerTimer = setTimeout(() => {
+        el.classList.remove('show');
+        ccBannerTimer = setTimeout(() => { el.hidden = true; }, 280);
+      }, ms || (kind === 'err' ? 4800 : 3600));
+    }
+    function ccCalDoneText(p, after) {
+      const name = (p && p.name) || '학생';
+      if (!p) return '완료!';
+      if (p.action === 'absent') return name + ' 님 ' + (p.date || '') + ' 결석 처리 완료!';
+      if (p.action === 'cancel') return name + ' 님 ' + (p.date || '') + ' 휴강 처리 완료!';
+      if (p.action === 'makeup') return name + ' 님 ' + (p.newDate || p.date || '') + ' ' + (p.newStartTime || '') + ' 보강 추가 완료!';
+      const same = !p.newDate || p.newDate === p.date;
+      const when = ((same ? '' : (p.newDate || '') + ' ') + (p.newStartTime || '')).trim();
+      return name + ' 님 ' + (when ? when + ' ' : '') + '시간 이동 완료!';
+    }
+    function ccAfterConfirmResult(r) {
+      if (r && r.reply) { speakResponse(r.reply); return; }
+      if (state === ST.THINKING) setState(ST.STANDBY);
+    }
+    function ccMarkPendingBusy(text) {
+      const c = String(text || '').toLowerCase().replace(/\s+/g, '');
+      if (!c || /^(취소|취소해|취소해줘|아니|아니야|하지마|닫아|닫기|그만)$/.test(c)) return false;
+      const yes = /^(응|어|네|예|그래|좋아|좋아요|맞아|바로|그냥|당연|erp에|erp|에)?(실행|실행해|실행해줘|실행해주세요|실행해요|처리|처리해|처리해줘|처리해주세요|처리해요|진행|진행해|진행해줘|적용|적용해|적용해줘|해|해줘|해주세요|해요|돌려|돌려줘|동기화|동기화해|동기화해줘|저장|저장해|저장해줘|저장해요|수정저장|반영|반영해)$/.test(c)
+        || /^(?:(?:현금|카드|이체)(?:으로|로)?)?(?:기록|완납|처리|실행|등록|반영|확인)(?:해|해줘|해주세요|해요|해라|하자|할래)?$/.test(c)
+        || /^(?:완납|결제|납부|수납)기록(?:해|해줘|해주세요|해요)?$/.test(c)
+        || /^(?:완납|결제|납부|수납)(?:처리|실행)(?:해|해줘|해주세요|해요)?$/.test(c)
+        || /^(?:저장|저장해|저장해줘|저장해주세요|저장해요|수정해|수정해줘|수정저장|반영|반영해)$/.test(c)
+        || /^(?:일지|에프터|after|수업일지)?(?:수정)?저장(?:해|해줘|해주세요|해요|해라)?$/.test(c)
+        || /^(?:동기화|시트|오늘)?(?:실행|돌려|돌려줘|동기화|동기화해|동기화해줘|동기화실행|시작)(?:해|해줘|해주세요|요)?$/.test(c)
+        || /^(응|어|네|예|그래|좋아|좋아요|맞아|바로|그냥)$/.test(c);
+      if (!yes) return false;
+      const mark = (btnSel, statusSel, msg) => {
+        const btn = $(btnSel);
+        if (btn && !btn.hidden) { btn.disabled = true; btn.textContent = '처리 중…'; }
+        const st = $(statusSel);
+        if (st) { st.textContent = msg || '처리 중…'; st.className = 'brief-status busy'; }
+      };
+      if (pendingCalendar && !(pendingCalendar.candidates && pendingCalendar.candidates.length)) {
+        mark('#briefRunCal', '#briefCalStatus', '스틱스 캘린더에 ' + calActionShort(pendingCalendar.action) + ' 실행 중…'); return true;
+      }
+      if (pendingPayment) { mark('#briefPayConfirm', '#briefPayStatus', '스틱스 ERP에 ' + pendingPayment.method + ' 완납을 기록하는 중…'); return true; }
+      if (pendingAfter) { mark('#briefSaveAfter', '#briefStatus', pendingAfter.mode === 'assign' ? '곡 배정을 저장하는 중…' : '스틱스 ERP에 저장하는 중…'); return true; }
+      if (pendingSync) { mark('#briefRunSync', '#briefStatus', '스틱스 ERP 캘린더 동기화를 실행하는 중…'); return true; }
+      return false;
+    }
+    function ccInvalidateForCalendar(p) {
+      const dates = {};
+      if (p && p.date) dates[p.date] = 1;
+      if (p && p.newDate) dates[p.newDate] = 1;
+      Object.keys(dates).forEach((d) => { try { cache.day.delete(d); } catch (_) {} });
+      if (cache.enterprise && cache.enterprise.data) cache.enterprise = { data: cache.enterprise.data, at: 0 };
+      try { erp4Reset(); } catch (_) {}
+      try { if (CC.tab === 'today') CC.todayDone = {}; } catch (_) {}
+      const todayStr = ymd(new Date());
+      // 응답을 막지 않고 백그라운드에서만 필요한 날짜·기업 캐시를 부분 갱신합니다.
+      setTimeout(() => {
+        try {
+          const jobs = [];
+          if (dates[todayStr]) {
+            jobs.push(refreshDayInFlight(todayStr).then((d) => {
+              const items = dayItemsFrom(d || {});
+              CC.todayItems = items;
+              renderSchedulePanel('TODAY · 오늘 ' + dateShort(new Date()), items.length + ' SESSIONS', items, '오늘 예정된 일정이 없습니다');
+              ccAnnotateTodayList();
+              if (CC.tab === 'today') ccLoadToday({ renderList: false });
+            }).catch(() => {}));
+          }
+          jobs.push(refreshEnterpriseInFlight().then((ent) => {
+            if (ent) { CC.ent = ent; CC.entAt = Date.now(); }
+            if (CC.tab === 'students' && !CC.detailOpen) ccRenderStudents();
+          }).catch(() => {}));
+          Promise.all(jobs).catch(() => {});
+        } catch (_) {}
+      }, 0);
+    }
+    async function ccLoadAfterOnly(sid) {
+      sid = String(sid || '');
+      if (!sid || !isConfigured()) return;
+      const mySeq = (CC.seq[sid] = (CC.seq[sid] || 0) + 1);
+      try {
+        const data = await apiCall('student_after_history', { studentId: sid, limit: 30 }, null, 25000);
+        if (CC.seq[sid] !== mySeq) return;
+        const hist = (data && data.lessonHistory) || [];
+        CC.after[sid] = hist;
+        CC.loadedAt[sid] = Date.now();
+        afterCache.set(sid, { at: Date.now(), hist: hist, limit: 30 });
+        if (CC.studentId === sid && CC.detailOpen) { ccRenderDetailHead(); if (CC.studentSub === 'after') ccRenderDetailBody(); }
+      } catch (_) {}
+    }
+    async function ccLoadTicketOnly(sid) {
+      sid = String(sid || '');
+      if (!sid || !isConfigured()) return;
+      try {
+        const res = await Promise.all([
+          apiCall('student_enrollments', { studentId: sid }, null, 30000).catch(() => CC.enroll[sid] || null),
+          apiCall('prepay_list', { studentId: sid }, null, 25000).catch(() => CC.prepay[sid] || null)
+        ]);
+        CC.enroll[sid] = res[0]; CC.prepay[sid] = res[1];
+        if (CC.studentId === sid && CC.detailOpen) { ccRenderDetailHead(); if (CC.studentSub === 'ticket') ccRenderDetailBody(); }
+      } catch (_) {}
+    }
+    function ccAfterJournalSaved(p) {
+      const sid = String((p && p.studentId) || '');
+      if (sid) {
+        afterCache.delete(sid);
+        CC.loadedAt[sid] = 0;
+        ccLoadAfterOnly(sid);   // 그 학생 AFTER 기록만 부분 갱신
+      }
+      // 오늘 탭(완료/예정·최근 레슨)은 응답을 기다리지 않고 백그라운드에서만 갱신
+      setTimeout(() => {
+        try {
+          if (cache.enterprise && cache.enterprise.data) cache.enterprise = { data: cache.enterprise.data, at: 0 };
+          refreshEnterpriseInFlight().then((ent) => {
+            if (ent) { CC.ent = ent; CC.entAt = Date.now(); }
+            if (CC.tab === 'students' && !CC.detailOpen) ccRenderStudents();
+          }).catch(() => {});
+          if (CC.tab === 'today') ccLoadToday({ renderList: false });
+        } catch (_) {}
+      }, 0);
+    }
+    function ccAfterPaymentSaved(p) {
+      const sid = String((p && p.studentId) || '');
+      try { erp4Reset(); } catch (_) {}
+      if (cache.enterprise && cache.enterprise.data) cache.enterprise = { data: cache.enterprise.data, at: 0 };
+      prepayCache.at = 0;
+      setTimeout(() => {
+        try {
+          refreshPrepayInFlight().catch(() => {});
+          refreshEnterpriseInFlight().then((ent) => {
+            if (ent) { CC.ent = ent; CC.entAt = Date.now(); }
+            if (CC.tab === 'students' && !CC.detailOpen) ccRenderStudents();
+          }).catch(() => {});
+          if (sid && CC.studentId === sid && CC.detailOpen) ccLoadTicketOnly(sid);
+          if (CC.tab === 'settle') { CC.depositsLoaded = false; ccLoadSettle(CC.settleMonth, { force: true }); }
+          else if (CC.tab === 'today') ccLoadToday({ renderList: false });
+        } catch (_) {}
+      }, 0);
+    }
+    function ccAfterSyncSaved(p) {
+      try {
+        const todayKey = ymd(new Date());
+        if (p && p.date) cache.day.delete(p.date);
+        cache.day.delete(todayKey);
+        if (cache.enterprise && cache.enterprise.data) cache.enterprise = { data: cache.enterprise.data, at: 0 };
+        prepayCache.at = 0;
+        afterCache.clear();
+        try { erp4Reset(); } catch (_) {}
+        if (CC.tab === 'today') CC.todayDone = {};
+        setTimeout(() => {
+          try {
+            refreshDayInFlight(todayKey).then((d) => {
+              const items = dayItemsFrom(d || {});
+              CC.todayItems = items;
+              renderSchedulePanel('TODAY · 오늘 ' + dateShort(new Date()), items.length + ' SESSIONS', items, '오늘 예정된 일정이 없습니다');
+              ccAnnotateTodayList();
+              if (CC.tab === 'today') ccLoadToday({ renderList: false });
+            }).catch(() => {});
+            if (p && p.date && p.date !== todayKey) refreshDayInFlight(p.date).catch(() => {});
+            refreshEnterpriseInFlight().then((ent) => { if (ent) { CC.ent = ent; CC.entAt = Date.now(); } }).catch(() => {});
+            if (CC.studentId && CC.detailOpen) ccLoadStudentDetail(CC.studentId, true);
+            if (CC.tab === 'settle') ccLoadSettle(CC.settleMonth, { force: true });
+          } catch (_) {}
+        }, 0);
+      } catch (_) {}
+    }
+
+    // ── 초기화 & 이벤트 ──
+    function ccInit() {
+      // 하단 내비 탭
+      document.querySelectorAll('#ccNav .cc-tab').forEach((b) => {
+        b.addEventListener('click', () => {
+          const tab = b.dataset.tab;
+          if (tab === 'students' && CC.tab === 'students' && CC.detailOpen) {
+            CC.detailOpen = false; ccShowDetailPane(false); ccRenderStudents(); return;
+          }
+          ccSetTab(tab);
+        });
+      });
+
+      // 오늘 수업 리스트 → 학생 상세
+      const schedEl = $('#schedList');
+      if (schedEl) schedEl.addEventListener('click', (ev) => {
+        const li = ev.target.closest('li.cc-class-row'); if (!li) return;
+        const ent = CC.ent || (cache.enterprise && cache.enterprise.data);
+        let s = li.dataset.studentId ? findStudentById(ent, li.dataset.studentId) : null;
+        if (!s) s = ccFindStudentByName(li.dataset.name, ent);
+        if (s) { ccOpenStudent(s, 'after'); return; }
+        if (li.dataset.name) toast(li.dataset.name + ' 학생을 명단에서 찾지 못했습니다', 2200);
+      });
+
+      // 최근 레슨 카드 → 학생 상세 / 전체 보기
+      const recentBox = $('#ccRecentLessons');
+      if (recentBox) recentBox.addEventListener('click', (ev) => {
+        const card = ev.target.closest('.cc-lesson'); if (!card) return;
+        const ent = CC.ent || (cache.enterprise && cache.enterprise.data);
+        const s = findStudentById(ent, card.dataset.studentId);
+        if (s) ccOpenStudent(s, 'after');
+      });
+      const recentAll = $('#ccRecentAll');
+      if (recentAll) recentAll.addEventListener('click', () => ccSetTab('students'));
+
+      // 학생 검색 · 필터
+      const stuSearch = $('#ccStudentSearch');
+      if (stuSearch) stuSearch.addEventListener('input', () => { CC.studentQuery = stuSearch.value || ''; ccRenderStudents(); });
+      const stuFilters = $('#ccStudentFilters');
+      if (stuFilters) stuFilters.addEventListener('click', (ev) => {
+        const b = ev.target.closest('.fchip'); if (!b) return;
+        CC.studentFilter = b.dataset.sfilter || 'all';
+        Array.from(stuFilters.querySelectorAll('.fchip')).forEach((x) => x.classList.toggle('active', x === b));
+        ccRenderStudents();
+      });
+      const stuList = $('#ccStudentList');
+      if (stuList) {
+        stuList.addEventListener('click', (ev) => {
+          const row = ev.target.closest('.cc-stu'); if (!row) return;
+          const ent = CC.ent || (cache.enterprise && cache.enterprise.data);
+          let s = findStudentById(ent, row.dataset.studentId);
+          if (!s) s = ((ent && ent.lists && ent.lists.practiceRoomCustomers) || []).find((x) => String(x.studentId) === String(row.dataset.studentId)) || null;
+          if (s) ccOpenStudent(s, 'after');
+        });
+        stuList.addEventListener('keydown', (ev) => {
+          if (ev.key !== 'Enter' && ev.key !== ' ') return;
+          const row = ev.target.closest('.cc-stu'); if (!row) return;
+          ev.preventDefault(); row.click();
+        });
+      }
+
+      // 학생 상세: 뒤로 · 서브탭 · 퀵버튼 · 일정 메뉴 · 본문 위임
+      const back = $('#ccDetailBack');
+      if (back) back.addEventListener('click', () => { CC.detailOpen = false; ccShowDetailPane(false); ccRenderStudents(); });
+      const subtabs = $('#ccSubtabs');
+      if (subtabs) subtabs.addEventListener('click', (ev) => {
+        const b = ev.target.closest('.cc-subtab'); if (!b) return;
+        CC.studentSub = b.dataset.sub || 'after';
+        ccRenderDetailHead(); ccRenderDetailBody();
+      });
+      const quick = $('#ccQuickActions');
+      if (quick) quick.addEventListener('click', (ev) => {
+        const b = ev.target.closest('button[data-qa]'); if (!b || !CC.student) return;
+        const s = CC.student;
+        const name = s.displayName || s.name || '학생';
+        if (b.dataset.qa === 'journal') {
+          const r = openNewAfterCard(s); toast(r.reply, 2600);
+        } else if (b.dataset.qa === 'sms') {
+          const enr = CC.enroll[CC.studentId];
+          const info = ccDetailUnpaid(s, enr);
+          Promise.resolve().then(async () => {
+            const r = await computeSmsDraft({ student: s, kind: info.unpaid > 0 ? 'unpaid' : 'general' });
+            if (r && r.error) { toast(r.error, 3000); return; }
+            if (r && r.render) r.render();
+          }).catch(() => toast('문자 초안을 만들지 못했습니다', 2600));
+        } else if (b.dataset.qa === 'calendar') {
+          const menu = $('#ccCalMenu'); if (menu) menu.hidden = !menu.hidden;
+        }
+      });
+      const calMenu = $('#ccCalMenu');
+      if (calMenu) calMenu.addEventListener('click', (ev) => {
+        const b = ev.target.closest('button[data-cal]'); if (!b || !CC.student) return;
+        const s = CC.student; const name = s.displayName || s.name || '학생';
+        calMenu.hidden = true;
+        const act = b.dataset.cal;
+        if (act === 'absent' || act === 'cancel') {
+          handleCommand(name + ' 오늘 수업 ' + (act === 'absent' ? '결석' : '휴강') + ' 처리해 줘', 'ui');
+        } else {
+          openAskbar();
+          const inp = $('#askInput');
+          if (inp) { inp.value = name + ' '; }
+          toast('예: "' + name + ' 내일 오후 4시 ' + (act === 'makeup' ? '보강 잡아줘' : '시간 옮겨줘') + '"처럼 날짜·시간을 함께 말하거나 입력해 주세요', 3400);
+          setTimeout(() => { try { const i2 = $('#askInput'); if (i2) { i2.focus(); i2.setSelectionRange(i2.value.length, i2.value.length); } } catch (_) {} }, 60);
+        }
+      });
+      const detailBody = $('#ccDetailBody');
+      if (detailBody) detailBody.addEventListener('click', (ev) => {
+        const s = CC.student; if (!s) return;
+        const editBtn = ev.target.closest('[data-after-edit]');
+        if (editBtn) {
+          const idx = Number(editBtn.dataset.afterEdit);
+          const hist = CC.after[CC.studentId] || [];
+          const L = hist[idx];
+          if (L) { const r = openAfterEditForLesson(s, L); toast(r.reply, 2600); }
+          return;
+        }
+        const payBtn = ev.target.closest('[data-ticket-pay]');
+        if (payBtn) {
+          Promise.resolve().then(async () => {
+            const r = await computePaymentConfirm({ student: s });
+            if (r && r.error) { toast(r.error, 3200); return; }
+            if (r && r.render) r.render();
+          }).catch(() => toast('완납 기록 카드를 열지 못했습니다', 2600));
+          return;
+        }
+        const smsBtn = ev.target.closest('[data-ticket-sms]');
+        if (smsBtn) {
+          const enr = CC.enroll[CC.studentId];
+          const info = ccDetailUnpaid(s, enr);
+          Promise.resolve().then(async () => {
+            const r = await computeSmsDraft({ student: s, kind: info.unpaid > 0 ? 'unpaid' : 'general' });
+            if (r && r.error) { toast(r.error, 3000); return; }
+            if (r && r.render) r.render();
+          }).catch(() => toast('문자 초안을 만들지 못했습니다', 2600));
+        }
+      });
+
+      // 곡·메트로놈
+      const songInp = $('#ccSongInput');
+      if (songInp) {
+        songInp.addEventListener('input', () => {
+          CC.songQuery = songInp.value || '';
+          if (!songDb.items || !songDb.items.length) { if (!CC.songFetching) { CC.songFetching = true; ccEnsureSongDb(); setTimeout(() => { CC.songFetching = false; }, 1500); } ccRenderSongs(); return; }
+          ccRunSongFilter();
+        });
+        songInp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); ccRunSongSearch(); } });
+      }
+      const songBtn = $('#ccSongSearchBtn');
+      if (songBtn) songBtn.addEventListener('click', () => { ccRunSongSearch(); });
+      const songFilters = $('#ccSongFilters');
+      if (songFilters) songFilters.addEventListener('click', (ev) => {
+        const b = ev.target.closest('.fchip'); if (!b) return;
+        const key = b.dataset.filterKey, val = b.dataset.value || '';
+        const f = CC.songFilters;
+        if (key === 'genreAll') { f.genre = ''; f.playlist = ''; }
+        else if (key === 'genre') { f.genre = (f.genre === val) ? '' : val; f.playlist = ''; }
+        else if (key === 'playlist') { f.playlist = (f.playlist === val) ? '' : val; f.genre = ''; }
+        else if (key === 'level' || key === 'bpmBand') f[key] = (f[key] === val) ? '' : val;
+        ccUpdateSongFilterChips();
+        if (!songDb.items || !songDb.items.length) ccEnsureSongDb();
+        else ccRunSongFilter();
+      });
+      const songRes = $('#ccSongResults');
+      if (songRes) songRes.addEventListener('click', (ev) => {
+        const assign = ev.target.closest('[data-song-assign]');
+        if (assign) {
+          const song = (CC.songResults || [])[Number(assign.dataset.songAssign)];
+          if (song) onNextSongPicked(song);
+          return;
+        }
+        const metroBtn = ev.target.closest('[data-song-metro]');
+        if (metroBtn) {
+          const song = (CC.songResults || [])[Number(metroBtn.dataset.songMetro)];
+          if (song && !startMetronomeForSong(song)) toast('BPM 정보가 없어 메트로놈을 맞출 수 없어요');
+        }
+      });
+      const m5 = $('#ccBpmMinus5'), m1 = $('#ccBpmMinus1'), p1 = $('#ccBpmPlus1'), p5 = $('#ccBpmPlus5');
+      const nudge = (d) => { const nb = setMetroBpm(bpm + d); store.set('jarvis.bpm', String(nb)); };
+      if (m5) m5.addEventListener('click', () => nudge(-5));
+      if (m1) m1.addEventListener('click', () => nudge(-1));
+      if (p1) p1.addEventListener('click', () => nudge(1));
+      if (p5) p5.addEventListener('click', () => nudge(5));
+      const rng = $('#ccBpmRange');
+      if (rng) rng.addEventListener('input', () => { const nb = setMetroBpm(rng.value); store.set('jarvis.bpm', String(nb)); });
+      const tap = $('#ccTap');
+      if (tap) tap.addEventListener('click', () => tapTempo());
+      const tg = $('#ccMetroToggle');
+      if (tg) tg.addEventListener('click', () => { if (metro) stopMetronome(); else { startMetronome(bpm); store.set('jarvis.bpm', String(bpm)); } });
+      ccSyncMetroUi();
+
+      // 정산
+      const prev = $('#ccMonthPrev'), next = $('#ccMonthNext');
+      if (prev) prev.addEventListener('click', () => ccLoadSettle(ccShiftMonth(CC.settleMonth, -1)));
+      if (next) next.addEventListener('click', () => ccLoadSettle(ccShiftMonth(CC.settleMonth, 1)));
+      const unpaidBox = $('#ccUnpaidList');
+      if (unpaidBox) unpaidBox.addEventListener('click', (ev) => {
+        const pay = ev.target.closest('[data-unpaid-pay]');
+        if (pay) {
+          const s = CC.unpaidList[Number(pay.dataset.unpaidPay)]; if (!s) return;
+          Promise.resolve().then(async () => {
+            const r = await computePaymentConfirm({ student: s });
+            if (r && r.error) { toast(r.error, 3200); return; }
+            if (r && r.render) r.render();
+          }).catch(() => toast('완납 기록 카드를 열지 못했습니다', 2600));
+          return;
+        }
+        const sms = ev.target.closest('[data-unpaid-sms]');
+        if (sms) {
+          const s = CC.unpaidList[Number(sms.dataset.unpaidSms)]; if (!s) return;
+          Promise.resolve().then(async () => {
+            const r = await computeSmsDraft({ student: s, kind: 'unpaid' });
+            if (r && r.error) { toast(r.error, 3000); return; }
+            if (r && r.render) r.render();
+          }).catch(() => toast('문자 초안을 만들지 못했습니다', 2600));
+        }
+      });
+
+      // 헤더 동기화 (🔄) — 읽기 전용 최신 ERP 재조회
+      const syncBtn = $('#btnSync');
+      if (syncBtn) syncBtn.addEventListener('click', () => {
+        if (!isConfigured()) { openSettings(); return; }
+        syncBtn.classList.add('spin');
+        Promise.resolve().then(() => forceErpSync()).catch((e) => {
+          const m = (e && e.message) || '동기화하지 못했습니다';
+          toast(m, 2600);
+          try { ccShowBanner('❌ ERP 동기화 실패 — ' + m, 'err'); } catch (_) {}
+        }).finally(() => { syncBtn.classList.remove('spin'); setTimeout(() => ccRefreshActiveView(true), 30); });
+      });
+
+      // 설정 모달: 테마 3종 선택
+      document.querySelectorAll('#ccThemeGrid [data-theme-opt]').forEach((b) => {
+        b.addEventListener('click', () => {
+          applyTheme(b.dataset.themeOpt);
+          toast(THEME_LABELS[theme] + ' 테마');
+        });
+      });
+
+      // 기본 탭(오늘) — 부팅 직후에는 기존 SWR HUD 렌더를 방해하지 않도록 조용히 불러옵니다.
+      ccSetTab('today', { initial: true, silent: true });
+      ccRenderTodayKpis(null, null, null);
+      ccLoadToday({ renderList: false });
+    }
+
+
     // ───────────────────────── boot
     function boot() {
       applyFlags();
@@ -8720,6 +11214,7 @@
       renderDrafts();
       renderMemories();
       if (isConfigured()) refreshSheetMemories().catch(() => null);
+      try { ccInit(); } catch (e) { try { console.error(e); } catch (_) {} }
       last = performance.now();
       window.requestAnimationFrame(frame);
       if ('serviceWorker' in navigator) {
