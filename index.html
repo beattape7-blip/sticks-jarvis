@@ -5774,11 +5774,21 @@
       if (action === 'makeup') return '보강 추가';
       return '시간 이동';
     }
+    function calPendingShort(p) {
+      if (p && p.action === 'cancel' && p.endDate) return '기간 휴강';
+      return calActionShort((p || {}).action);
+    }
     function calDateText(dateStr) {
       if (!dateStr) return '—';
       const d = new Date(dateStr + 'T00:00:00');
       if (isNaN(d.getTime())) return String(dateStr);
       return dateStr + ' (' + WD_KO[d.getDay()] + ')';
+    }
+    function calRangeDays(startStr, endStr) {
+      const a = new Date(startStr + 'T00:00:00');
+      const b = new Date(endStr + 'T00:00:00');
+      if (isNaN(a.getTime()) || isNaN(b.getTime())) return 0;
+      return Math.max(1, Math.round((b.getTime() - a.getTime()) / 86400000) + 1);
     }
     function parseWeekdayDateKo(text, now) {
       const t = String(text || '').replace(/\s+/g, '');
@@ -5802,11 +5812,187 @@
       const n = now || new Date();
       const t = String(text || '').replace(/\s+/g, '');
       if (/모레/.test(t)) return addDays(n, 2);
+      const mentions = calExtractDateMentions(text, n);
+      if (mentions.length) return mentions[0].date;
       const pd = parseDateFromText(text);
       if (pd && pd.date) return pd.date;
       const wd = parseWeekdayDateKo(text, n);
       if (wd) return wd;
       return null;
+    }
+    // ───────────────────────── 기간 휴강 · 복귀 예정일 파서 (SAFE: 기간 휴강 + HOLD_RETURN_EXT)
+    function calDayOnly(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+    function calValidDate(y, m, d) {
+      if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+      return dt;
+    }
+    function calInferYearDate(month, day, now) {
+      // 월·일만 있을 때 오늘과 가장 가까운 연도(작년/올해/내년) 선택 — 12월에 말한 "1월 25일"은 내년
+      const base = calDayOnly(now || new Date());
+      let best = null, bestGap = Infinity;
+      [base.getFullYear() - 1, base.getFullYear(), base.getFullYear() + 1].forEach((y) => {
+        const d = calValidDate(y, month, day);
+        if (!d) return;
+        const gap = Math.abs(d.getTime() - base.getTime());
+        if (gap < bestGap) { bestGap = gap; best = d; }
+      });
+      return best;
+    }
+    function calExtractDateMentions(text, now) {
+      const raw = String(text || '');
+      const base = calDayOnly(now || new Date());
+      const mentions = [];
+      const overlaps = (idx, end) => mentions.some((x) => idx < x.end && end > x.index);
+      const push = (m) => { if (m.date && !overlaps(m.index, m.end)) mentions.push(m); };
+      let m;
+      const reFull = /(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?/g;
+      while ((m = reFull.exec(raw))) {
+        const d = calValidDate(Number(m[1]), Number(m[2]), Number(m[3]));
+        if (d) push({ date: d, index: m.index, end: reFull.lastIndex, raw: m[0], kind: 'full' });
+      }
+      const reMD = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/g;
+      while ((m = reMD.exec(raw))) {
+        if (overlaps(m.index, reMD.lastIndex)) continue;
+        const d = calInferYearDate(Number(m[1]), Number(m[2]), base);
+        if (d) push({ date: d, index: m.index, end: reMD.lastIndex, raw: m[0], kind: 'md' });
+      }
+      const reSlash = /(\d{1,2})\s*[\/.]\s*(\d{1,2})(?!\d)(?!\s*(?:시|시간|분|초|회|개|번|%|만원|배))/g;
+      while ((m = reSlash.exec(raw))) {
+        if (overlaps(m.index, reSlash.lastIndex)) continue;
+        const mm = Number(m[1]), dd = Number(m[2]);
+        if (mm < 1 || mm > 12 || dd < 1 || dd > 31) continue;
+        const before = raw.slice(Math.max(0, m.index - 1), m.index);
+        const after = raw.slice(reSlash.lastIndex, reSlash.lastIndex + 1);
+        if (before === '.' || after === '.') continue;
+        const d = calInferYearDate(mm, dd, base);
+        if (d) push({ date: d, index: m.index, end: reSlash.lastIndex, raw: m[0], kind: 'slash' });
+      }
+      const rels = [
+        { re: /오늘|금일/g, off: 0 }, { re: /내일/g, off: 1 }, { re: /모레/g, off: 2 },
+        { re: /어제|전일/g, off: -1 }, { re: /그제|그저께/g, off: -2 }
+      ];
+      rels.forEach((rel) => {
+        while ((m = rel.re.exec(raw))) {
+          if (overlaps(m.index, rel.re.lastIndex)) continue;
+          push({ date: addDays(base, rel.off), index: m.index, end: rel.re.lastIndex, raw: m[0], kind: 'rel' });
+        }
+      });
+      const dowMap = { '일': 0, '월': 1, '화': 2, '수': 3, '목': 4, '금': 5, '토': 6 };
+      const cur = base.getDay();
+      const monday = addDays(base, -((cur + 6) % 7));
+      const reWeekday = /(?:(이번|다음|지난|저번)\s*주\s*)?(월|화|수|목|금|토|일)\s*요일/g;
+      while ((m = reWeekday.exec(raw))) {
+        if (overlaps(m.index, reWeekday.lastIndex)) continue;
+        const target = dowMap[m[2]];
+        const offsetInWeek = (target + 6) % 7;
+        let d;
+        if (m[1] === '지난' || m[1] === '저번') d = addDays(monday, -7 + offsetInWeek);
+        else if (m[1] === '다음') d = addDays(monday, 7 + offsetInWeek);
+        else if (m[1] === '이번') d = addDays(monday, offsetInWeek);
+        else d = addDays(base, (target - cur + 7) % 7);
+        push({ date: d, index: m.index, end: reWeekday.lastIndex, raw: m[0], kind: 'weekday' });
+      }
+      const reWeekFrom = /(이번|다음|지난|저번)\s*주\s*(?:부터|시작|초)/g;
+      while ((m = reWeekFrom.exec(raw))) {
+        if (overlaps(m.index, reWeekFrom.lastIndex)) continue;
+        const d = m[1] === '다음' ? addDays(monday, 7) : ((m[1] === '지난' || m[1] === '저번') ? addDays(monday, -7) : monday);
+        push({ date: d, index: m.index, end: reWeekFrom.lastIndex, raw: m[0], kind: 'week' });
+      }
+      mentions.sort((a, b) => a.index - b.index);
+      return mentions;
+    }
+    function calDurationDays(text) {
+      const t = String(text || '').replace(/\s+/g, '');
+      let m = t.match(/한(?:달|개월)/);
+      if (m) return 30;
+      if (/두(?:달|개월)|두달간/.test(t)) return 60;
+      if (/세(?:달)|석(?:달)/.test(t)) return 90;
+      m = t.match(/(\d{1,2})개월/);
+      if (m) return Number(m[1]) * 30;
+      m = t.match(/(\d{1,2})주(?:일|간|동안)?/);
+      if (m && Number(m[1]) > 0 && Number(m[1]) <= 52) return Number(m[1]) * 7;
+      m = t.match(/(\d{1,2})일(?:간|동안)/);
+      if (m && Number(m[1]) > 0) return Number(m[1]);
+      return 0;
+    }
+    /**
+     * 기간 휴강 · 복귀 예정일 해석
+     *  - "12월 28일부터 1월 18일까지 휴강 1월 25일 재개" → start 12/28, end 1/18, return 1/25
+     *  - "오늘까지 배우고 ... 1월 25일에 수업 재개" → start 내일, end 1/24, return 1/25
+     *  - "한 달 휴강 1월 25일 복귀" → start 내일, end 1/24, return 1/25
+     *  - 날짜 하나만 있으면(기간·복귀 없음) 기존처럼 단일 날짜
+     */
+    function parseCalendarRangeKo(text, now) {
+      const n = now || new Date();
+      const raw = String(text || '');
+      const base = calDayOnly(n);
+      const mentions = calExtractDateMentions(raw, n);
+      const afterText = (mm) => raw.slice(mm.end, mm.end + 30);
+      const beforeText = (mm) => raw.slice(Math.max(0, mm.index - 16), mm.index);
+      const resumeAfter = (mm) => /^\s*(?:에|에는|부터|부터는|쯤|까지)?\s*(?:다시\s*)?(?:수업\s*|레슨\s*|드럼\s*)?(?:부터\s*)?(?:다시\s*)?(?:수업\s*)?(?:재개|복귀|다시\s*시작|돌아)/.test(afterText(mm));
+      const resumeBefore = (mm) => /(?:복귀일|재개일|복귀\s*예정일|재개\s*예정일|복귀|재개)\s*(?:은|는|일|날|[:：])?\s*$/.test(beforeText(mm));
+      let returnMention = null;
+      for (let i = 0; i < mentions.length; i++) {
+        if (resumeAfter(mentions[i]) || resumeBefore(mentions[i])) { returnMention = mentions[i]; break; }
+      }
+      let rangeStart = null, rangeEnd = null;
+      for (let i = 0; i < mentions.length - 1; i++) {
+        const a = mentions[i], b = mentions[i + 1];
+        if (a === returnMention || b === returnMention) continue;
+        const between = raw.slice(a.end, b.index);
+        if (between.length > 14) continue;
+        if (/(부터|~|∼|〜|–|—|-|에서)/.test(between)) { rangeStart = a; rangeEnd = b; break; }
+      }
+      const returns = returnMention ? returnMention.date : null;
+      let start = null, end = null;
+      if (rangeStart && rangeEnd) { start = rangeStart.date; end = rangeEnd.date; }
+      let anchor = null;
+      for (let i = 0; i < mentions.length; i++) {
+        const mm = mentions[i];
+        if (mm === returnMention || mm === rangeStart || mm === rangeEnd) continue;
+        if (/^\s*까지\s*(?:는)?\s*(?:배우|수업\s*하|하고|다니|레슨|치고|나오|받고|듣고)/.test(afterText(mm))) { anchor = mm; break; }
+      }
+      if (anchor) start = addDays(anchor.date, 1);
+      if (!start && !rangeEnd) {
+        for (let i = 0; i < mentions.length; i++) {
+          const mm = mentions[i];
+          if (mm === returnMention) continue;
+          if (/^\s*부터/.test(afterText(mm))) { start = mm.date; break; }
+        }
+      }
+      if (!start && !rangeEnd && returns) {
+        for (let i = 0; i < mentions.length; i++) {
+          const mm = mentions[i];
+          if (mm === returnMention) continue;
+          start = mm.date; break;
+        }
+      }
+      if (!end && !rangeEnd) {
+        for (let i = 0; i < mentions.length; i++) {
+          const mm = mentions[i];
+          if (mm === returnMention || mm === rangeStart || mm === anchor) continue;
+          if (/^\s*까지/.test(afterText(mm))) { end = mm.date; break; }
+        }
+      }
+      if (!start && !rangeStart && !rangeEnd && !returns && !anchor && mentions.length) {
+        start = mentions[0].date;
+      }
+      if (!start) start = returns ? addDays(base, 1) : base;
+      if (returns && (!end || end.getTime() >= returns.getTime())) end = addDays(returns, -1);
+      if (!end && !returns) {
+        const days = calDurationDays(raw);
+        if (days && (rangeStart || /휴강/.test(raw))) {
+          const e = addDays(start, days - 1);
+          if (e.getTime() >= start.getTime()) end = e;
+        }
+      }
+      if (end && end.getTime() < start.getTime()) {
+        /* 명시된 역순 기간은 그대로 둬 호출부에서 오류 안내, 기본 시작일이 종료일보다 늦으면 종료일 기준으로 맞춤 */
+        if (!(rangeStart && rangeEnd && rangeEnd.date.getTime() < rangeStart.date.getTime())) start = end;
+      }
+      return { start: start, end: end || null, returnDate: returns || null, isRange: !!(end || returns) };
     }
     function parseTimeFromTextKo(text) {
       const raw = String(text || '').replace(/\s+/g, ' ');
@@ -5845,14 +6031,37 @@
     function isCalendarModifyIntent(text) {
       const c = String(text || '').toLowerCase().replace(/\s+/g, '');
       if (/^(보강|보강해|보강잡아|보강잡아줘|보강등록)$/.test(c)) return true;
-      if (!/(결석|휴강|보강|옮겨|옮기|시간변경|시간바꿔|시간바꾸|시간이동|미뤄|미루|당겨|당기|시로바꿔|시로변경|시로옮겨)/.test(c)) return false;
-      const queryWord = /(누구|누가|명단|목록|보여|있어|있나|현황|잡힌|예정)/.test(c) && !/(해줘|해주세요|해라|처리|바꿔|바꾸|옮겨|옮기|잡아|만들|등록|추가)/.test(c);
+      const hasModifyWord = /(결석|휴강|보강|옮겨|옮기|시간변경|시간바꿔|시간바꾸|시간이동|미뤄|미루|당겨|당기|시로바꿔|시로변경|시로옮겨)/.test(c);
+      const hasResumeWord = /(재개|복귀|다시시작|돌아와|돌아올)/.test(c);
+      if (!hasModifyWord && !hasResumeWord) return false;
+      const hasDateLike = /(\d{1,2}월\s*\d{1,2}일|\d{1,2}[\/.]\d{1,2}(?!\d)|\d{4}-\d{1,2}-\d{1,2}|오늘|내일|모레|어제|이번주|다음주|지난주|저번주|요일|부터|까지)/.test(c);
+      const queryWord = /(누구|누가|명단|목록|보여|있어|있나|있어요|현황|잡힌|알려|뭐야|언제)/.test(c) && !/(해줘|해주세요|해라|처리|바꿔|바꾸|옮겨|옮기|잡아|만들|등록|추가|시켜)/.test(c);
       if (queryWord) return false;
-      if (/휴강/.test(c) && /(해|처리|바꿔|바꾸|표시|체크|등록|적용|시켜)/.test(c)) return true;
+      if (/휴강/.test(c) && (/(해|처리|바꿔|바꾸|표시|체크|등록|적용|시켜)/.test(c) || hasDateLike || /(복귀|재개|\d+주|개월|한달|두달|세달|달간|방학)/.test(c))) return true;
       if (/결석/.test(c) && /(해|처리|바꿔|바꾸|표시|체크|등록|적용|시켜)/.test(c)) return true;
       if (/보강/.test(c) && /(잡아|잡|만들|생성|넣어|추가|예약|등록|처리|해|시켜)/.test(c)) return true;
       if (/(옮겨|옮기|시간변경|시간바꿔|시간바꾸|시간이동|미뤄|미루|당겨|당기|시로바꿔|시로변경|시로옮겨)/.test(c) && /(수업|레슨|일정|시|분)/.test(c)) return true;
+      /* 복귀일(재개일)만 있는 휴강 요청 — "오늘까지 배우고 ... 1월 25일에 수업 재개", "1월 25일 복귀" */
+      if (hasResumeWord && hasDateLike) return true;
       return false;
+    }
+    /** 캘린더 수정용 학생 매칭 — 전체 이름이 없으면 "리환이가" 같은 애칭(성 제외 + 조사)까지 한 명일 때만 */
+    function matchStudentForCalendar(text, ent) {
+      const hit = matchStudent(text, ent);
+      if (hit) return hit;
+      const compact = String(text || '').toLowerCase().replace(/\s+/g, '');
+      const list = (ent && ent.lists && ent.lists.students) || [];
+      const hits = [];
+      list.forEach((st) => {
+        const keys = [st.displayName, st.name, st.calendarName, st.nameAlias].map((v) => String(v || '').replace(/\s+/g, '').toLowerCase()).filter((k) => k.length >= 3);
+        keys.forEach((key) => {
+          const stem = key.slice(1);
+          if (stem.length >= 2 && compact.indexOf(stem) >= 0 && (compact.indexOf(stem + '이') >= 0 || compact.indexOf(stem + '가') >= 0 || compact.indexOf(stem + '는') >= 0 || compact.indexOf(stem + '은') >= 0 || compact.indexOf(stem + '를') >= 0 || compact.indexOf(stem + '님') >= 0)) {
+            if (hits.indexOf(st) < 0) hits.push(st);
+          }
+        });
+      });
+      return hits.length === 1 ? hits[0] : null;
     }
     async function resolveLastLessonDate(student, ent) {
       const s = student || {};
@@ -5883,7 +6092,7 @@
     async function replyCalendarActionStart(text) {
       if (!ensureErp()) return SETUP_HINT;
       const ent = await getEnterprise();
-      const matched = matchStudent(text, ent) || lastStudentCard(ent);
+      const matched = matchStudentForCalendar(text, ent) || lastStudentCard(ent);
       if (!matched) return '어느 학생인지 이름을 함께 말해 주세요. 예: 유지성 오늘 수업 결석 처리해 줘';
       const c = String(text || '').toLowerCase().replace(/\s+/g, '');
       let action = '';
@@ -5891,8 +6100,23 @@
       else if (/결석/.test(c)) action = 'absent';
       else if (/보강/.test(c)) action = 'makeup';
       else if (/(옮겨|옮기|시간변경|시간바꿔|시간바꾸|시간이동|미뤄|미루|당겨|당기|시로바꿔|시로변경|시로옮겨)/.test(c)) action = 'reschedule';
+      else if (/(재개|복귀|다시시작|돌아와|돌아올)/.test(c)) action = 'cancel'; // 복귀일(재개일)만 명시된 휴강 요청
       if (!action) return '어떤 변경인지 확인하지 못했어요. 예: 결석 처리·휴강·보강 잡기·시간 이동';
       const now = new Date();
+      if (action === 'cancel') {
+        const range = parseCalendarRangeKo(text, now);
+        let startObj = (range && range.start) ? range.start : null;
+        if (!startObj && /(지난수업|저번수업|마지막수업)/.test(c)) startObj = await resolveLastLessonDate(matched, ent);
+        if (!startObj) startObj = now; // 날짜를 생략하면 오늘로 처리
+        const start = ymd(startObj);
+        const endDate = (range && range.end && range.isRange) ? ymd(range.end) : '';
+        const returnDate = (range && range.returnDate) ? ymd(range.returnDate) : '';
+        if (endDate && endDate < start) return '휴강 종료일이 시작일보다 앞설 수 없어요. 날짜를 다시 확인해 주세요. 예: 김리환 12월 28일부터 1월 18일까지 휴강, 1월 25일 재개';
+        if (returnDate && returnDate <= start) return '복귀 예정일은 휴강 시작일보다 뒤여야 해요. 날짜를 다시 확인해 주세요. 예: 김리환 한 달 휴강 1월 25일 복귀';
+        const rc = await computeCalendarConfirm({ student: matched, studentName: matched.displayName || matched.name, action: action, date: start, endDate: endDate, returnDate: returnDate, reason: 'jarvis' });
+        if (rc.error) return rc.error;
+        return rc.speech;
+      }
       let dateObj = parseCalendarDateKo(text, now);
       if (!dateObj && /(지난수업|저번수업|마지막수업)/.test(c) && action !== 'makeup') dateObj = await resolveLastLessonDate(matched, ent);
       if (!dateObj && action !== 'makeup') dateObj = now; // 카드 액션으로 날짜를 생략하면 오늘로 처리
@@ -5921,7 +6145,7 @@
         const ent = await getEnterprise();
         const nm = String(o.studentName || '').trim();
         if (nm) {
-          student = matchStudent(nm, ent);
+          student = matchStudent(nm, ent) || matchStudentForCalendar(nm, ent);
           if (!student) {
             const list = (ent.lists && ent.lists.students) || [];
             student = list.find((x) => String(x.displayName || x.name || '').indexOf(nm) >= 0) || null;
@@ -5931,8 +6155,21 @@
       }
       if (!student || !student.studentId) return { error: '어느 학생인지 찾지 못했어요. 이름을 함께 말해 주세요. 예: 유지성 오늘 수업 결석 처리해 줘' };
       const name = student.displayName || student.name || '학생';
-      const date = String(o.date || '').slice(0, 10);
+      let date = String(o.date || '').slice(0, 10);
+      let endDate = String(o.endDate || '').slice(0, 10);
+      let returnDate = String(o.returnDate || '').slice(0, 10);
+      if (action === 'cancel' && returnDate && !date) date = ymd(addDays(new Date(), 1));
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: '날짜를 확인하지 못했어요. 예: 유지성 오늘 수업 결석 처리해 줘, 최인우 이번 주 금요일 휴강해 줘' };
+      if (action === 'cancel') {
+        if (endDate && !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return { error: '휴강 종료일을 YYYY-MM-DD 형식으로 확인해 주세요.' };
+        if (returnDate && !/^\d{4}-\d{2}-\d{2}$/.test(returnDate)) return { error: '복귀 예정일을 YYYY-MM-DD 형식으로 확인해 주세요.' };
+        if (endDate && endDate < date) return { error: '휴강 종료일이 시작일보다 앞설 수 없어요. 날짜를 다시 확인해 주세요.' };
+        if (returnDate && returnDate <= date) return { error: '복귀 예정일은 휴강 시작일보다 뒤여야 해요. 날짜를 다시 확인해 주세요.' };
+        if (returnDate && (!endDate || endDate >= returnDate)) endDate = ymd(addDays(new Date(returnDate + 'T00:00:00'), -1));
+        if (endDate && endDate === date) endDate = '';
+      } else {
+        endDate = ''; returnDate = '';
+      }
       const newDate = String(o.newDate || ((action === 'makeup' || action === 'reschedule') ? date : '')).slice(0, 10);
       const newStartTime = String(o.newStartTime || '').trim();
       if ((action === 'makeup' || action === 'reschedule') && !/^\d{2}:\d{2}$/.test(newStartTime)) return { error: (action === 'makeup' ? '보강' : '이동') + '할 시간을 함께 말해 주세요. 예: 유지성 내일 오후 4시 보강 잡아줘' };
@@ -5941,13 +6178,15 @@
       setLastStudent(student);
       pendingCalendar = {
         at: Date.now(), action: action, studentId: student.studentId, name: name,
-        date: date, newDate: newDate, newStartTime: newStartTime,
+        date: date, endDate: endDate || '', returnDate: returnDate || '', newDate: newDate, newStartTime: newStartTime,
         durationMin: durationMin, eventId: String(o.eventId || ''), reason: String(o.reason || 'jarvis'),
         candidates: [], noMatch: false, errorText: ''
       };
       showCalendarConfirmCard();
+      const isRange = action === 'cancel' && !!endDate;
       const what = action === 'absent' ? name + ' 님 ' + date + ' 수업을 결석(_결석·빨강)으로 표시합니다.'
-        : action === 'cancel' ? name + ' 님 ' + date + ' 수업을 휴강(_휴강·회색)으로 표시합니다.'
+        : action === 'cancel' ? (name + ' 님 ' + (isRange ? date + ' ~ ' + endDate + ' 기간의 정규 수업을' : date + ' 수업을') + ' 휴강(_휴강·회색)으로 표시합니다.'
+            + (returnDate ? ' 복귀 예정일 ' + returnDate + '을 HOLD_RETURN_EXT에 반영합니다.' : ''))
         : action === 'makeup' ? name + ' 님 ' + newDate + ' ' + newStartTime + ' 보강(_보강·노랑) 일정을 만듭니다.'
         : name + ' 님 ' + date + ' 수업을 ' + newDate + ' ' + newStartTime + '로 옮깁니다.';
       return {
@@ -5955,7 +6194,7 @@
         speech: '캘린더 수정 확인 카드입니다. ' + what + ' 카드의 실행 버튼을 누르거나 "실행해"라고 말해 주세요.',
         data: {
           prepared: true, executed: false, action: action, student: name, studentId: student.studentId,
-          date: date, newDate: newDate, newStartTime: newStartTime, durationMin: durationMin,
+          date: date, endDate: endDate || '', returnDate: returnDate || '', newDate: newDate, newStartTime: newStartTime, durationMin: durationMin,
           note: '확인 카드만 표시했습니다. 사용자가 버튼을 누르거나 "실행해"·"처리해"라고 말해야 jarvis_calendar_action_safe_v1이 실행됩니다.'
         }
       };
@@ -5963,27 +6202,40 @@
     function showCalendarConfirmCard() {
       if (!pendingCalendar) return;
       const p = pendingCalendar;
+      const isRangeCancel = p.action === 'cancel' && !!p.endDate;
+      const shortLabel = isRangeCancel ? '기간 휴강' : calActionShort(p.action);
       const targetDate = p.action === 'makeup' ? (p.newDate || p.date) : p.date;
+      const rangeText = isRangeCancel ? (p.date + ' ~ ' + p.endDate) : '';
       const nodes = [];
       const title = mkEl('div', 'brief-title');
       title.appendChild(mkEl('span', 'brief-name', p.name));
-      title.appendChild(mkEl('span', 'brief-badge warn', '캘린더 ' + calActionShort(p.action) + ' 확인'));
+      title.appendChild(mkEl('span', 'brief-badge warn', '캘린더 ' + shortLabel + ' 확인'));
       nodes.push(title);
-      const subBits = [calActionLabel(p.action), '대상 ' + calDateText(targetDate)];
+      const subBits = [calActionLabel(p.action)];
+      if (isRangeCancel) subBits.push('기간 ' + rangeText + (p.returnDate ? ' · 복귀 ' + p.returnDate : ''));
+      else subBits.push('대상 ' + calDateText(targetDate));
       if (p.newStartTime) subBits.push('새 일시 ' + calDateText(p.newDate || p.date) + ' ' + p.newStartTime);
       nodes.push(mkEl('div', 'brief-sub', subBits.join(' · ')));
       const grid = mkEl('div', 'brief-grid');
       grid.appendChild(briefRow('학생', p.name));
       grid.appendChild(briefRow('작업', calActionLabel(p.action), true));
-      grid.appendChild(briefRow('대상 날짜', calDateText(targetDate), true));
+      if (isRangeCancel) {
+        grid.appendChild(briefRow('기간', rangeText + ' (' + (calRangeDays(p.date, p.endDate)) + '일)', true));
+        if (p.returnDate) grid.appendChild(briefRow('복귀 예정일', p.returnDate + ' · HOLD_RETURN_EXT 반영', true));
+      } else {
+        grid.appendChild(briefRow('대상 날짜', calDateText(targetDate), true));
+        if (p.action === 'cancel' && p.returnDate) grid.appendChild(briefRow('복귀 예정일', p.returnDate + ' · HOLD_RETURN_EXT 반영', true));
+      }
       if (p.action === 'makeup' || p.action === 'reschedule') {
         grid.appendChild(briefRow('새 일시', calDateText(p.newDate || p.date) + ' ' + (p.newStartTime || '—') + (p.durationMin ? ' · ' + p.durationMin + '분' : ''), true));
       }
       if (p.eventId) grid.appendChild(briefRow('선택 일정', p.eventId.length > 26 ? p.eventId.slice(0, 26) + '…' : p.eventId));
-      grid.appendChild(briefRow('자동 동기화', '해당 날짜 ERP 캘린더↔시트 자동 동기화', true));
+      grid.appendChild(briefRow('자동 동기화', isRangeCancel ? '기간 내 수업일 ERP 캘린더↔시트 자동 동기화' : '해당 날짜 ERP 캘린더↔시트 자동 동기화', true));
       grid.appendChild(briefRow('API', 'jarvis_calendar_action_safe_v1'));
       nodes.push(grid);
-      nodes.push(mkEl('div', 'brief-note', '버튼을 누르거나 "실행해"·"처리해"라고 말하면 실제 스틱스 캘린더에 반영하고 해당 날짜 ERP를 자동 동기화합니다. "취소"라고 말하면 실행하지 않아요.'));
+      nodes.push(mkEl('div', 'brief-note', isRangeCancel
+        ? '버튼을 누르거나 "실행해"·"처리해"라고 말하면 기간 내 정규 수업(연습실·원데이·[x] 제외)을 모두 _휴강(회색)으로 바꾸고 날짜별로 ERP 자동 동기화' + (p.returnDate ? ', 복귀 예정일을 HOLD_RETURN_EXT에 반영' : '') + '합니다. "취소"라고 말하면 실행하지 않아요.'
+        : '버튼을 누르거나 "실행해"·"처리해"라고 말하면 실제 스틱스 캘린더에 반영하고 해당 날짜 ERP를 자동 동기화합니다. "취소"라고 말하면 실행하지 않아요.'));
       if (p.candidates && p.candidates.length) {
         const candItems = p.candidates.map((cnd) => {
           const item = mkEl('div', 'brief-item');
@@ -6025,11 +6277,11 @@
       const status = mkEl('div', 'brief-status' + (p.noMatch ? ' err' : '')); status.id = 'briefCalStatus';
       if (p.noMatch && p.errorText) status.textContent = p.errorText;
       nodes.push(status);
-      openBrief('CALENDAR CONFIRM', p.name + ' · ' + calActionShort(p.action) + ' · ' + calDateText(targetDate), nodes, {
-        kind: 'calendar_confirm', title: p.name + ' ' + calActionShort(p.action),
-        date: targetDate, action: p.action,
+      openBrief('CALENDAR CONFIRM', p.name + ' · ' + shortLabel + ' · ' + (isRangeCancel ? rangeText : calDateText(targetDate)), nodes, {
+        kind: 'calendar_confirm', title: p.name + ' ' + shortLabel,
+        date: targetDate, endDate: p.endDate || '', returnDate: p.returnDate || '', action: p.action,
         student: { studentId: p.studentId, name: p.name },
-        items: [{ name: p.name, status: calActionLabel(p.action), date: targetDate }]
+        items: [{ name: p.name, status: calActionLabel(p.action), date: isRangeCancel ? rangeText : targetDate }]
       });
     }
     function cancelPendingCalendar() {
@@ -6040,6 +6292,11 @@
     }
     function calendarActionPayload(p) {
       const payload = { action: p.action, studentName: p.name, date: p.date, reason: p.reason || 'jarvis' };
+      if (p.studentId) payload.studentId = p.studentId;
+      if (p.action === 'cancel') {
+        if (p.endDate) payload.endDate = p.endDate;
+        if (p.returnDate) payload.returnDate = p.returnDate;
+      }
       if (p.action === 'makeup' || p.action === 'reschedule') {
         payload.newDate = p.newDate || p.date;
         payload.newStartTime = p.newStartTime;
@@ -6058,7 +6315,7 @@
       const btn = $('#briefRunCal');
       calSavingNow = true;
       if (btn) { btn.disabled = true; btn.textContent = '실행 중…'; }
-      if (status) { status.textContent = '스틱스 캘린더에 ' + calActionShort(p.action) + '을 실행하는 중…'; status.className = 'brief-status'; }
+      if (status) { status.textContent = '스틱스 캘린더에 ' + calPendingShort(p) + '을 실행하는 중…'; status.className = 'brief-status'; }
       try {
         if (!isConfigured()) throw apiErr('NO_KEY', '설정에서 관리자 키를 입력해 주세요.');
         const payload = calendarActionPayload(p);
@@ -6073,7 +6330,7 @@
             const st = $('#briefCalStatus');
             if (st) { st.textContent = msg; st.className = 'brief-status err'; }
             toast('일정이 여러 건이라 후보를 골라야 합니다', 2600);
-            ccShowBanner('⚠️ ' + p.name + ' 님 ' + calActionShort(p.action) + ' — 일정이 여러 건입니다. 카드에서 일정을 골라 주세요.', 'err');
+            ccShowBanner('⚠️ ' + p.name + ' 님 ' + calPendingShort(p) + ' — 일정이 여러 건입니다. 카드에서 일정을 골라 주세요.', 'err');
             return { ok: false, reply: msg + ' 카드에서 실행할 일정을 골라 주세요.' };
           }
           if (code === 'NO_MATCH') {
@@ -6084,42 +6341,43 @@
             const st2 = $('#briefCalStatus');
             if (st2) { st2.textContent = msg; st2.className = 'brief-status err'; }
             toast('일치하는 일정이 없습니다', 2600);
-            ccShowBanner('❌ ' + p.name + ' 님 ' + calActionShort(p.action) + ' 실패 — ' + msg, 'err');
+            ccShowBanner('❌ ' + p.name + ' 님 ' + calPendingShort(p) + ' 실패 — ' + msg, 'err');
             return { ok: false, reply: msg };
           }
           pendingCalendar.at = Date.now();
           if (status) { status.textContent = '실행 실패: ' + msg; status.className = 'brief-status err'; }
           if (btn) { btn.disabled = false; btn.textContent = '실행'; }
           toast('캘린더 수정 실패', 2600);
-          ccShowBanner('❌ ' + p.name + ' 님 ' + calActionShort(p.action) + ' 실패 — ' + msg, 'err');
+          ccShowBanner('❌ ' + p.name + ' 님 ' + calPendingShort(p) + ' 실패 — ' + msg, 'err');
           return { ok: false, reply: '캘린더 수정에 실패했습니다. ' + msg };
         }
         // 체감 속도: 전체 캐시 clear 대신 영향 날짜만 부분 무효화 + 백그라운드 갱신(응답을 기다리지 않음)
         try { ccInvalidateForCalendar(p); } catch (_) { try { clearErpCaches(); erp4Reset(); } catch (_) {} }
         pendingCalendar = null;
         const after = (res && res.after) || {};
-        const syncInfo = res && res.sync ? res.sync : (res && Array.isArray(res.syncs) && res.syncs.length ? res.syncs[res.syncs.length - 1] : null);
-        const syncFailed = !!(syncInfo && syncInfo.attempted && syncInfo.ok === false);
+        const syncList = (res && Array.isArray(res.syncs) && res.syncs.length) ? res.syncs : ((res && res.sync) ? [res.sync] : []);
+        const syncInfo = syncList.length ? syncList[syncList.length - 1] : null;
+        const syncFailed = syncList.some((s) => s && s.attempted && s.ok === false);
         if (status) {
-          status.textContent = (res && res.message ? res.message : '캘린더를 수정했습니다.') + (syncInfo ? (syncFailed ? ' (ERP 동기화 실패: ' + (syncInfo.message || '') + ')' : ' ERP 동기화 완료.') : '');
+          status.textContent = (res && res.message ? res.message : '캘린더를 수정했습니다.') + (syncList.length ? (syncFailed ? ' (ERP 동기화 실패: ' + (syncInfo.message || '') + ')' : ' ERP 동기화 완료' + (syncList.length > 1 ? ' (' + syncList.length + '일)' : '') + '.') : '');
           status.className = 'brief-status' + (syncFailed ? ' err' : ' ok');
         }
         if (btn) btn.hidden = true;
         const cb = $('#briefCancelCal'); if (cb) cb.textContent = '닫기';
-        const doneTxt = ccCalDoneText(p, after);
+        const doneTxt = ccCalDoneText(p, after, res);
         if (state === ST.THINKING) setState(ST.STANDBY);
         ccShowBanner((syncFailed ? '⚠️ ' : '✅ ') + doneTxt + (syncFailed ? ' · ERP 동기화 확인 필요' : ''), syncFailed ? 'err' : 'ok');
         toast((syncFailed ? '⚠️ ' : '✅ ') + doneTxt, 3200);
         const reply = (res && res.message ? res.message : p.name + ' 님 캘린더를 수정했습니다.')
-          + (after && after.title ? ' 일정: ' + after.title : '')
-          + (syncInfo ? (syncFailed ? ' — ERP 동기화는 실패했습니다.' : ' — ERP 동기화까지 완료했습니다.') : '');
+          + (!(res && res.range) && after && after.title ? ' 일정: ' + after.title : '')
+          + (syncList.length ? (syncFailed ? ' — ERP 동기화는 실패했습니다.' : ' — ERP 동기화까지 완료했습니다.') : '');
         return { ok: true, reply: reply };
       } catch (e) {
         const msg = (e && e.message) ? e.message : '캘린더를 수정하지 못했습니다.';
         if (status) { status.textContent = '실행 실패: ' + msg; status.className = 'brief-status err'; }
         if (btn) { btn.disabled = false; btn.textContent = '실행'; }
         toast('캘린더 수정 실패', 2600);
-        ccShowBanner('❌ ' + p.name + ' 님 ' + calActionShort(p.action) + ' 실패 — ' + msg, 'err');
+        ccShowBanner('❌ ' + p.name + ' 님 ' + calPendingShort(p) + ' 실패 — ' + msg, 'err');
         return { ok: false, reply: '캘린더 수정에 실패했습니다. ' + msg };
       } finally { calSavingNow = false; }
     }
@@ -8061,7 +8319,7 @@
       { name: 'query_absence_hold', description: '최근 결석(absence), 다가오는 보강(makeup), 홀드·보류 학생(hold)을 조회한다.', parameters: { type: 'OBJECT', properties: { kind: { type: 'STRING', description: 'absence | makeup | hold' } } } },
       { name: 'prepare_payment_confirm', description: '현금·카드·이체 완납 기록 확인 카드를 준비한다. 실제로 기록하지 않으며 사용자가 확인 버튼을 누르거나 "기록해"라고 말해야 실행된다. "결제완료"·"카드등록 완료"·"현금 받았어"·"돈 냈어" 같은 구어체 완료 표현도 이 도구로 확인 카드만 띄운다. 이름이 생략되면 직전 학생(lastStudent)으로 해석된다.', parameters: { type: 'OBJECT', properties: { studentName: { type: 'STRING', description: '학생 이름. 생략하면 직전 학생(lastStudent)' }, method: { type: 'STRING', description: '현금 | 카드 | 이체' }, amount: { type: 'NUMBER', description: '생략하면 미납금 전액' }, paidAt: { type: 'STRING', description: '결제일 YYYY-MM-DD. "12월 18일"·"어제"·"오늘" 같은 날짜가 있으면 넣는다' } }, required: [] } },
       { name: 'prepare_sms', description: '문자 초안 카드와 sms: 원터치 링크를 준비한다. type: unpaid(미납 안내) | completed(회차 완료) | general(일반 안내, message에 들어갈 안내 문구).', parameters: { type: 'OBJECT', properties: { studentName: { type: 'STRING' }, type: { type: 'STRING', description: 'unpaid | completed | general' }, message: { type: 'STRING', description: 'general 초안에 넣을 안내 문구' } }, required: ['studentName'] } },
-      { name: 'prepare_calendar_action', description: '캘린더 수정(결석·휴강·보강 추가·시간 이동) 확인 카드를 준비한다. 실제로 캘린더를 바꾸지 않으며 사용자가 확인 버튼을 누르거나 "실행해"·"처리해"라고 말해야 jarvis_calendar_action_safe_v1이 실행된다.', parameters: { type: 'OBJECT', properties: { studentName: { type: 'STRING', description: '학생 이름' }, action: { type: 'STRING', description: 'absent(결석) | cancel(휴강) | makeup(보강 추가) | reschedule(시간 이동)' }, date: { type: 'STRING', description: '대상 일정 날짜 YYYY-MM-DD. 보강(makeup)이면 보강 날짜' }, newDate: { type: 'STRING', description: 'makeup·reschedule 새 날짜 YYYY-MM-DD (생략 시 date)' }, newStartTime: { type: 'STRING', description: 'makeup·reschedule 시작 시각 HH:MM' }, durationMin: { type: 'NUMBER', description: '보강 길이(분). 생략 시 30' }, reason: { type: 'STRING', description: '변경 사유(선택)' } }, required: ['studentName', 'action', 'date'] } },
+      { name: 'prepare_calendar_action', description: '캘린더 수정(결석·휴강·기간 휴강·보강 추가·시간 이동) 확인 카드를 준비한다. 실제로 캘린더를 바꾸지 않으며 사용자가 확인 버튼을 누르거나 "실행해"·"처리해"라고 말해야 jarvis_calendar_action_safe_v1이 실행된다. 휴강(cancel)에 endDate(종료일)나 returnDate(복귀·재개 예정일)가 있으면 기간 휴강으로 처리하고 returnDate는 HOLD_RETURN_EXT에 반영한다.', parameters: { type: 'OBJECT', properties: { studentName: { type: 'STRING', description: '학생 이름' }, action: { type: 'STRING', description: 'absent(결석) | cancel(휴강·기간 휴강) | makeup(보강 추가) | reschedule(시간 이동)' }, date: { type: 'STRING', description: '대상 일정 날짜 YYYY-MM-DD(휴강 시작일). 보강(makeup)이면 보강 날짜. 복귀일(returnDate)만 있으면 내일' }, endDate: { type: 'STRING', description: '휴강 종료일 YYYY-MM-DD(cancel 기간 휴강). 생략하고 returnDate가 있으면 복귀일 전날로 계산' }, returnDate: { type: 'STRING', description: '복귀·재개 예정일 YYYY-MM-DD(cancel 휴강 시 HOLD_RETURN_EXT에 반영)' }, newDate: { type: 'STRING', description: 'makeup·reschedule 새 날짜 YYYY-MM-DD (생략 시 date)' }, newStartTime: { type: 'STRING', description: 'makeup·reschedule 시작 시각 HH:MM' }, durationMin: { type: 'NUMBER', description: '보강 길이(분). 생략 시 30' }, reason: { type: 'STRING', description: '변경 사유(선택)' } }, required: ['studentName', 'action', 'date'] } },
       { name: 'query_or_edit_after', description: '학생의 AFTER 수업 일지를 조회(view)하거나 수정 카드 열기(edit), 다음 수업곡 배정(assign_song)을 한다. "걔 에프터 보여줘", "유현이 요즘 뭐 치고 있더라?", "일지 수정해 줘", "다음 수업곡으로 ~ 넣어줘" 같은 발화에 쓴다. studentName을 생략하면 직전 학생(lastStudent)·화면 학생을 쓴다. edit·assign_song은 확인 카드만 열고 저장하지 않는다.', parameters: { type: 'OBJECT', properties: { studentName: { type: 'STRING', description: '학생 이름. 생략하면 직전 학생' }, mode: { type: 'STRING', description: 'view | edit | assign_song' }, nextSong: { type: 'STRING', description: 'assign_song일 때 다음 수업곡 제목/검색어' } } } },
       { name: 'search_or_recommend_songs', description: '스틱스 곡 DB에서 곡을 검색(search)하거나 조건 맞춤 추천(recommend), 또는 스포티파이 바로 검색(spotify_search)을 연다. 레슨곡 찾기·추천·"스포티파이에서 ~ 검색" 같은 발화에 쓴다.', parameters: { type: 'OBJECT', properties: { query: { type: 'STRING', description: '곡명·아티스트·검색어' }, mode: { type: 'STRING', description: 'search | recommend | spotify_search' }, level: { type: 'STRING', description: '입문 | 초급 | 초중급 | 중급 | 고급' }, genre: { type: 'STRING', description: '장르' }, bpmMin: { type: 'NUMBER' }, bpmMax: { type: 'NUMBER' }, limit: { type: 'NUMBER' } } } }
     ];
@@ -8151,7 +8409,7 @@
           return { ok: true, data: r.data, render: r.render };
         }
         if (name === 'prepare_calendar_action') {
-          const r = await computeCalendarConfirm({ studentName: a.studentName || '', action: a.action || '', date: a.date || '', newDate: a.newDate || '', newStartTime: a.newStartTime || '', durationMin: Number(a.durationMin) || 0, reason: a.reason || 'jarvis' });
+          const r = await computeCalendarConfirm({ studentName: a.studentName || '', action: a.action || '', date: a.date || '', endDate: a.endDate || '', returnDate: a.returnDate || '', newDate: a.newDate || '', newStartTime: a.newStartTime || '', durationMin: Number(a.durationMin) || 0, reason: a.reason || 'jarvis' });
           if (r.error) return { ok: true, data: { prepared: false, error: r.error } };
           return { ok: true, data: r.data, render: r.render };
         }
@@ -8535,8 +8793,8 @@
       const mem = memoryTexts();
       const memBlock = mem.length ? mem.map((m, i) => (i + 1) + '. ' + m).join('\n') : '없음';
       const screenBlock = buildScreenContextSummary();
-      const toolRule = '\n\n[도구 사용 규칙] 복합 질문·조건이 섞인 질문은 정규식 즉답 대신 아래 도구를 직접 호출해 실제 스틱스 ERP 데이터로 답하라. 도구: query_settlement(매출·정산·미수), query_students(수강생·수강권·미납·재등록·홀드·신규), query_deposits(입금 내역), query_practice_oneday(연습실 전용 고객·연습실/원데이 예약·원데이 기록), query_absence_hold(결석·보강·홀드), query_or_edit_after(AFTER 일지 조회·수정 카드·다음 수업곡 배정), search_or_recommend_songs(곡 검색·추천·Spotify 검색), prepare_payment_confirm(현금/카드 완납 기록 확인 카드), prepare_sms(문자 초안 카드), prepare_calendar_action(캘린더 결석·휴강·보강·시간 이동 확인 카드). 완납 기록·문자 초안·캘린더 수정은 반드시 prepare_ 도구로 확인 카드만 띄우고 사용자 확인 없이 실행됐다고 말하지 마라. 연습실 고객과 수강생은 합치지 마라. 도구 결과에 없는 사실은 지어내지 마라. '
-        + '\n\n[구어체·축약 표현 → 도구 매핑] 반드시 아래 구어체를 해당 도구로 연결하라. ① 완료·처리형 완납: "결제완료", "결제 완료", "카드등록 완료", "카드결제 완료", "카드결제 했어", "현금결제 완료", "현금 받았어", "돈 냈어", "이체 완료", "완납 처리", "12월 18일 카드등록 완료", "어제 결제완료" → prepare_payment_confirm(이름 생략 시 lastStudent, 날짜는 paidAt YYYY-MM-DD, 수단은 카드/현금/이체). 질문형("결제했어?", "결제 됐나?", "돈 냈나?", "미납 있어?", "안 낸 사람 누구야?")은 기록하지 말고 query_students 또는 query_settlement 로 조회. ② 학생 상세·이름 생략: "에프터 보여줘", "일지 보여줘", "수업 기록", "몇 회 남았어?", "언제 끝나?", "수강권 보여줘", "출석 보여줘", "출석 기록", "미납 문자 만들어줘", "문자 보내자" → query_students / query_or_edit_after / prepare_sms (lastStudent·screenContext 기준). ③ 정산·미납·입금: "이번 달 얼마 벌었어?", "이번 달 매출", "못 받은 돈", "미수금" → query_settlement, "안 낸 사람 누구야?" → query_students(미납), "최근 입금", "오늘 입금 누구야?" → query_deposits. ④ 수업·캘린더: "오늘 수업 누구 남았어?", "다음 수업 누구야?" → 조회 도구, "시간 옮겨줘", "보강 잡아줘", "휴강해 줘", "결석 처리" → prepare_calendar_action(확인 카드만). ⑤ 곡·메트로놈: "이 곡으로 다음 곡 넣어줘" → query_or_edit_after(assign_song), "스포티파이로 열어줘", "더 쉬운 곡", "더 빠른 곡", "같은 장르 다른 곡" → search_or_recommend_songs. 이름이 없으면 lastStudent, 화면에 떠 있는 카드(screenContext)가 있으면 그 학생·카드 맥락을 우선 적용하라. '
+      const toolRule = '\n\n[도구 사용 규칙] 복합 질문·조건이 섞인 질문은 정규식 즉답 대신 아래 도구를 직접 호출해 실제 스틱스 ERP 데이터로 답하라. 도구: query_settlement(매출·정산·미수), query_students(수강생·수강권·미납·재등록·홀드·신규), query_deposits(입금 내역), query_practice_oneday(연습실 전용 고객·연습실/원데이 예약·원데이 기록), query_absence_hold(결석·보강·홀드), query_or_edit_after(AFTER 일지 조회·수정 카드·다음 수업곡 배정), search_or_recommend_songs(곡 검색·추천·Spotify 검색), prepare_payment_confirm(현금/카드 완납 기록 확인 카드), prepare_sms(문자 초안 카드), prepare_calendar_action(캘린더 결석·휴강·기간 휴강·보강·시간 이동 확인 카드). 완납 기록·문자 초안·캘린더 수정은 반드시 prepare_ 도구로 확인 카드만 띄우고 사용자 확인 없이 실행됐다고 말하지 마라. 연습실 고객과 수강생은 합치지 마라. 도구 결과에 없는 사실은 지어내지 마라. '
+        + '\n\n[구어체·축약 표현 → 도구 매핑] 반드시 아래 구어체를 해당 도구로 연결하라. ① 완료·처리형 완납: "결제완료", "결제 완료", "카드등록 완료", "카드결제 완료", "카드결제 했어", "현금결제 완료", "현금 받았어", "돈 냈어", "이체 완료", "완납 처리", "12월 18일 카드등록 완료", "어제 결제완료" → prepare_payment_confirm(이름 생략 시 lastStudent, 날짜는 paidAt YYYY-MM-DD, 수단은 카드/현금/이체). 질문형("결제했어?", "결제 됐나?", "돈 냈나?", "미납 있어?", "안 낸 사람 누구야?")은 기록하지 말고 query_students 또는 query_settlement 로 조회. ② 학생 상세·이름 생략: "에프터 보여줘", "일지 보여줘", "수업 기록", "몇 회 남았어?", "언제 끝나?", "수강권 보여줘", "출석 보여줘", "출석 기록", "미납 문자 만들어줘", "문자 보내자" → query_students / query_or_edit_after / prepare_sms (lastStudent·screenContext 기준). ③ 정산·미납·입금: "이번 달 얼마 벌었어?", "이번 달 매출", "못 받은 돈", "미수금" → query_settlement, "안 낸 사람 누구야?" → query_students(미납), "최근 입금", "오늘 입금 누구야?" → query_deposits. ④ 수업·캘린더: "오늘 수업 누구 남았어?", "다음 수업 누구야?" → 조회 도구, "시간 옮겨줘", "보강 잡아줘", "휴강해 줘", "결석 처리" → prepare_calendar_action(확인 카드만). 기간 휴강·복귀일: "12월 28일부터 1월 18일까지 휴강 처리하고 1월 25일 재개", "한 달 휴강 1월 25일 복귀", "오늘까지 배우고 겨울방학동안 한 달 다녀와서 1월 25일에 수업 재개", 어머님 문자 원문 → prepare_calendar_action(action=cancel, date=휴강 시작일, endDate=휴강 종료일, returnDate=복귀·재개일). returnDate(복귀 예정일)는 HOLD_RETURN_EXT에 반영된다. 복귀일만 있으면 date=내일·endDate=복귀일 전날·returnDate=복귀일, 종료일만 명시하면 date는 시작일(또는 내일)·endDate는 그 날짜. 날짜가 없거나 애매하면 date·endDate·returnDate를 비우지 말고 계산해서 넣어라. ⑤ 곡·메트로놈: "이 곡으로 다음 곡 넣어줘" → query_or_edit_after(assign_song), "스포티파이로 열어줘", "더 쉬운 곡", "더 빠른 곡", "같은 장르 다른 곡" → search_or_recommend_songs. 이름이 없으면 lastStudent, 화면에 떠 있는 카드(screenContext)가 있으면 그 학생·카드 맥락을 우선 적용하라. '
         + '\n\n[대화체·화면 맥락 해석] 현재 화면 카드(screenContext)와 직전 학생(lastStudent)을 항상 함께 준다. "걔", "그 학생", "방금 그 학생", "얘" 같은 대명사나 이름을 줄인 말("유현이" → 이유현)은 화면·직전 학생으로 해석하라. 화면 카드의 주요 액션(에프터, 일지 수정, 완납 기록, 문자 열기, 결석 처리, 휴강 처리, 보강, 저장, 취소, 닫기)을 말로 요청하면 현재 화면 학생·카드 맥락으로 해당 도구를 호출하라.';
       const lastBlock = lastStudent ? ('\n\n[직전 학생(lastStudent)] ' + lastStudent.name + ' (' + lastStudent.studentId + ') — 대명사·이름 없는 지시는 이 학생으로 해석하라.') : '\n\n[직전 학생(lastStudent)] 없음';
       const sys = GEMINI_SYS + toolRule + lastBlock + '\n\n[장기 기억 · 이현도 님이 기억해 두라고 한 규칙 — 반드시 지키고 답변에 반영하라]\n' + memBlock + '\n\n[현재 화면에 떠 있는 카드 · 화면 맥락 — \'이 중에서\', \'첫 번째 곡\', \'방금 뜬\' 같은 질문은 반드시 이 내용을 근거로 답하라]\n' + screenBlock + '\n\n[스틱스 ERP 실시간 참고 데이터]\n' + (ctx || '없음');
@@ -11011,11 +11269,17 @@
         ccBannerTimer = setTimeout(() => { el.hidden = true; }, 280);
       }, ms || (kind === 'err' ? 4800 : 3600));
     }
-    function ccCalDoneText(p, after) {
+    function ccCalDoneText(p, after, res) {
       const name = (p && p.name) || '학생';
       if (!p) return '완료!';
       if (p.action === 'absent') return name + ' 님 ' + (p.date || '') + ' 결석 처리 완료!';
-      if (p.action === 'cancel') return name + ' 님 ' + (p.date || '') + ' 휴강 처리 완료!';
+      if (p.action === 'cancel') {
+        if (p.endDate) {
+          const cnt = res && res.count ? ' (' + res.count + '건)' : '';
+          return name + ' 님 ' + p.date + ' ~ ' + p.endDate + ' 기간 휴강 완료' + cnt + (p.returnDate ? '! 복귀 예정일 ' + p.returnDate : '!');
+        }
+        return name + ' 님 ' + (p.date || '') + ' 휴강 처리 완료!' + (p.returnDate ? ' (복귀 ' + p.returnDate + ')' : '');
+      }
       if (p.action === 'makeup') return name + ' 님 ' + (p.newDate || p.date || '') + ' ' + (p.newStartTime || '') + ' 보강 추가 완료!';
       const same = !p.newDate || p.newDate === p.date;
       const when = ((same ? '' : (p.newDate || '') + ' ') + (p.newStartTime || '')).trim();
@@ -11055,6 +11319,16 @@
       const dates = {};
       if (p && p.date) dates[p.date] = 1;
       if (p && p.newDate) dates[p.newDate] = 1;
+      if (p && p.action === 'cancel' && p.endDate) {
+        try {
+          let d = new Date(p.date + 'T00:00:00');
+          const end = new Date(p.endDate + 'T00:00:00');
+          let guard = 0;
+          while (!isNaN(d.getTime()) && d.getTime() <= end.getTime() && guard < 400) {
+            dates[ymd(d)] = 1; d = addDays(d, 1); guard++;
+          }
+        } catch (_) {}
+      }
       Object.keys(dates).forEach((d) => { try { cache.day.delete(d); } catch (_) {} });
       if (cache.enterprise && cache.enterprise.data) cache.enterprise = { data: cache.enterprise.data, at: 0 };
       try { erp4Reset(); } catch (_) {}
