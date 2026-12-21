@@ -590,6 +590,16 @@
       white-space: nowrap;
     }
     .brief-badge.warn { border-color: rgba(255, 138, 138, .5); background: rgba(255, 138, 138, .12); color: #ffb3b3; }
+    .brief-mismatch {
+      display: grid; gap: 3px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 170, 80, .65);
+      background: rgba(255, 150, 60, .14);
+    }
+    .brief-mismatch-title { font-size: 13px; font-weight: 700; line-height: 1.4; color: #ffd9a8; word-break: keep-all; }
+    .brief-mismatch-sub { font-size: 11.5px; line-height: 1.4; color: #ffcf9c; word-break: keep-all; }
+    .brief-name.mismatch-target { font-size: 21px; color: #ffd9a8; }
     .brief-sub { font-size: 12.5px; line-height: 1.4; color: var(--ink-2); }
     .brief-grid { display: grid; gap: 0; border-top: 1px solid var(--line-soft); }
     .brief-row {
@@ -3121,11 +3131,11 @@
       if (enr && enr.startDate && enr.startDate !== s.registrationDate) grid.appendChild(briefRow('수강권 시작일', enr.startDate));
       if (prepay > 0) grid.appendChild(briefRow('선입금 잔액', wonText(prepay), true));
       grid.appendChild(briefRow('최근 일지', L && L.date ? L.date : '기록 없음'));
-      grid.appendChild(briefRow('현재 곡', L && L.currentSong ? clip(L.currentSong, 80) : '—'));
-      grid.appendChild(briefRow('다음 곡', L && L.nextSong ? clip(L.nextSong, 80) : '—'));
+      grid.appendChild(briefRow('수업곡', L && L.currentSong ? clip(L.currentSong, 80) : '—'));
+      grid.appendChild(briefRow('다음 수업곡', L && L.nextSong ? clip(L.nextSong, 80) : '—'));
       grid.appendChild(briefRow('숙제', L && L.homework ? clip(L.homework, 100) : '—'));
       nodes.push(grid);
-      if (L && L.improve) nodes.push(mkEl('div', 'brief-note', '보완점: ' + clip(L.improve, 140)));
+      if (L && L.improve) nodes.push(mkEl('div', 'brief-note', '단점: ' + clip(L.improve, 140)));
       else if (L && L.nextSuggestion) nodes.push(mkEl('div', 'brief-note', '다음 수업 제안: ' + clip(L.nextSuggestion, 140)));
       openBrief('STUDENT INFO', name + ' · ' + [s.cycle, s.level].filter(Boolean).join(' '), nodes, {
         kind: 'student_info', title: name,
@@ -3287,10 +3297,12 @@
       if (s && s.total) grid.appendChild(briefRow('잔여 회차', (typeof s.left === 'number' ? s.left : 0) + ' / ' + s.total + ' 회', true));
       if (s && s.todayValue) grid.appendChild(briefRow('오늘 수업', s.todayValue + (s.todayKind ? ' · ' + s.todayKind : '')));
       grid.appendChild(briefRow('최근 일지', L && L.date ? L.date : '기록 없음'));
-      grid.appendChild(briefRow('현재 곡', L && L.currentSong ? clip(L.currentSong, 80) : '—'));
-      grid.appendChild(briefRow('다음 곡', L && L.nextSong ? clip(L.nextSong, 80) : '—'));
+      grid.appendChild(briefRow('수업곡', L && L.currentSong ? clip(L.currentSong, 80) : '—'));
+      grid.appendChild(briefRow('다음 수업곡', L && L.nextSong ? clip(L.nextSong, 80) : '—'));
       grid.appendChild(briefRow('숙제', L && L.homework ? clip(L.homework, 100) : '—'));
-      if (L && L.improve) grid.appendChild(briefRow('보완점', clip(L.improve, 100)));
+      if (L && L.strength) grid.appendChild(briefRow('장점', clip(L.strength, 100)));
+      if (L && L.improve) grid.appendChild(briefRow('단점', clip(L.improve, 100)));
+      if (L && L.lessonScope) grid.appendChild(briefRow('수업내용', clip(L.lessonScope, 100)));
       if (extra && extra.prepay > 0) grid.appendChild(briefRow('선입금 잔액', wonText(extra.prepay), true));
       nodes.push(grid);
       if (L && L.nextSuggestion) nodes.push(mkEl('div', 'brief-note', '다음 수업 제안: ' + clip(L.nextSuggestion, 140)));
@@ -3388,23 +3400,24 @@
     // pendingAfter: { at, draftAt, studentId, name, subject, lessonDate, lessonId, mode: 'new'|'edit'|'assign', fields, content, assignSong }
     let pendingAfter = null;
     const AFTER_LABELS = {
-      currentSong: '현재 곡', nextSong: '다음 곡', homework: '숙제', improve: '보완점',
-      strength: '강점', lessonScope: '수업 범위', nextSuggestion: '다음 수업 제안', difficulty: '난이도',
+      currentSong: '수업곡', nextSong: '다음 수업곡', homework: '숙제', improve: '단점',
+      strength: '장점', lessonScope: '수업내용', nextSuggestion: '다음 수업 제안', difficulty: '난이도',
       teacherMemo: '내용 · 메모'
     };
     const AFTER_FIELD_KEYS = ['currentSong', 'nextSong', 'homework', 'improve', 'strength', 'lessonScope', 'nextSuggestion', 'difficulty', 'teacherMemo', 'lessonMethod', 'effectiveMethod'];
-    const AFTER_CARD_FIELDS = ['currentSong', 'nextSong', 'homework', 'improve', 'strength', 'lessonScope', 'nextSuggestion', 'difficulty'];
+    /* 스틱스 앱 AFTER 핵심 순서: 수업곡 · 다음 수업곡 · 장점 · 단점 · 수업내용 · 숙제 · 다음 수업 제안 · 난이도 (이어서 내용·메모) */
+    const AFTER_CARD_FIELDS = ['currentSong', 'nextSong', 'strength', 'improve', 'lessonScope', 'homework', 'nextSuggestion', 'difficulty'];
     function parseAfterFields(content) {
       const text = String(content || '').trim();
       const fields = {};
-      // 라벨 위치를 찾고, 각 값은 다음 라벨이 나오기 전까지로 잘라냅니다.
+      // 라벨 위치를 찾고, 각 값은 다음 라벨이 나오기 전까지로 잘라냅니다. (새 라벨 + 기존 라벨 모두 인식)
       const labels = [
-        [/현재\s*곡/g, 'currentSong'],
-        [/다음\s*곡/g, 'nextSong'],
+        [/현재\s*곡|수업\s*곡/g, 'currentSong'],
+        [/다음\s*수업\s*곡|다음\s*곡/g, 'nextSong'],
         [/숙제/g, 'homework'],
-        [/보완\s*(?:점|할\s*점)?/g, 'improve'],
-        [/(?:강점|잘한\s*점)/g, 'strength'],
-        [/(?:수업\s*범위|범위)/g, 'lessonScope'],
+        [/보완\s*(?:점|할\s*점)?|단점/g, 'improve'],
+        [/(?:강점|잘한\s*점)|장점/g, 'strength'],
+        [/(?:수업\s*범위|범위)|수업\s*내용/g, 'lessonScope'],
         [/다음\s*수업\s*제안/g, 'nextSuggestion'],
         [/난이도/g, 'difficulty']
       ];
@@ -3414,13 +3427,19 @@
         let m;
         while ((m = re.exec(text)) !== null) {
           hits.push({ start: m.index, end: m.index + m[0].length, key: pair[1] });
+          if (m.index === re.lastIndex) re.lastIndex++;
         }
       });
-      hits.sort((a, b) => a.start - b.start);
-      for (let i = 0; i < hits.length; i++) {
-        const h = hits[i];
+      hits.sort((a, b) => (a.start - b.start) || ((b.end - b.start) - (a.end - a.start)));
+      const cleanHits = [];
+      hits.forEach((h) => {
+        const last = cleanHits[cleanHits.length - 1];
+        if (!last || h.start >= last.end) cleanHits.push(h);
+      });
+      for (let i = 0; i < cleanHits.length; i++) {
+        const h = cleanHits[i];
         if (fields[h.key]) continue;
-        const nextStart = (i + 1 < hits.length) ? hits[i + 1].start : text.length;
+        const nextStart = (i + 1 < cleanHits.length) ? cleanHits[i + 1].start : text.length;
         if (nextStart <= h.end) continue;
         const val = text.slice(h.end, nextStart).replace(/^[\s:：,，\-\.]+/, '').replace(/[\s,，;；\.]+$/, '').trim();
         if (val) fields[h.key] = val;
@@ -3527,12 +3546,12 @@
     // 말로 하는 부분 수정 파싱: "다음 곡은 슈퍼스티션으로 바꾸고, 숙제는 16비트 필인 추가해 줘"
     const AFTER_EDIT_LABEL_PATTERNS = [
       [/다음\s*수업\s*제안|다음\s*제안/g, 'nextSuggestion'],
-      [/수업\s*범위|레슨\s*범위/g, 'lessonScope'],
-      [/현재\s*곡/g, 'currentSong'],
+      [/수업\s*범위|레슨\s*범위|수업\s*내용/g, 'lessonScope'],
+      [/현재\s*곡|수업\s*곡/g, 'currentSong'],
       [/다음\s*수업\s*곡|다음\s*곡/g, 'nextSong'],
       [/숙제|과제/g, 'homework'],
-      [/보완\s*점?|개선\s*점?|부족한\s*점/g, 'improve'],
-      [/강점|잘한\s*점|좋았던\s*점/g, 'strength'],
+      [/보완\s*점?|개선\s*점?|부족한\s*점|단점/g, 'improve'],
+      [/강점|잘한\s*점|좋았던\s*점|장점/g, 'strength'],
       [/난이도/g, 'difficulty'],
       [/총평|코멘트|메모/g, 'teacherMemo']
     ];
@@ -5946,7 +5965,7 @@
         if (/(부터|~|∼|〜|–|—|-|에서)/.test(between)) { rangeStart = a; rangeEnd = b; break; }
       }
       const returns = returnMention ? returnMention.date : null;
-      let start = null, end = null;
+      let start = null, end = null, endMention = null;
       if (rangeStart && rangeEnd) { start = rangeStart.date; end = rangeEnd.date; }
       let anchor = null;
       for (let i = 0; i < mentions.length; i++) {
@@ -5955,30 +5974,34 @@
         if (/^\s*까지\s*(?:는)?\s*(?:배우|수업\s*하|하고|다니|레슨|치고|나오|받고|듣고)/.test(afterText(mm))) { anchor = mm; break; }
       }
       if (anchor) start = addDays(anchor.date, 1);
+      /* 종료일("~까지")을 먼저 찾고, end로 이미 쓴 멘션은 시작일 후보에서 제외합니다. */
+      if (!end && !rangeEnd) {
+        for (let i = 0; i < mentions.length; i++) {
+          const mm = mentions[i];
+          if (mm === returnMention || mm === rangeStart || mm === anchor) continue;
+          if (/^\s*까지/.test(afterText(mm))) { end = mm.date; endMention = mm; break; }
+        }
+      }
       if (!start && !rangeEnd) {
         for (let i = 0; i < mentions.length; i++) {
           const mm = mentions[i];
-          if (mm === returnMention) continue;
+          if (mm === returnMention || mm === endMention) continue;
           if (/^\s*부터/.test(afterText(mm))) { start = mm.date; break; }
         }
       }
       if (!start && !rangeEnd && returns) {
         for (let i = 0; i < mentions.length; i++) {
           const mm = mentions[i];
-          if (mm === returnMention) continue;
+          if (mm === returnMention || mm === endMention) continue;
           start = mm.date; break;
         }
       }
-      if (!end && !rangeEnd) {
-        for (let i = 0; i < mentions.length; i++) {
-          const mm = mentions[i];
-          if (mm === returnMention || mm === rangeStart || mm === anchor) continue;
-          if (/^\s*까지/.test(afterText(mm))) { end = mm.date; break; }
-        }
+      if (!start && !rangeStart && !rangeEnd && !returns && !anchor) {
+        const first = mentions.find((m) => m !== endMention);
+        if (first) start = first.date;
       }
-      if (!start && !rangeStart && !rangeEnd && !returns && !anchor && mentions.length) {
-        start = mentions[0].date;
-      }
+      /* "1월 24일까지 휴강"처럼 ~부터 없이 종료일만 말하면 오늘(base)부터 그 날까지 기간 휴강 */
+      if (!start && end) start = base;
       if (!start) start = returns ? addDays(base, 1) : base;
       if (returns && (!end || end.getTime() >= returns.getTime())) end = addDays(returns, -1);
       if (!end && !returns) {
@@ -6063,6 +6086,109 @@
       });
       return hits.length === 1 ? hits[0] : null;
     }
+    /* ── 이름 오타·미매칭 안전장치 ──
+       발화에 학생 이름처럼 보이는 한글 토막이 있는데 학생 매칭에 실패하면
+       뒤에 열려 있는 다른 학생(lastStudentCard)으로 넘기지 않고 이름 확인을 요청합니다.
+       이름을 아예 생략한 지시("결제완료", "방금 학생 결석 처리")에서만 lastStudentCard를 씁니다. */
+    const UNMATCHED_STUDENT_NAME_MSG = '어느 학생인지 정확히 찾지 못했어요. 학생 이름을 다시 확인해 주세요.';
+    const STUDENT_NAME_STOP_WORDS = new Set((
+      '오늘 금일 내일 모레 어제 그제 엊그제 오늘까지 내일까지 지금 방금 아까 이따 나중 당장 바로 이번 다음 지난 저번 ' +
+      '이번주 다음주 지난주 저번주 주말 주중 매주 월요일 화요일 수요일 목요일 금요일 토요일 일요일 요일 ' +
+      '오전 오후 아침 점심 저녁 밤 새벽 낮 부터 까지 동안 한달 두달 세달 석달 개월 방학 겨울방학 여름방학 ' +
+      '일주일 한주 두주 이틀 사흘 나흘 며칠 몇일 이번달 다음달 지난달 이달 당일 전날 다음날 ' +
+      '휴강 결석 보강 재개 복귀 수업 레슨 드럼 시간 일정 캘린더 변경 이동 옮겨 옮기 옮겨줘 옮겨주세요 미뤄 미루 미뤄줘 당겨 당겨줘 ' +
+      '바꿔 바꿔줘 바꾸 처리 처리해 처리해줘 처리해주세요 실행 실행해 실행해줘 진행 적용 등록 추가 만들어 만들어줘 잡아 잡아줘 ' +
+      '해줘 해주세요 해요 해라 하자 할래 줘 주세요 좀 다시 그냥 계속 완전 아예 일단 먼저 모두 전부 전체 일괄 예정 예정일 사유 메모 ' +
+      '확인 부탁 드림 드려요 합니다 가능 안됨 안돼요 안돼 필요 없어 있어 해당 날짜 기간 시작 종료 종료일 시작일 하루 쭉 배우고 다니다 ' +
+      '완납 결제 납부 수납 카드 현금 이체 송금 계좌 통장 계좌이체 입금 기록 반영 등록완료 결제완료 완납완료 입금완료 수납완료 납부완료 ' +
+      '카드등록 카드결제 현금결제 이체완료 현금완납 카드완납 기록해 기록해줘 기록완료 처리완료 마무리 해결 받았어 받았 받음 냈어 냈어요 냈음 냄 ' +
+      '돈 수강료 선입금 잔금 금액 만원 부분납 미납 전액 결제했어 결제했음 입금했어 입금됐어 들어왔어 들어옴 넘어왔어 ' +
+      '학생 수강생 선생님 어머님 부모님 학부모 님 문자 초안 보내 보내줘 보여 보여줘 알려 알려줘 어때 뭐야 누구 누가 사람 친구 문제 이유 때문 ' +
+      '정도 안녕 안녕하세요 감사 감사합니다 고맙습니다 네 예 응 그래 맞아 아니 취소 닫기 닫아 그만 하지마 잠깐 잠시 오케이 도구 테스트 예시 ' +
+      '준비 준비해 준비해줘 열기 열어 열어줘 열어봐 보기 볼래 찾기 찾아 찾아줘 보낼 보내기 보내요 작성 작성해 써 써줘 써줘요 읽어 읽어줘 띄워 띄워줘 ' +
+      '확인해 확인해줘 검색 검색해 등록해 등록해줘 추가해 추가해줘 해제 해제해 보여줄래 알려줄래 바꿔줄래 ' +
+      '완료 보내자 보낼게 보낼래 봐 봐줘 볼게 했어 했어요 했음 하자'
+    ).split(/\s+/));
+    function isStudentNameStopPhrase(s) {
+      if (STUDENT_NAME_STOP_WORDS.has(s)) return true;
+      const heads = ['휴강','결석','보강','완납','결제','납부','수납','카드','현금','이체','입금','문자','수업','레슨','시간','일정','캘린더','재개','복귀'];
+      for (let i = 0; i < heads.length; i++) {
+        if (s.indexOf(heads[i]) === 0) {
+          const rest = s.slice(heads[i].length);
+          if (!rest || STUDENT_NAME_STOP_WORDS.has(rest) || /^(?:으로|로|해|해줘|해주세요|해요|처리|처리해|처리해줘|등록|완료|기록|반영|실행|적용|변경|이동|추가|잡아|잡아줘)$/.test(rest)) return true;
+        }
+      }
+      return false;
+    }
+    function nameLikeStudentToken(raw) {
+      let t = String(raw || '').trim();
+      if (!/^[가-힣]{2,10}$/.test(t)) return '';
+      if (isStudentNameStopPhrase(t)) return '';
+      const tails = ['에게서','한테서','으로부터','에게','한테','께서','님께','님','씨','에서','으로','부터','까지','처럼','하고','해줘','해주세요','해요','해라','합니다','하자','할래','동안','간','이','가','은','는','을','를','도','만','의','에','로','와','과','야','아','여','요','해'];
+      let s = t;
+      for (let i = 0; i < tails.length; i++) {
+        const tl = tails[i];
+        if (s.length - tl.length >= 2 && s.slice(-tl.length) === tl) { s = s.slice(0, -tl.length); break; }
+      }
+      if (s.length < 2 || s.length > 4) return '';
+      if (isStudentNameStopPhrase(s)) return '';
+      const s2 = s.replace(/(?:간|동안)$/, '');
+      if (s2 !== s && isStudentNameStopPhrase(s2)) return '';
+      return s;
+    }
+    /** 발화에 학생 이름처럼 보이는 한글 토막이 있는지 — 날짜·숫자·명령어·일반어는 제외 */
+    function textHasUnmatchedStudentName(text) {
+      const cleaned = String(text || '')
+        .replace(/\d{4}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2}/g, ' ')
+        .replace(/\d{1,2}\s*월\s*\d{1,2}\s*일/g, ' ')
+        .replace(/\d{1,2}\s*[/.]\s*\d{1,2}/g, ' ')
+        .replace(/\d{1,2}\s*월/g, ' ')
+        .replace(/\d{1,2}\s*일/g, ' ')
+        .replace(/\d{1,2}\s*시간/g, ' ')
+        .replace(/\d{1,2}\s*시(?:\s*\d{1,2}\s*분)?/g, ' ')
+        .replace(/\d{1,2}\s*분/g, ' ')
+        .replace(/\d+\s*(?:원|회|차시|주|개월|번)/g, ' ')
+        .replace(/\d+/g, ' ');
+      const toks = cleaned.match(/[가-힣]+/g) || [];
+      for (let i = 0; i < toks.length; i++) {
+        if (nameLikeStudentToken(toks[i])) return true;
+      }
+      return false;
+    }
+    /* 화면 뒤에 열려 있는 학생(학생·일지 탭 상세 패널 또는 학생 카드) — 확인 카드의 대상 학생과 다르면 경고 배지를 띄웁니다. */
+    function currentOpenStudentBehind() {
+      try {
+        if (typeof CC !== 'undefined' && CC && CC.tab === 'students' && CC.detailOpen && CC.studentId) {
+          const ent = CC.ent || (cache.enterprise && cache.enterprise.data) || null;
+          const cs = (CC.student && String(CC.student.studentId) === String(CC.studentId)) ? CC.student : (ent ? findStudentById(ent, CC.studentId) : null);
+          const nm = (cs && (cs.displayName || cs.name)) || '';
+          if (nm) return { studentId: String(CC.studentId), name: nm, source: 'student_detail' };
+        }
+      } catch (_) {}
+      try {
+        if (typeof briefOpen === 'function' && briefOpen() && screenContext && screenContext.student && screenContext.student.studentId
+          && ['calendar_confirm', 'payment_confirm'].indexOf(String(screenContext.kind || '')) < 0) {
+          const st = screenContext.student;
+          const nm = st.name || st.displayName || '';
+          if (nm) return { studentId: String(st.studentId), name: nm, source: 'brief_card' };
+        }
+      } catch (_) {}
+      return null;
+    }
+    function confirmMismatchOpenStudent(targetStudentId) {
+      const open = currentOpenStudentBehind();
+      if (!open || !open.studentId) return null;
+      if (String(open.studentId) === String(targetStudentId || '')) return null;
+      return open;
+    }
+    function confirmMismatchBanner(openName, targetName) {
+      const box = mkEl('div', 'brief-mismatch');
+      box.id = 'briefMismatchWarn';
+      box.setAttribute('role', 'alert');
+      box.appendChild(mkEl('div', 'brief-mismatch-title', '⚠️ 열린 화면(' + (openName || '다른 학생') + ')과 다른 학생(' + targetName + ')입니다'));
+      box.appendChild(mkEl('div', 'brief-mismatch-sub', '대상 학생: ' + targetName + ' — 실행하면 ' + targetName + ' 님에게만 적용되며 열린 화면은 그대로 남아 있어요.'));
+      return box;
+    }
     async function resolveLastLessonDate(student, ent) {
       const s = student || {};
       const recent = String(s.recentLessonDate || '');
@@ -6092,7 +6218,12 @@
     async function replyCalendarActionStart(text) {
       if (!ensureErp()) return SETUP_HINT;
       const ent = await getEnterprise();
-      const matched = matchStudentForCalendar(text, ent) || lastStudentCard(ent);
+      let matched = matchStudentForCalendar(text, ent);
+      if (!matched) {
+        /* 이름처럼 보이는 말을 했는데 명단에서 못 찾았으면 뒤에 열린 다른 학생으로 넘기지 않고 막습니다. */
+        if (textHasUnmatchedStudentName(text)) return UNMATCHED_STUDENT_NAME_MSG;
+        matched = lastStudentCard(ent);
+      }
       if (!matched) return '어느 학생인지 이름을 함께 말해 주세요. 예: 유지성 오늘 수업 결석 처리해 줘';
       const c = String(text || '').toLowerCase().replace(/\s+/g, '');
       let action = '';
@@ -6150,6 +6281,8 @@
             const list = (ent.lists && ent.lists.students) || [];
             student = list.find((x) => String(x.displayName || x.name || '').indexOf(nm) >= 0) || null;
           }
+          /* 이름을 명시했는데 못 찾았으면 lastStudent 로 대신하지 않고 이름 확인을 요청합니다. */
+          if (!student) return { error: UNMATCHED_STUDENT_NAME_MSG };
         }
         if (!student) student = lastStudentCard(ent);
       }
@@ -6175,11 +6308,14 @@
       if ((action === 'makeup' || action === 'reschedule') && !/^\d{2}:\d{2}$/.test(newStartTime)) return { error: (action === 'makeup' ? '보강' : '이동') + '할 시간을 함께 말해 주세요. 예: 유지성 내일 오후 4시 보강 잡아줘' };
       if (action === 'makeup' && !/^\d{4}-\d{2}-\d{2}$/.test(newDate)) return { error: '보강 날짜를 확인하지 못했어요. 예: 유지성 내일 오후 4시 보강 잡아줘' };
       const durationMin = Number(o.durationMin) > 0 ? Math.floor(Number(o.durationMin)) : (action === 'makeup' ? 30 : 0);
+      /* setLastStudent 로 덮어쓰기 전에, 화면 뒤에 열려 있는 다른 학생을 기억해 확인 카드에 경고를 띄웁니다. */
+      const openBehind = confirmMismatchOpenStudent(student.studentId);
       setLastStudent(student);
       pendingCalendar = {
         at: Date.now(), action: action, studentId: student.studentId, name: name,
         date: date, endDate: endDate || '', returnDate: returnDate || '', newDate: newDate, newStartTime: newStartTime,
         durationMin: durationMin, eventId: String(o.eventId || ''), reason: String(o.reason || 'jarvis'),
+        openStudent: openBehind || null,
         candidates: [], noMatch: false, errorText: ''
       };
       showCalendarConfirmCard();
@@ -6207,8 +6343,10 @@
       const targetDate = p.action === 'makeup' ? (p.newDate || p.date) : p.date;
       const rangeText = isRangeCancel ? (p.date + ' ~ ' + p.endDate) : '';
       const nodes = [];
+      const mismatch = (p.openStudent && String(p.openStudent.studentId) !== String(p.studentId)) ? p.openStudent : null;
+      if (mismatch) nodes.push(confirmMismatchBanner(mismatch.name, p.name));
       const title = mkEl('div', 'brief-title');
-      title.appendChild(mkEl('span', 'brief-name', p.name));
+      title.appendChild(mkEl('span', 'brief-name' + (mismatch ? ' mismatch-target' : ''), p.name));
       title.appendChild(mkEl('span', 'brief-badge warn', '캘린더 ' + shortLabel + ' 확인'));
       nodes.push(title);
       const subBits = [calActionLabel(p.action)];
@@ -7138,7 +7276,7 @@
       if (ctx.student && ctx.student.name) lines.push('표시된 학생: ' + ctx.student.name + (ctx.student.studentId ? ' (' + ctx.student.studentId + ')' : ''));
       if (ctx.fields) {
         const fb = [];
-        ['date', 'currentSong', 'nextSong', 'homework', 'improve', 'strength', 'lessonScope', 'nextSuggestion', 'difficulty', 'teacherMemo'].forEach((k) => {
+        ['date', 'currentSong', 'nextSong', 'strength', 'improve', 'lessonScope', 'homework', 'nextSuggestion', 'difficulty', 'teacherMemo'].forEach((k) => {
           if (ctx.fields[k] !== undefined && ctx.fields[k] !== null && String(ctx.fields[k]).trim()) fb.push((AFTER_LABELS[k] || k) + ' ' + clip(ctx.fields[k], 100));
         });
         if (fb.length) lines.push('표시된 학생 정보/일지: ' + fb.join(' / '));
@@ -7737,12 +7875,16 @@
             const list = (ent.lists && ent.lists.students) || [];
             student = list.find((x) => String(x.displayName || x.name || '').indexOf(nm) >= 0) || null;
           }
+          /* 이름을 명시했는데 못 찾았으면 lastStudent 로 대신하지 않고 이름 확인을 요청합니다. */
+          if (!student) return { error: UNMATCHED_STUDENT_NAME_MSG };
         }
         if (!student) student = lastStudentCard(ent);
       }
       if (!student || !student.studentId) {
         return { error: '어느 학생인지 찾지 못했어요. 이름을 함께 말해 주세요. 예: 김도영 현금 완납 기록해 줘.' };
       }
+      /* setLastStudent 로 덮어쓰기 전에, 화면 뒤에 열려 있는 다른 학생을 기억해 확인 카드에 경고를 띄웁니다. */
+      const openBehind = confirmMismatchOpenStudent(student.studentId);
       setLastStudent(student);
       const name = student.displayName || student.name || '학생';
       let enr = null;
@@ -7773,7 +7915,8 @@
         enrollmentId: target.enrollmentId, enrollmentLabel: enrLabel,
         legacy: String(target.enrollmentId).indexOf('LEGACY|') === 0,
         amount: amount, unpaid: unpaid, billed: Number(target.expectedAmount || target.billed || 0), paid: Number(target.paid || 0),
-        method: method, paidAt: paidAt, paidAtExplicit: paidAtOk, payerName: name, memo: String(o.memo || '')
+        method: method, paidAt: paidAt, paidAtExplicit: paidAtOk, payerName: name, memo: String(o.memo || ''),
+        openStudent: openBehind || null
       };
       return {
         render: showPaymentConfirmCard,
@@ -7790,8 +7933,10 @@
       if (!pendingPayment) return;
       const p = pendingPayment;
       const nodes = [];
+      const mismatch = (p.openStudent && String(p.openStudent.studentId) !== String(p.studentId)) ? p.openStudent : null;
+      if (mismatch) nodes.push(confirmMismatchBanner(mismatch.name, p.name));
       const title = mkEl('div', 'brief-title');
-      title.appendChild(mkEl('span', 'brief-name', p.name));
+      title.appendChild(mkEl('span', 'brief-name' + (mismatch ? ' mismatch-target' : ''), p.name));
       title.appendChild(mkEl('span', 'brief-badge warn', p.method + ' 완납 기록 확인'));
       nodes.push(title);
       nodes.push(mkEl('div', 'brief-sub', p.enrollmentLabel + (p.legacy ? ' · 과거 원장 등록' : '')));
@@ -7904,8 +8049,10 @@
       let s = matchStudent(text, ent);
       let studentName = s ? (s.displayName || s.name) : '';
       if (!studentName) {
+        /* 이름처럼 보이는 말을 했는데 매칭에 실패했으면 lastStudent 로 넘기지 않고 막습니다. */
+        if (textHasUnmatchedStudentName(text)) return UNMATCHED_STUDENT_NAME_MSG;
         const m = String(text || '').match(/([가-힣]{2,5})\s*(?:님|이|가)?\s*(?:현금|카드|이체)?\s*(?:완납|결제|납부|수납)/);
-        if (m && !/^(현금|카드|이체|오늘|어제|지금|바로|전체|일괄)$/.test(m[1])) studentName = m[1];
+        if (m && nameLikeStudentToken(m[1])) studentName = m[1];
       }
       const wantPaidAt = extractPayDate(text);
       const r = await computePaymentConfirm({ student: s, studentName: studentName, method: extractPayMethod(c), amount: extractPayAmount(text), paidAt: wantPaidAt });
@@ -7958,6 +8105,8 @@
           } catch (_) {}
         }
       }
+      if (!student && (o.studentName || o.name)) return { error: UNMATCHED_STUDENT_NAME_MSG };
+      if (!student && o.text && textHasUnmatchedStudentName(o.text)) return { error: UNMATCHED_STUDENT_NAME_MSG };
       if (!student) student = lastStudentCard(ent);
       if (!student || !student.studentId) return { error: '어느 학생에게 보낼 문자인지 찾지 못했어요. 이름을 함께 말해 주세요. 예: 김현승한테 문자 보낼 창 열어줘.' };
       setLastStudent(student);
@@ -9138,7 +9287,7 @@
       // ── 확인 카드가 없을 때도 "숙제에 ~ 추가해 줘" 같은 말로 하는 항목 수정 허용 (직전 학생 최근 일지 대상)
       {
         const probe = parseAfterEditText(text);
-        const startsWithField = /^\s*(?:현재\s*곡|다음\s*수업\s*곡|다음\s*곡|숙제|과제|보완\s*점?|강점|수업\s*범위|난이도|총평|코멘트|메모)/.test(text);
+        const startsWithField = /^\s*(?:수업\s*곡|현재\s*곡|다음\s*수업\s*곡|다음\s*곡|장점|단점|수업\s*내용|숙제|과제|보완\s*점?|강점|수업\s*범위|난이도|총평|코멘트|메모)/.test(text);
         const editCmdVerb = afterEditVerb || /(바꿔|바꾸|변경|지정|설정)/.test(c);
         if (probe.changed && (editCmdVerb || (startsWithField && /(추가|넣어|더해)/.test(c)))) {
           if (!ensureErp()) return { reply: SETUP_HINT };
@@ -10419,6 +10568,8 @@
       const seq = ++CC.todaySeq;
       const today = new Date();
       const todayStr = ymd(today);
+      // 앱 재진입 직후: 메모리 캐시가 비어 있으면 저장된 캐시(매출·최근 레슨·완료 표시)를 먼저 복원해 0ms 선렌더에 이번 달 매출이 바로 뜨게 합니다.
+      if (!CC.monthlyCache || !CC.monthlyCache.data || !CC.monthlyCache.month) ccLoadPersisted();
       // 0ms: 지금 가진 캐시로 즉시 렌더 → 아래에서 백그라운드 최신화
       ccRenderTodayFromCache(!!o.renderList);
       const monthKey = todayStr.slice(0, 7);
@@ -10430,12 +10581,15 @@
         : ccWithTimeout(apiCall('monthly_business_context_safe_v1', { month: monthKey }, null, 30000), 15000).then((m) => {
             if (m && m.revenue) { CC.monthlyCache = { month: monthKey, data: m, at: Date.now() }; ccPersist(); }
             return m;
-          });
+          }).catch(() => null);
       const first = await Promise.all([entP, dayP, monthP]);
       if (seq !== CC.todaySeq) return;
       const ent = first[0];
       let dayData = first[1];
-      const monthly = first[2];
+      /* monthly API 가 타임아웃·실패로 null 을 돌려줘도 이미 받아 둔 이번 달 매출 캐시를 유지해 '-' 로 덮어쓰지 않습니다. */
+      const monthly = (first[2] && first[2].revenue)
+        ? first[2]
+        : (((CC.monthlyCache && CC.monthlyCache.month === monthKey && CC.monthlyCache.data && CC.monthlyCache.data.revenue)) ? CC.monthlyCache.data : null);
       if (ent) { CC.ent = ent; CC.entAt = Date.now(); }
       // 그 사이 백그라운드에서 오늘 일정이 갱신됐으면 가장 최신 캐시를 사용합니다.
       const dh = cache.day.get(todayStr);
@@ -10459,20 +10613,40 @@
         .slice(0, 3);
       recents.forEach((s) => { if (!seen[s.studentId]) { seen[s.studentId] = 1; cand.push(s); } });
       const lessons = await Promise.all(cand.slice(0, 8).map(async (s) => {
-        try { const L = await ccWithTimeout(fetchLatestLesson(s.studentId), 7000); return { s: s, L: L || null }; } catch (_) { return { s: s, L: null }; }
+        try {
+          /* fetchLatestLesson 은 실패를 null 로 삼켜 "일지 없음"과 구분이 안 되므로 직접 조회합니다. ccWithTimeout 타임아웃은 null → ok:false */
+          const hist = await ccWithTimeout(fetchLessonHistory(s.studentId, 1), 7000);
+          if (!Array.isArray(hist)) return { s: s, L: null, ok: false };
+          return { s: s, L: hist[0] || null, ok: true };
+        } catch (_) { return { s: s, L: null, ok: false }; }
       }));
       if (seq !== CC.todaySeq) return;
-      CC.todayDone = {};
-      lessons.forEach((x) => { if (x.L && x.L.date === todayStr) CC.todayDone[String(x.s.studentId)] = true; });
+      /* 응답을 받은 학생만 완료 표시를 갱신하고, 실패·타임아웃된 학생의 기존 CC.todayDone 은 그대로 유지합니다. */
+      const nextDone = Object.assign({}, (CC.todayDone && typeof CC.todayDone === 'object') ? CC.todayDone : {});
+      lessons.forEach((x) => {
+        if (!x.ok) return;
+        const sid = String(x.s.studentId);
+        if (x.L && x.L.date === todayStr) nextDone[sid] = true;
+        else delete nextDone[sid];
+      });
+      CC.todayDone = nextDone;
       ccAnnotateTodayList();
       const doneCount = ccTodayDoneCount(items, ent);
       ccRenderTodayKpis({ total: items.length, done: doneCount, upcoming: Math.max(0, items.length - doneCount) }, { count: unpaid.length, sum: unpaidSum }, monthly);
-      const recentList = lessons.filter((x) => x.L && x.L.date)
+      const freshRecent = lessons.filter((x) => x.ok && x.L && x.L.date)
         .sort((a, b) => String(b.L.date).localeCompare(String(a.L.date)))
         .slice(0, 5);
-      CC.recentCache = recentList;
+      if (freshRecent.length) {
+        CC.recentCache = freshRecent;
+        ccRenderRecentLessons(freshRecent);
+      } else if (CC.recentCache && CC.recentCache.length) {
+        /* 이번 조회가 실패·타임아웃으로 비어도 이미 있던 최근 레슨 캐시는 덮어쓰지 않습니다. */
+        ccRenderRecentLessons(CC.recentCache);
+      } else {
+        CC.recentCache = [];
+        ccRenderRecentLessons([]);
+      }
       ccPersist();
-      ccRenderRecentLessons(recentList);
     }
 
     function ccEnsureEnterprise() {
@@ -10718,21 +10892,22 @@
       card.appendChild(top);
 
       const two = ccEl('div', 'cc-after-two');
-      two.appendChild(ccEl('div', 'cc-after-song', '🎵 ' + (L.currentSong || '현재 곡 기록 없음')));
+      two.appendChild(ccEl('div', 'cc-after-song', '🎵 ' + (L.currentSong || '수업곡 기록 없음')));
       const bpm = ccFindSongBpm(L.currentSong);
       if (bpm) two.appendChild(ccEl('span', 'cc-after-bpm', bpm + ' BPM'));
       card.appendChild(two);
       if (L.nextSong) {
         const nx = ccEl('div', 'cc-after-next');
-        nx.appendChild(document.createTextNode('다음 곡 → '));
+        nx.appendChild(document.createTextNode('다음 수업곡 → '));
         nx.appendChild(ccEl('b', '', L.nextSong));
         card.appendChild(nx);
       }
+      /* 스틱스 앱 AFTER 순서: 수업곡 · 장점 · 단점 · 수업내용 · 숙제 */
       const blocks = [
+        ['장점', ccSplitList(L.strength)],
+        ['단점', ccSplitList(L.improve)],
+        ['수업내용', ccSplitList(L.lessonScope)],
         ['숙제', ccSplitList(L.homework)],
-        ['보완점', ccSplitList(L.improve)],
-        ['강점', ccSplitList(L.strength)],
-        ['수업 범위', ccSplitList(L.lessonScope)],
         ['다음 수업 제안', ccSplitList(L.nextSuggestion)],
         ['수업 방법', ccSplitList([L.lessonMethod, L.effectiveMethod].filter(Boolean).join(' · '))]
       ].filter((b) => b[1].length);
@@ -10755,7 +10930,7 @@
       }
       if (L.teacherMemo) {
         const memo = ccEl('div', 'cc-after-memo');
-        memo.appendChild(ccEl('b', '', '강사 메모'));
+        memo.appendChild(ccEl('b', '', AFTER_LABELS.teacherMemo));
         memo.appendChild(document.createTextNode(L.teacherMemo));
         card.appendChild(memo);
       }
