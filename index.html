@@ -1728,6 +1728,20 @@
       .cc-nav { max-width: 100%; grid-template-columns: 1fr 1fr 110px 1fr 1fr; }
       .cc-mic { width: 62px; height: 62px; }
     }
+    @media (max-width: 480px) {
+      .topbar { gap: 5px; padding-left: 10px; padding-right: 10px; grid-template-columns: auto minmax(18px, 1fr) auto; }
+      .topbar .brand { gap: 4px; }
+      .topbar .brand-name { font-size: 9.5px; letter-spacing: .06em; }
+      .topbar .brand-status { font-size: 8px; letter-spacing: .04em; }
+      .topbar .brand-sep { display: none; }
+      .topbar .brand-status::before { content: '· '; }
+      .topbar .clk-time { font-size: 11px; }
+      .cc-wave { gap: 2px; height: 24px; }
+      .cc-wave i { width: 2px; }
+      .cc-hdr-right { gap: 3px; }
+      .hbtn { min-height: 28px; min-width: 28px; padding: 0 6px; font-size: 12px; border-radius: 9px; }
+      .hbtn .tool-val { font-size: 8.5px; }
+    }
     @media (max-width: 360px) {
       .cc-tab { font-size: 9.5px; }
       .cc-kpis { gap: 6px; }
@@ -9960,6 +9974,20 @@
     }
 
     // 캐시에 있는 데이터로 오늘 탭(KPI·오늘 수업 뱃지·최근 레슨)을 0ms에 먼저 그립니다.
+    const CC_STORE_KEY = 'jarvis.cc.v1';
+    function ccLoadPersisted() {
+      try {
+        const o = JSON.parse(store.get(CC_STORE_KEY) || 'null') || {};
+        if (o.monthly && o.monthly.month && o.monthly.data) CC.monthlyCache = o.monthly;
+        if (Array.isArray(o.recent)) CC.recentCache = o.recent;
+        if (o.todayDone && typeof o.todayDone === 'object') CC.todayDone = o.todayDone;
+      } catch (_) {}
+    }
+    function ccPersist() {
+      try {
+        store.set(CC_STORE_KEY, JSON.stringify({ monthly: CC.monthlyCache, recent: CC.recentCache, todayDone: CC.todayDone }));
+      } catch (_) {}
+    }
     function ccRenderTodayFromCache(renderList) {
       const today = new Date();
       const todayStr = ymd(today);
@@ -9976,7 +10004,7 @@
       const month = todayStr.slice(0, 7);
       const monthly = (CC.monthlyCache && CC.monthlyCache.month === month) ? CC.monthlyCache.data : null;
       ccRenderTodayKpis({ total: items.length, done: doneCount, upcoming: Math.max(0, items.length - doneCount) }, { count: unpaid.length, sum: unpaidSum }, monthly);
-      if (CC.recentCache) ccRenderRecentLessons(CC.recentCache);
+      if (CC.recentCache && CC.recentCache.length) ccRenderRecentLessons(CC.recentCache);
       return true;
     }
     async function ccLoadToday(opts) {
@@ -9994,7 +10022,7 @@
       const monthP = monthlyFresh
         ? Promise.resolve(CC.monthlyCache.data)
         : ccWithTimeout(apiCall('monthly_business_context_safe_v1', { month: monthKey }, null, 30000), 15000).then((m) => {
-            if (m && m.revenue) CC.monthlyCache = { month: monthKey, data: m, at: Date.now() };
+            if (m && m.revenue) { CC.monthlyCache = { month: monthKey, data: m, at: Date.now() }; ccPersist(); }
             return m;
           });
       const first = await Promise.all([entP, dayP, monthP]);
@@ -10036,6 +10064,7 @@
         .sort((a, b) => String(b.L.date).localeCompare(String(a.L.date)))
         .slice(0, 5);
       CC.recentCache = recentList;
+      ccPersist();
       ccRenderRecentLessons(recentList);
     }
 
@@ -11232,6 +11261,7 @@
       });
 
       // 기본 탭(오늘) — 부팅 직후에는 기존 SWR HUD 렌더를 방해하지 않도록 조용히 불러옵니다.
+      ccLoadPersisted();
       ccSetTab('today', { initial: true, silent: true });
       ccRenderTodayKpis(null, null, null);
       ccLoadToday({ renderList: false });
