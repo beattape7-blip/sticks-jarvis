@@ -3,7 +3,7 @@
       오프라인/지연 때만 캐시로 폴백합니다.
    2) 아이콘·매니페스트 같은 정적 파일은 Cache-First + 백그라운드 갱신.
    3) /sticks-jarvis/ 바깥 경로와 다른 출처(Apps Script API·Gemini API)는 건드리지 않습니다. */
-const CACHE = 'sticks-jarvis-shell-v9';
+const CACHE = 'sticks-jarvis-shell-v10';
 const SHELL = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 const NETWORK_TIMEOUT_MS = 5000;
 
